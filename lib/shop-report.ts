@@ -55,11 +55,11 @@ async function billzPart(today: string, weekStart: string): Promise<string[]> {
       }
 
       const low = products
-        .filter((p) => p.net > 0 && p.stockEnd <= LOW_STOCK)
+        .filter((p) => p.net > 0 && p.stockEnd >= 0 && p.stockEnd <= LOW_STOCK) // manfiy qoldiq (masalan, print xizmati) chiqmasin
         .sort((a, b) => a.stockEnd - b.stockEnd || b.net - a.net);
       if (low.length) {
         out.push(`⚠️ Sotilayotgan, lekin kam qolgan (${LOW_STOCK} tadan kam yoki teng): ${low.length} ta`);
-        low.slice(0, 5).forEach((p) => out.push(`• ${short(p.name)} — qoldiq ${qty(Math.max(p.stockEnd, 0))}`));
+        low.slice(0, 5).forEach((p) => out.push(`• ${short(p.name)} — qoldiq ${qty(p.stockEnd)}`));
         if (low.length > 5) out.push(`…yana ${low.length - 5} ta`);
       }
     } catch (e) {
