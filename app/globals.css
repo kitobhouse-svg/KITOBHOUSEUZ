@@ -90,3 +90,9 @@ code { background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; fon
   .nav .sep { display: none; }
   .main { padding: 20px 16px 40px; }
 }
+/* Offline do'kon */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.hlist .hrow + .hrow { margin-top: 10px; }
+.htrack { height: 8px; border-radius: 999px; background: var(--accent-soft); margin-top: 4px; overflow: hidden; }
+.hfill { height: 100%; background: var(--accent); border-radius: 999px; }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
