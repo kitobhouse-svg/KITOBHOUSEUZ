@@ -1,4 +1,4 @@
-import { kindOf } from "@/lib/kinds";
+import { UZUM_TEMPLATE, kindOf } from "@/lib/kinds";
 import type { Item, Section } from "@/lib/db";
 
 export default function ItemForm({
@@ -49,16 +49,20 @@ export default function ItemForm({
       </div>
       <div>
         <label>{k.bodyLabel}</label>
-        <textarea name="body" defaultValue={item?.body ?? ""} rows={section.kind === "instagram" ? 10 : 6} />
+        <textarea
+          name="body"
+          defaultValue={item?.body ?? (section.kind === "uzum" ? UZUM_TEMPLATE : "")}
+          rows={section.kind === "instagram" ? 10 : section.kind === "uzum" ? 26 : 6}
+        />
       </div>
       <div className="fields">
         <div>
-          <label>{section.kind === "instagram" ? "Heshteglar (vergul yoki qator bilan)" : "Teglar"}</label>
+          <label>{section.kind === "instagram" ? "Heshteglar (vergul yoki qator bilan)" : section.kind === "uzum" ? "Kalit so'zlar (qidiruv uchun)" : "Teglar"}</label>
           <input name="tags" defaultValue={item?.tags.join(", ") ?? ""} placeholder="kitob, toshkent" />
         </div>
-        {section.kind === "instagram" ? (
+        {section.kind === "instagram" || section.kind === "uzum" ? (
           <div>
-            <label>Rasm havolalari (har qatorda bitta, https://)</label>
+            <label>{section.kind === "uzum" ? "Mahsulot rasmlari: havolalar, har qatorda bitta (https://)" : "Rasm havolalari (har qatorda bitta, https://)"}</label>
             <textarea name="image_urls" rows={3} style={{ minHeight: 70 }} defaultValue={item?.image_urls.join("\n") ?? ""} />
           </div>
         ) : null}

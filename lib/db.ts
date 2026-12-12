@@ -52,7 +52,7 @@ export type Section = {
   title: string;
   icon: string;
   description: string;
-  kind: "instagram" | "notes" | "sales" | "plans";
+  kind: "instagram" | "notes" | "sales" | "plans" | "uzum";
   sort: number;
 };
 

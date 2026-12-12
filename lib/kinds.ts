@@ -19,7 +19,41 @@ export const KINDS = {
     statuses: ["rejada", "jarayonda", "bajarildi"],
     bodyLabel: "Reja tafsiloti",
   },
+  uzum: {
+    label: "Uzum e'lonlari (kartochka)",
+    statuses: ["qoralama", "tayyor", "joylandi"],
+    bodyLabel: "Kartochka ma'lumotlari (Uzum shaklida)",
+  },
 } as const;
+
+/** Uzum Market kartochkasi uchun bo'sh shablon: kabinetdagi maydonlar tartibida. */
+export const UZUM_TEMPLATE = `Nomi (o'zbekcha):
+Nomi (ruscha):
+Kategoriya: Kitoblar →
+Narxi (so'm):
+Chegirmali narxi (so'm):
+Soni (dona):
+
+XUSUSIYATLAR
+Muallif:
+Nashriyot:
+Nashr yili:
+Tili:
+Sahifalar soni:
+Muqova: qattiq / yumshoq
+O'lchami (sm):
+Og'irligi (g):
+ISBN / shtrix-kod:
+Yosh chegarasi:
+
+QISQA TAVSIF (o'zbekcha):
+
+QISQA TAVSIF (ruscha):
+
+TO'LIQ TAVSIF (o'zbekcha):
+
+TO'LIQ TAVSIF (ruscha):
+`;
 
 export type Kind = keyof typeof KINDS;
 

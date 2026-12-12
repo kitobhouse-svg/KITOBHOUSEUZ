@@ -93,7 +93,7 @@ export async function createSection(fd: FormData) {
     title,
     icon: String(fd.get("icon") ?? "").trim() || "📁",
     description: String(fd.get("description") ?? "").trim(),
-    kind: (["instagram", "notes", "sales", "plans"].includes(kind) ? kind : "notes") as "notes",
+    kind: (["instagram", "notes", "sales", "plans", "uzum"].includes(kind) ? kind : "notes") as "notes",
   });
   revalidatePath("/", "layout");
   redirect(`/s/${slug}`);
