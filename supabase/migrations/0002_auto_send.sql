@@ -13,6 +13,8 @@ begin
   return new;
 end $$;
 
+revoke execute on function public.kick_telegram_flush() from public, anon, authenticated;
+
 drop trigger if exists items_kick_flush on public.items;
 create trigger items_kick_flush
   after insert or update of telegram_status on public.items

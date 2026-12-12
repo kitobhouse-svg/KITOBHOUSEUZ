@@ -10,7 +10,7 @@ Kitob House do'konining ichki boshqaruv platformasi.
 
 | Nomi | Nima |
 |---|---|
-| `DATABASE_URL` | Supabase Postgres (pooler, 6543-port) |
+| `DATABASE_URL` | Supabase → Connect → Transaction pooler manzili (6543-port), parol bilan |
 | `APP_PASSWORD` | Platformaga kirish paroli |
 | `TELEGRAM_BOT_TOKEN` | BotFather bergan token |
 
