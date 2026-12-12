@@ -18,3 +18,12 @@ export const stock = wrap(b.getStock, "stock");
 
 // Bugungi kun uchun: 1 daqiqalik kesh, kassadagi yangi cheklar tez ko'rinsin.
 export const transactionsLive = wrap(b.getTransactions, "txns-live", 60);
+export const generalLive = wrap(b.getGeneral, "general-live", 60);
+
+/** Davr bugun bilan tugasa, 1 daqiqalik keshdan olamiz (bugungi cheklar kechikmasin). */
+export function generalFor(today: string) {
+  return (shopId: string, start: string, end: string, d: b.Detalization) => (end >= today ? generalLive : general)(shopId, start, end, d);
+}
+export function transactionsFor(today: string) {
+  return (shopId: string, start: string, end: string) => (end >= today ? transactionsLive : transactions)(shopId, start, end);
+}

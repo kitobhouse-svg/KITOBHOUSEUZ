@@ -249,7 +249,7 @@ async function TodayBlock({ shopId, shopName, today }: { shopId: string; shopNam
 
 // ───────── Asosiy ko'rsatkichlar ─────────
 async function KpiBlock({ c }: { c: Ctx }) {
-  const r = await attempt(() => Promise.all([B.general(c.shopId, c.period.start, c.period.end, c.detal), B.general(c.shopId, c.prevStart, c.prevEnd, "year")]));
+  const r = await attempt(() => Promise.all([B.generalFor(c.today)(c.shopId, c.period.start, c.period.end, c.detal), B.general(c.shopId, c.prevStart, c.prevEnd, "year")]));
   if (!r.ok) return <ErrorBox e={r.e} />;
   const T = sumGeneral(r.v[0]);
   // Bugun hali tugamagan: to'liq kecha bilan solishtirish noto'g'ri, shuning uchun bu yerda ko'rsatmaymiz.
@@ -275,7 +275,7 @@ async function KpiBlock({ c }: { c: Ctx }) {
 // ───────── Dinamika va hafta kunlari ─────────
 async function TrendBlock({ c }: { c: Ctx }) {
   const title = `Sof tushum ${c.detal === "day" ? "kunlar" : c.detal === "week" ? "haftalar" : "oylar"} bo'yicha`;
-  const r = await attempt(() => B.general(c.shopId, c.period.start, c.period.end, c.detal));
+  const r = await attempt(() => B.generalFor(c.today)(c.shopId, c.period.start, c.period.end, c.detal));
   if (!r.ok) return <><h2 style={{ marginTop: 26 }}>{title}</h2><ErrorBox e={r.e} /></>;
   const series = r.v;
   const chart = series.map((x) => ({ label: c.detal === "month" ? (sana(x.date).split(" ")[1] ?? x.date) : sana(x.date), value: x.net, sub: `${x.orders} chek` }));
@@ -338,7 +338,7 @@ async function MonthsBlock({ c }: { c: Ctx }) {
 
 // ───────── Cheklar: soatlar, to'lov, chek hajmi, kassirlar, qaytarishlar ─────────
 async function TxnBlock({ c }: { c: Ctx }) {
-  const r = await attempt(() => B.transactions(c.shopId, c.txnStart, c.period.end));
+  const r = await attempt(() => B.transactionsFor(c.today)(c.shopId, c.txnStart, c.period.end));
   if (!r.ok) return <><h2 style={{ marginTop: 26 }}>Cheklar</h2><ErrorBox e={r.e} /></>;
   const txns = r.v;
   const sales = txns.filter((t) => t.type !== "RETURN");
