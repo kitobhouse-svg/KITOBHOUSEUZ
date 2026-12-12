@@ -103,7 +103,7 @@ function shape(body: unknown): string {
   if (body && typeof body === "object") {
     const b = body as Record<string, unknown>;
     return Object.keys(b)
-      .map((k) => `${k}:${Array.isArray(b[k]) ? `array(${(b[k] as unknown[]).length})` : typeof b[k]}`)
+      .map((k) => `${k}:${Array.isArray(b[k]) ? `array(${(b[k] as unknown[]).length})` : typeof b[k] === "number" ? b[k] : typeof b[k]}`)
       .join(",");
   }
   return typeof body;
