@@ -57,7 +57,7 @@ function Bars({ data }: { data: { label: string; value: number; sub?: string }[]
 export default async function AnalitikaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ oy?: string; qoldiq?: string }>;
+  searchParams: Promise<{ oy?: string; qoldiq?: string; dokon?: string }>;
 }) {
   const sp = await searchParams;
   const months = [3, 6, 12].includes(Number(sp.oy)) ? Number(sp.oy) : 6;
@@ -88,8 +88,8 @@ export default async function AnalitikaPage({
   const from = Math.min(startOfMonthTashkent(months - 1, now), today - 29 * DAY);
 
   let shops: Shop[] = [];
-  let sales: Sale[] = [];
-  let stock: StockRow[] = [];
+  let sales: (Sale & { shopId?: number })[] = [];
+  let stock: (StockRow & { shopId?: number })[] = [];
   const errors: string[] = [];
 
   try {
@@ -98,18 +98,43 @@ export default async function AnalitikaPage({
   } catch (e) {
     errors.push(errMessage(e));
   }
-  const shopIds = shops.map((s) => s.id);
-  if (shopIds.length) {
-    const [salesRes, stockRes] = await Promise.allSettled([getSales(shopIds, from, now), getStock(shopIds)]);
-    if (salesRes.status === "fulfilled") sales = salesRes.value;
-    else errors.push(errMessage(salesRes.reason));
-    if (stockRes.status === "fulfilled") stock = stockRes.value;
-    else errors.push(errMessage(stockRes.reason));
+  // Har bir do'konni alohida so'raymiz: kalit ko'rmaydigan do'kon boshqalarini to'xtatmasin.
+  const okShops: Shop[] = [];
+  const closedShops: Shop[] = [];
+  const shopLog: string[] = [];
+  await Promise.all(
+    shops.map(async (shop) => {
+      const [salesRes, stockRes] = await Promise.allSettled([getSales([shop.id], from, now), getStock([shop.id])]);
+      const closed = [salesRes, stockRes].every(
+        (r) => r.status === "rejected" && r.reason instanceof UzumError && [403, 500].includes(r.reason.status),
+      );
+      shopLog.push(`${shop.id}:${salesRes.status === "fulfilled" ? salesRes.value.length : "x"}/${stockRes.status === "fulfilled" ? stockRes.value.length : "x"}`);
+      if (closed) {
+        closedShops.push(shop);
+        return;
+      }
+      okShops.push(shop);
+      if (salesRes.status === "fulfilled") sales.push(...salesRes.value.map((s) => ({ ...s, shopId: shop.id })));
+      else errors.push(`${shop.name}: ${errMessage(salesRes.reason)}`);
+      if (stockRes.status === "fulfilled") stock.push(...stockRes.value.map((r) => ({ ...r, shopId: shop.id })));
+      else errors.push(`${shop.name}: ${errMessage(stockRes.reason)}`);
+    }),
+  );
+  okShops.sort((a, b) => a.name.localeCompare(b.name));
+  if (shops.length && okShops.length === 0) {
+    errors.push("Kalit birorta do'konning sotuv va mahsulotlarini ochmadi (Uzum: Shop is not available). Kalit qaysi do'konlarga ruxsat berilgan holda yaratilganini tekshiring.");
+  }
+
+  // Do'kon tanlovi
+  const picked = okShops.find((s) => String(s.id) === sp.dokon) ?? null;
+  if (picked) {
+    sales = sales.filter((s) => s.shopId === picked.id);
+    stock = stock.filter((r) => r.shopId === picked.id);
   }
 
   // Tekshirish uchun qisqa jurnal (kalit yoki shaxsiy ma'lumot yozilmaydi)
   console.log(
-    `[analitika] shops=${shops.length} sales=${sales.length} stock=${stock.length} errors=${JSON.stringify(errors)}`,
+    `[analitika] shops=${shops.length} perShop=${shopLog.join(",")} sales=${sales.length} stock=${stock.length} errors=${JSON.stringify(errors)}`,
   );
 
   // Kunlik (oxirgi 30 kun)
@@ -169,17 +194,31 @@ export default async function AnalitikaPage({
         <div>
           <h1>📊 Analitika</h1>
           <p className="sub">
-            Uzum Market{shops.length ? `: ${shops.map((s) => s.name).join(", ")}` : ""}. Ma&apos;lumot har 10 daqiqada yangilanadi.
+            Uzum Market{picked ? `: ${picked.name}` : okShops.length ? `: ${okShops.map((s) => s.name).join(", ")}` : ""}. Ma&apos;lumot har 10 daqiqada yangilanadi.
           </p>
+          {okShops.length > 1 ? (
+            <div className="row small" style={{ marginTop: -12, marginBottom: 16 }}>
+              Do&apos;kon:
+              <Link href={`/analitika?oy=${months}`} className={`badge${!picked ? " ok" : ""}`}>Hammasi</Link>
+              {okShops.map((s) => (
+                <Link key={s.id} href={`/analitika?oy=${months}&dokon=${s.id}`} className={`badge${picked?.id === s.id ? " ok" : ""}`}>{s.name}</Link>
+              ))}
+            </div>
+          ) : null}
         </div>
         <div className="row small">
           Davr:
           {[3, 6, 12].map((m) => (
-            <Link key={m} href={`/analitika?oy=${m}`} className={`badge${m === months ? " ok" : ""}`}>{m} oy</Link>
+            <Link key={m} href={`/analitika?oy=${m}${picked ? `&dokon=${picked.id}` : ""}`} className={`badge${m === months ? " ok" : ""}`}>{m} oy</Link>
           ))}
         </div>
       </div>
 
+      {closedShops.length && okShops.length ? (
+        <div className="notice small" style={{ marginBottom: 12 }}>
+          ℹ️ Bu kalit {closedShops.map((s) => s.name).join(", ")} do&apos;konlarining ma&apos;lumotini ochmaydi, ular hisobga kirmadi.
+        </div>
+      ) : null}
       {errors.map((e) => (
         <div key={e} className="notice small" style={{ marginBottom: 12 }}>⚠️ {e}</div>
       ))}
@@ -246,7 +285,7 @@ export default async function AnalitikaPage({
       </div>
       {stock.length > 40 ? (
         <div className="small" style={{ marginTop: 8 }}>
-          {allStock ? <Link href={`/analitika?oy=${months}`}>Faqat kam qolganlarni ko&apos;rsatish</Link> : <Link href={`/analitika?oy=${months}&qoldiq=hammasi`}>Hammasini ko&apos;rsatish ({stock.length})</Link>}
+          {allStock ? <Link href={`/analitika?oy=${months}${picked ? `&dokon=${picked.id}` : ""}`}>Faqat kam qolganlarni ko&apos;rsatish</Link> : <Link href={`/analitika?oy=${months}${picked ? `&dokon=${picked.id}` : ""}&qoldiq=hammasi`}>Hammasini ko&apos;rsatish ({stock.length})</Link>}
         </div>
       ) : null}
     </Shell>

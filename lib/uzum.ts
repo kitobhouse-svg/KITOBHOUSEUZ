@@ -22,7 +22,7 @@ async function uzumGet(path: string, where: string): Promise<unknown> {
   if (!key) throw new UzumError(where, 0, "UZUM_API_KEY o'rnatilmagan");
   const res = await fetch(BASE + path, {
     method: "GET",
-    headers: { Authorization: key, Accept: "application/json" },
+    headers: { Authorization: key, Accept: "application/json", "X-KH-Cache": "v2" },
     next: { revalidate: CACHE_SECONDS },
   });
   const text = await res.text();
