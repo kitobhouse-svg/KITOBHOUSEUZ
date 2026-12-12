@@ -96,3 +96,5 @@ code { background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; fon
 .htrack { height: 8px; border-radius: 999px; background: var(--accent-soft); margin-top: 4px; overflow: hidden; }
 .hfill { height: 100%; background: var(--accent); border-radius: 999px; }
 @media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+.skeleton { display: flex; align-items: center; justify-content: center; animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }

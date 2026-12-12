@@ -6,7 +6,6 @@
 const BASE = "https://api-admin.billz.ai";
 // Hujjatda integratsiyalar uchun ko'rsatilgan doimiy platforma identifikatori
 const PLATFORM_ID = "7d4a4c38-dd84-4902-b744-0488b80a4c01";
-const CACHE_SECONDS = 600; // 10 daqiqa kesh
 const TZ_OFFSET_MS = 5 * 60 * 60 * 1000; // Toshkent, UTC+5
 const DAY = 24 * 3600 * 1000;
 
@@ -22,14 +21,21 @@ export class BillzError extends Error {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// Billz soniyasiga bir nechta so'rovga ruxsat beradi: ketma-ket, oraliq bilan yuboramiz.
-let queue: Promise<unknown> = Promise.resolve();
-const GAP_MS = 220;
-function throttled<T>(fn: () => Promise<T>): Promise<T> {
-  const run = queue.then(fn, fn);
-  queue = run.then(() => sleep(GAP_MS), () => sleep(GAP_MS));
-  return run;
+// Bir vaqtda ko'pi bilan 3 ta so'rov (Billz limitlarini buzmaslik uchun), 429 bo'lsa kutib qayta urinamiz.
+const MAX_PARALLEL = 3;
+let active = 0;
+const waiters: (() => void)[] = [];
+async function throttled<T>(fn: () => Promise<T>): Promise<T> {
+  if (active >= MAX_PARALLEL) await new Promise<void>((r) => waiters.push(r));
+  active++;
+  try {
+    return await fn();
+  } finally {
+    active--;
+    waiters.shift()?.();
+  }
 }
+const TIMEOUT_MS = 20_000;
 
 function errorText(body: unknown): string {
   if (!body || typeof body !== "object") return "";
@@ -57,14 +63,15 @@ async function login(): Promise<string> {
   if (!secret) throw new BillzError("Kirish", 0, "BILLZ_SECRET_TOKEN o'rnatilmagan");
   let res: Response | null = null;
   for (let attempt = 0; attempt < 3; attempt++) {
-    res = await throttled(() =>
+    res = await guarded("Kirish", () => throttled(() =>
       fetch(BASE + "/v1/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json", "platform-id": PLATFORM_ID },
         body: JSON.stringify({ secret_token: secret }),
         cache: "no-store",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       }),
-    );
+    ));
     if (res.status !== 429) break;
     await sleep(1500 * (attempt + 1));
   }
@@ -91,6 +98,15 @@ async function getToken(force = false) {
 
 type Params = Record<string, string | number | boolean | undefined | null>;
 
+async function guarded(where: string, fn: () => Promise<Response>): Promise<Response> {
+  try {
+    return await fn();
+  } catch (e) {
+    const name = (e as Error).name;
+    throw new BillzError(where, 0, name === "TimeoutError" || name === "AbortError" ? "Billz 20 soniyada javob bermadi, sahifani yangilang" : "Billz bilan aloqa uzildi");
+  }
+}
+
 async function billzGet(path: string, params: Params, where: string): Promise<unknown> {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== "") q.set(k, String(v));
@@ -98,13 +114,14 @@ async function billzGet(path: string, params: Params, where: string): Promise<un
   let res: Response | null = null;
   for (let attempt = 0; attempt < 5; attempt++) {
     const access = await getToken(attempt > 0 && res?.status === 401);
-    res = await throttled(() =>
+    res = await guarded(where, () => throttled(() =>
       fetch(url, {
         method: "GET",
         headers: { Authorization: `Bearer ${access}`, Accept: "application/json", "platform-id": PLATFORM_ID },
-        next: { revalidate: CACHE_SECONDS },
+        cache: "no-store",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       }),
-    );
+    ));
     if (res.status === 401 && attempt === 0) continue; // token eskirgan: qayta kirib urinamiz
     if (res.status !== 429) break;
     const ra = Number(res.headers.get("retry-after"));
@@ -256,6 +273,14 @@ export function localParts(raw: string): { hour: number | null; weekday: number 
   };
 }
 
+/** Billz chek turini ruscha yoki inglizcha qaytaradi: SALE / RETURN / EXCHANGE ga keltiramiz. */
+function orderType(raw: string): string {
+  const t = raw.trim().toUpperCase();
+  if (/RETURN|ВОЗВРАТ/.test(t)) return "RETURN";
+  if (/EXCHANGE|ОБМЕН/.test(t)) return "EXCHANGE";
+  return "SALE";
+}
+
 export async function getTransactions(shopId: string, start: string, end: string) {
   const { rows } = await billzAll(
     "/v1/transaction-report-table",
@@ -273,7 +298,7 @@ export async function getTransactions(shopId: string, start: string, end: string
       date,
       hour: p.hour,
       weekday: p.weekday,
-      type: str(r.order_type).toUpperCase(),
+      type: orderType(str(r.order_type)),
       total: num(r.total_price),
       qty: num(r.sold_measurement_value),
       returnedQty: num(r.returned_measurement_value),

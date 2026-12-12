@@ -2,16 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Shell from "@/components/Shell";
 import ShopSelect from "@/components/ShopSelect";
+import * as B from "@/lib/billz-cached";
 import {
   BillzError,
   addDays,
   daysBetween,
-  getGeneral,
-  getProductSales,
-  getSellers,
-  getShops,
-  getStock,
-  getTransactions,
   hasBillz,
   localParts,
   monthEnd,
@@ -19,12 +14,6 @@ import {
   sumGeneral,
   tashkentToday,
   type Detalization,
-  type GeneralRow,
-  type ProductSale,
-  type SellerRow,
-  type Shop,
-  type StockRow,
-  type Txn,
 } from "@/lib/billz";
 
 export const dynamic = "force-dynamic";
@@ -152,119 +141,136 @@ const PERIODS: [string, string][] = [
   ["365", "12 oy"],
 ];
 
-async function safe<T>(fn: () => Promise<T>, fallback: T, errors: string[]): Promise<T> {
+
+type Ctx = {
+  shopId: string;
+  today: string;
+  period: Period;
+  days: number;
+  prevStart: string;
+  prevEnd: string;
+  detal: Detalization;
+  txnStart: string;
+  qs: (extra: Record<string, string>) => string;
+  showAllSlow: boolean;
+};
+
+function Loading({ title, h = 120 }: { title?: string; h?: number }) {
+  return (
+    <>
+      {title ? <h2 style={{ marginTop: 26 }}>{title}</h2> : null}
+      <div className="card skeleton" style={{ height: h }}><span className="small muted">Billz&apos;dan yuklanmoqda…</span></div>
+    </>
+  );
+}
+
+function ErrorBox({ e }: { e: unknown }) {
+  return <div className="notice small" style={{ marginTop: 12 }}>⚠️ {errMessage(e)}</div>;
+}
+
+async function attempt<T>(fn: () => Promise<T>): Promise<{ ok: true; v: T } | { ok: false; e: unknown }> {
   try {
-    return await fn();
+    return { ok: true, v: await fn() };
   } catch (e) {
-    errors.push(errMessage(e));
-    return fallback;
+    return { ok: false, e };
   }
 }
 
-export default async function OfflinePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ dokon?: string; davr?: string; dan?: string; gacha?: string; qoldiq?: string }>;
-}) {
-  const sp = await searchParams;
-
-  if (!hasBillz()) {
-    return (
-      <Shell active="offline">
-        <h1>🏪 Offline do&apos;kon</h1>
-        <p className="sub">Billz kassasidagi sotuvlar, cheklar, kitoblar, qoldiq va sotuvchilar bo&apos;yicha batafsil analitika.</p>
-        <div className="card stack">
-          <b>Billz hali ulanmagan</b>
-          <ol className="small" style={{ margin: 0, paddingLeft: 18 }}>
-            <li>Billz → <b>Настройки → Компания</b> → <b>Ключи интеграций</b> → <b>Новый ключ</b>.</li>
-            <li>Kalitning <b>Роль</b> havolasini oching: hisobotlarni ko&apos;rish huquqlarini, &quot;Возможность просмотра остатка всех магазинов&quot; va &quot;Возможность просмотра цен поставки продуктов&quot;ni yoqing.</li>
-            <li>Kalitni nusxalang.</li>
-            <li>Vercel → kitobhouse → Settings → Environment Variables: nomi <code>BILLZ_SECRET_TOKEN</code>, qiymati kalit, Sensitive.</li>
-            <li>Deployments → oxirgi deploy → Redeploy.</li>
-          </ol>
-          <div className="small muted">Kalitni hech kimga, jumladan chatga ham yubormang.</div>
-        </div>
-      </Shell>
-    );
-  }
-
-  const today = tashkentToday();
-  const period = resolvePeriod(sp, today);
-  const days = daysBetween(period.start, period.end);
-  const prevEnd = addDays(period.start, -1);
-  const prevStart = addDays(prevEnd, -(days - 1));
-  const detal: Detalization = days <= 62 ? "day" : days <= 190 ? "week" : "month";
-  const txnStart = days > MAX_TXN_DAYS ? addDays(period.end, -(MAX_TXN_DAYS - 1)) : period.start;
-
-  const errors: string[] = [];
-  const shops: Shop[] = await safe(getShops, [], errors);
-  if (!errors.length && shops.length === 0) errors.push("Do'konlar: kalitga bog'langan do'kon topilmadi.");
-  const shop = shops.find((s) => s.id === sp.dokon) ?? shops[0] ?? null;
-
-  let series: GeneralRow[] = [];
-  let prev: GeneralRow[] = [];
-  let months: GeneralRow[] = [];
-  let txns: Txn[] = [];
-  let products: ProductSale[] = [];
-  let sellers: SellerRow[] = [];
-  let stock: StockRow[] = [];
-
-  if (shop) {
-    const id = shop.id;
-    [series, prev, months, txns, products, sellers, stock] = await Promise.all([
-      safe(() => getGeneral(id, period.start, period.end, detal), [] as GeneralRow[], errors),
-      safe(() => getGeneral(id, prevStart, prevEnd, "year"), [] as GeneralRow[], errors),
-      safe(() => getGeneral(id, monthStart(today, 11), today, "month"), [] as GeneralRow[], errors),
-      safe(() => getTransactions(id, txnStart, period.end), [] as Txn[], errors),
-      safe(async () => (await getProductSales(id, period.start, period.end)).products, [] as ProductSale[], errors),
-      safe(() => getSellers(id, period.start, period.end), [] as SellerRow[], errors),
-      safe(() => getStock(id, today), [] as StockRow[], errors),
-    ]);
-  }
-  const uniqErrors = [...new Set(errors)];
-
-  // Tekshirish uchun qisqa jurnal (kalit yoki shaxsiy ma'lumot yozilmaydi)
-  console.log(
-    `[billz] shops=${shops.length} shop=${shop?.id ?? "-"} period=${period.start}..${period.end} series=${series.length} prev=${prev.length} months=${months.length} txns=${txns.length} products=${products.length} sellers=${sellers.length} stock=${stock.length} dateSample=${JSON.stringify(txns[0]?.date ?? series[0]?.date ?? "")} errors=${JSON.stringify(uniqErrors)}`,
+// ───────── Asosiy ko'rsatkichlar ─────────
+async function KpiBlock({ c }: { c: Ctx }) {
+  const r = await attempt(() => Promise.all([B.general(c.shopId, c.period.start, c.period.end, c.detal), B.general(c.shopId, c.prevStart, c.prevEnd, "year")]));
+  if (!r.ok) return <ErrorBox e={r.e} />;
+  const T = sumGeneral(r.v[0]);
+  const P = sumGeneral(r.v[1]);
+  return (
+    <>
+      <div className="kpis">
+        <div className="card"><div className="small muted">Sof tushum</div><div className="kv">{som(T.net)}</div><Change now={T.net} prev={P.net} /></div>
+        <div className="card"><div className="small muted">Yalpi foyda</div><div className="kv">{som(T.profit)}</div><div className="small muted">marja {pct(T.margin)} <Change now={T.profit} prev={P.profit} /></div></div>
+        <div className="card"><div className="small muted">Cheklar soni</div><div className="kv">{T.orders}</div><Change now={T.orders} prev={P.orders} /></div>
+        <div className="card"><div className="small muted">O&apos;rtacha chek</div><div className="kv">{som(T.avgCheque)}</div><Change now={T.avgCheque} prev={P.avgCheque} /></div>
+        <div className="card"><div className="small muted">Sotilgan kitob</div><div className="kv">{dona(T.sold)}</div><Change now={T.sold} prev={P.sold} /></div>
+        <div className="card"><div className="small muted">Yalpi sotuv</div><div className="kv">{som(T.gross)}</div><div className="small muted">chegirma {som(T.discount)}</div></div>
+        <div className="card"><div className="small muted">Qaytarishlar</div><div className="kv" style={{ color: T.returns ? "var(--err)" : undefined }}>{T.returns} ta</div><div className="small muted">{dona(T.returnedQty)} · {som(T.returnedSum)}</div></div>
+        <div className="card"><div className="small muted">Kunlik o&apos;rtacha</div><div className="kv">{som(T.net / c.days)}</div><div className="small muted">{Math.round((T.orders / c.days) * 10) / 10} chek/kun</div></div>
+      </div>
+      {P.net ? <div className="small muted" style={{ marginTop: 6 }}>▲▼ oldingi shuncha kunlik davr bilan solishtirish ({sana(c.prevStart)} – {sana(c.prevEnd)}: {som(P.net)}).</div> : null}
+    </>
   );
+}
 
-  // ── Asosiy ko'rsatkichlar
-  const T = sumGeneral(series);
-  const P = sumGeneral(prev);
-
-  // ── Kunlik / haftalik grafik
-  const chart = series.map((r) => ({ label: detal === "month" ? sana(r.date).split(" ")[1] ?? r.date : sana(r.date), value: r.net, sub: `${r.orders} chek` }));
-
-  // ── Oylik jadval
-  const monthRows = [...months].reverse();
-
-  // ── Hafta kunlari (kunlik qatorlardan)
-  const byWeekday = Array.from({ length: 7 }, () => ({ sum: 0, n: 0, orders: 0 }));
-  if (detal === "day") {
-    for (const r of series) {
-      const p = localParts(r.date);
+// ───────── Dinamika va hafta kunlari ─────────
+async function TrendBlock({ c }: { c: Ctx }) {
+  const title = `Sof tushum ${c.detal === "day" ? "kunlar" : c.detal === "week" ? "haftalar" : "oylar"} bo'yicha`;
+  const r = await attempt(() => B.general(c.shopId, c.period.start, c.period.end, c.detal));
+  if (!r.ok) return <><h2 style={{ marginTop: 26 }}>{title}</h2><ErrorBox e={r.e} /></>;
+  const series = r.v;
+  const chart = series.map((x) => ({ label: c.detal === "month" ? (sana(x.date).split(" ")[1] ?? x.date) : sana(x.date), value: x.net, sub: `${x.orders} chek` }));
+  const wd = Array.from({ length: 7 }, () => ({ sum: 0, n: 0, orders: 0 }));
+  if (c.detal === "day") {
+    for (const x of series) {
+      const p = localParts(x.date);
       if (p.weekday === null) continue;
-      byWeekday[p.weekday].sum += r.net;
-      byWeekday[p.weekday].orders += r.orders;
-      byWeekday[p.weekday].n += 1;
-    }
-  } else {
-    for (const t of txns) {
-      if (t.weekday === null || t.type === "RETURN") continue;
-      byWeekday[t.weekday].sum += t.total;
-      byWeekday[t.weekday].orders += 1;
+      wd[p.weekday].sum += x.net;
+      wd[p.weekday].orders += x.orders;
+      wd[p.weekday].n += 1;
     }
   }
-  const weekdayData = byWeekday.map((w, i) => ({
-    label: HAFTA[i],
-    value: detal === "day" ? (w.n ? w.sum / w.n : 0) : w.sum,
-    sub: detal === "day" ? `o'rtacha ${w.n ? Math.round(w.orders / w.n) : 0} chek` : `${w.orders} chek`,
-  }));
+  const weekdayData = wd.map((w, i) => ({ label: HAFTA[i], value: w.n ? w.sum / w.n : 0, sub: `o'rtacha ${w.n ? Math.round(w.orders / w.n) : 0} chek` }));
+  return (
+    <>
+      <h2 style={{ marginTop: 26 }}>{title}</h2>
+      <div className="card">{chart.length ? <Bars data={chart} /> : <Empty />}</div>
+      {c.detal === "day" && c.days >= 7 ? (
+        <>
+          <h2 style={{ marginTop: 26 }}>Hafta kunlari (o&apos;rtacha kunlik tushum)</h2>
+          <div className="card"><Bars data={weekdayData} height={140} /></div>
+        </>
+      ) : null}
+    </>
+  );
+}
 
-  // ── Soatlar bo'yicha (cheklardan)
+// ───────── Oylar ─────────
+async function MonthsBlock({ c }: { c: Ctx }) {
+  const r = await attempt(() => B.general(c.shopId, monthStart(c.today, 11), c.today, "month"));
+  return (
+    <>
+      <h2 style={{ marginTop: 26 }}>Oylar bo&apos;yicha (12 oy)</h2>
+      {!r.ok ? <ErrorBox e={r.e} /> : (
+        <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+          {r.v.length === 0 ? <Empty /> : (
+            <table className="tbl">
+              <thead><tr><th>Oy</th><th>Sof tushum</th><th>Foyda</th><th>Cheklar</th><th>O&apos;rt. chek</th><th>Sotildi</th><th>Qaytarish</th></tr></thead>
+              <tbody>
+                {[...r.v].reverse().map((m) => (
+                  <tr key={m.date}>
+                    <td>{OY[Number(m.date.slice(5, 7)) - 1] ?? m.date} {m.date.slice(2, 4)}</td>
+                    <td><b>{som(m.net)}</b></td>
+                    <td>{som(m.profit)}</td>
+                    <td>{m.orders}</td>
+                    <td>{som(m.avgCheque)}</td>
+                    <td>{dona(m.sold)}</td>
+                    <td>{m.returns}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+// ───────── Cheklar: soatlar, to'lov, chek hajmi, kassirlar, qaytarishlar ─────────
+async function TxnBlock({ c }: { c: Ctx }) {
+  const r = await attempt(() => B.transactions(c.shopId, c.txnStart, c.period.end));
+  if (!r.ok) return <><h2 style={{ marginTop: 26 }}>Cheklar</h2><ErrorBox e={r.e} /></>;
+  const txns = r.v;
   const sales = txns.filter((t) => t.type !== "RETURN");
   const returns = txns.filter((t) => t.type === "RETURN");
-  const hasHours = sales.some((t) => t.hour !== null);
+
   const byHour = Array.from({ length: 24 }, () => ({ sum: 0, n: 0 }));
   for (const t of sales) if (t.hour !== null) { byHour[t.hour].sum += t.total; byHour[t.hour].n += 1; }
   const firstH = byHour.findIndex((h) => h.n > 0);
@@ -272,7 +278,6 @@ export default async function OfflinePage({
   const hourData = firstH >= 0 ? byHour.slice(firstH, lastH + 1).map((h, i) => ({ label: String(firstH + i).padStart(2, "0"), value: h.sum, sub: `${h.n} chek` })) : [];
   const busiest = hourData.length ? hourData.reduce((a, b) => (b.value > a.value ? b : a)) : null;
 
-  // ── To'lov turlari
   const pay = new Map<string, { sum: number; n: number }>();
   for (const t of sales) for (const p of t.payments) {
     const cur = pay.get(p.name) ?? { sum: 0, n: 0 };
@@ -282,7 +287,15 @@ export default async function OfflinePage({
   }
   const payData = [...pay.entries()].map(([label, v]) => ({ label, value: v.sum, sub: `${v.n} ta` })).sort((a, b) => b.value - a.value);
 
-  // ── Kassirlar (cheklardan)
+  const buckets: [string, number, number][] = [
+    ["50 mingacha", 0, 50_000],
+    ["50–100 ming", 50_000, 100_000],
+    ["100–200 ming", 100_000, 200_000],
+    ["200–500 ming", 200_000, 500_000],
+    ["500 mingdan ko'p", 500_000, Infinity],
+  ];
+  const chequeData = buckets.map(([label, a, b]) => ({ label, value: sales.filter((t) => t.total >= a && t.total < b).length }));
+
   const cash = new Map<string, { sum: number; n: number; ret: number }>();
   for (const t of txns) {
     const k = t.cashier || "Noma'lum";
@@ -293,172 +306,18 @@ export default async function OfflinePage({
   }
   const cashiers = [...cash.entries()].map(([name, v]) => ({ name, ...v })).sort((a, b) => b.sum - a.sum);
 
-  // ── Chek hajmi taqsimoti
-  const buckets: [string, number, number][] = [
-    ["50 mingacha", 0, 50_000],
-    ["50–100 ming", 50_000, 100_000],
-    ["100–200 ming", 100_000, 200_000],
-    ["200–500 ming", 200_000, 500_000],
-    ["500 mingdan ko'p", 500_000, Infinity],
-  ];
-  const chequeData = buckets.map(([label, a, b]) => {
-    const n = sales.filter((t) => t.total >= a && t.total < b).length;
-    return { label, value: n };
-  });
-
-  // ── Kitoblar
-  const sold = products.filter((p) => p.net > 0 || p.sold > 0);
-  const topQty = [...sold].sort((a, b) => b.net - a.net || b.netSales - a.netSales).slice(0, 20);
-  const topRev = [...sold].sort((a, b) => b.netSales - a.netSales).slice(0, 10);
-  const topProfit = [...sold].sort((a, b) => b.profit - a.profit).slice(0, 10);
-  const mostReturned = products.filter((p) => p.returned > 0).sort((a, b) => b.returned - a.returned).slice(0, 10);
-
-  // ── Kategoriyalar
-  const cat = new Map<string, { sales: number; qty: number; profit: number }>();
-  for (const p of products) {
-    const cur = cat.get(p.category) ?? { sales: 0, qty: 0, profit: 0 };
-    cur.sales += p.netSales;
-    cur.qty += p.net;
-    cur.profit += p.profit;
-    cat.set(p.category, cur);
-  }
-  const catData = [...cat.entries()].map(([label, v]) => ({ label, value: v.sales, sub: `${Math.round(v.qty)} dona` })).filter((c) => c.value > 0).sort((a, b) => b.value - a.value).slice(0, 15);
-
-  // ── Qoldiq
-  const soldById = new Map(products.map((p) => [p.id, p]));
-  const inStock = stock.filter((s) => s.qty > 0);
-  const units = inStock.reduce((a, s) => a + s.qty, 0);
-  const retailValue = inStock.reduce((a, s) => a + s.qty * s.retail, 0);
-  const supplyValue = inStock.reduce((a, s) => a + s.qty * s.supply, 0);
-  const outOfStock = stock.filter((s) => s.qty <= 0).length;
-  // Tez tugaydiganlar: shu davrda sotilgan va qoldig'i kam
-  const runningOut = stock
-    .map((s) => {
-      const p = soldById.get(s.id);
-      const perDay = p ? p.net / days : 0;
-      return { ...s, soldQty: p?.net ?? 0, cover: perDay > 0 ? s.qty / perDay : Infinity };
-    })
-    .filter((s) => s.soldQty > 0 && (s.qty <= 2 || s.cover <= 14))
-    .sort((a, b) => a.cover - b.cover)
-    .slice(0, 25);
-  // Tugab qolgan, lekin talab bor
-  const soldOut = products
-    .filter((p) => p.net > 0)
-    .filter((p) => {
-      const s = stock.find((x) => x.id === p.id);
-      return s ? s.qty <= 0 : false;
-    })
-    .sort((a, b) => b.net - a.net)
-    .slice(0, 20);
-  // Sotilmayotganlar: qoldig'i bor, davrda bitta ham sotilmagan
-  const slow = inStock
-    .filter((s) => !(soldById.get(s.id)?.sold))
-    .sort((a, b) => b.qty * b.retail - a.qty * a.retail);
-  const slowValue = slow.reduce((a, s) => a + s.qty * s.retail, 0);
-  const slowShown = sp.qoldiq === "hammasi" ? slow : slow.slice(0, 25);
-
-  const baseQs = (extra: Record<string, string>) => {
-    const p = new URLSearchParams();
-    if (shop) p.set("dokon", shop.id);
-    for (const [k, v] of Object.entries(extra)) p.set(k, v);
-    return `/offline?${p.toString()}`;
-  };
-
   return (
-    <Shell active="offline">
-      <div className="spread">
-        <div>
-          <h1>🏪 Offline do&apos;kon</h1>
-          <p className="sub">
-            Billz kassasi{shop ? `: ${shop.name}` : ""} · {period.label} ({sana(period.start)} – {sana(period.end)}). Ma&apos;lumot har 10 daqiqada yangilanadi.
-          </p>
-        </div>
-        {shops.length > 0 && shop ? (
-          <Suspense fallback={null}>
-            <ShopSelect shops={shops} current={shop.id} />
-          </Suspense>
-        ) : null}
+    <>
+      {c.days > MAX_TXN_DAYS ? <div className="small muted" style={{ marginTop: 18 }}>Quyidagi soatlar, to&apos;lov turlari va kassirlar oxirgi {MAX_TXN_DAYS} kun cheklari bo&apos;yicha.</div> : null}
+      <h2 style={{ marginTop: 26 }}>Soatlar bo&apos;yicha</h2>
+      <div className="card">
+        {hourData.length ? (
+          <>
+            <Bars data={hourData} height={140} />
+            {busiest ? <div className="small muted" style={{ marginTop: 6 }}>Eng gavjum soat: {busiest.label}:00 ({busiest.sub})</div> : null}
+          </>
+        ) : <Empty />}
       </div>
-
-      <div className="row small" style={{ marginBottom: 10 }}>
-        Davr:
-        {PERIODS.map(([k, l]) => (
-          <Link key={k} href={baseQs({ davr: k })} className={`badge${period.key === k ? " ok" : ""}`}>{l}</Link>
-        ))}
-      </div>
-      <form method="get" action="/offline" className="row small" style={{ marginBottom: 18 }}>
-        {shop ? <input type="hidden" name="dokon" value={shop.id} /> : null}
-        <span>Oraliq:</span>
-        <input type="date" name="dan" defaultValue={period.key === "oraliq" ? period.start : ""} style={{ width: "auto" }} />
-        <span>–</span>
-        <input type="date" name="gacha" defaultValue={period.key === "oraliq" ? period.end : ""} style={{ width: "auto" }} />
-        <button className="ghost" style={{ padding: "6px 12px" }}>Ko&apos;rsatish</button>
-      </form>
-
-      {uniqErrors.map((e) => (
-        <div key={e} className="notice small" style={{ marginBottom: 12 }}>⚠️ {e}</div>
-      ))}
-
-      {/* ── Asosiy ko'rsatkichlar ── */}
-      <div className="kpis">
-        <div className="card"><div className="small muted">Sof tushum</div><div className="kv">{som(T.net)}</div><Change now={T.net} prev={P.net} /></div>
-        <div className="card"><div className="small muted">Yalpi foyda</div><div className="kv">{som(T.profit)}</div><div className="small muted">marja {pct(T.margin)} <Change now={T.profit} prev={P.profit} /></div></div>
-        <div className="card"><div className="small muted">Cheklar soni</div><div className="kv">{T.orders}</div><Change now={T.orders} prev={P.orders} /></div>
-        <div className="card"><div className="small muted">O&apos;rtacha chek</div><div className="kv">{som(T.avgCheque)}</div><Change now={T.avgCheque} prev={P.avgCheque} /></div>
-        <div className="card"><div className="small muted">Sotilgan kitob</div><div className="kv">{dona(T.sold)}</div><Change now={T.sold} prev={P.sold} /></div>
-        <div className="card"><div className="small muted">Yalpi sotuv</div><div className="kv">{som(T.gross)}</div><div className="small muted">chegirma {som(T.discount)}</div></div>
-        <div className="card"><div className="small muted">Qaytarishlar</div><div className="kv" style={{ color: T.returns ? "var(--err)" : undefined }}>{T.returns} ta</div><div className="small muted">{dona(T.returnedQty)} · {som(T.returnedSum)}</div></div>
-        <div className="card"><div className="small muted">Kunlik o&apos;rtacha</div><div className="kv">{som(T.net / days)}</div><div className="small muted">{Math.round((T.orders / days) * 10) / 10} chek/kun</div></div>
-      </div>
-      {P.net ? <div className="small muted" style={{ marginTop: 6 }}>▲▼ — oldingi shuncha kunlik davr bilan solishtirish ({sana(prevStart)} – {sana(prevEnd)}: {som(P.net)}).</div> : null}
-
-      {/* ── Dinamika ── */}
-      <h2 style={{ marginTop: 26 }}>Sof tushum {detal === "day" ? "kunlar" : detal === "week" ? "haftalar" : "oylar"} bo&apos;yicha</h2>
-      <div className="card">{chart.length ? <Bars data={chart} /> : <Empty />}</div>
-
-      <div className="two">
-        <div>
-          <h2 style={{ marginTop: 26 }}>Hafta kunlari {detal === "day" ? "(o'rtacha kunlik tushum)" : "(tushum)"}</h2>
-          <div className="card"><Bars data={weekdayData} height={140} /></div>
-        </div>
-        <div>
-          <h2 style={{ marginTop: 26 }}>Soatlar bo&apos;yicha</h2>
-          <div className="card">
-            {hasHours && hourData.length ? (
-              <>
-                <Bars data={hourData} height={140} />
-                {busiest ? <div className="small muted" style={{ marginTop: 6 }}>Eng gavjum soat: {busiest.label}:00 ({busiest.sub})</div> : null}
-              </>
-            ) : <Empty text="Cheklarda vaqt ma'lumoti topilmadi." />}
-          </div>
-        </div>
-      </div>
-      {days > MAX_TXN_DAYS ? <div className="small muted" style={{ marginTop: 6 }}>Soatlar, to&apos;lov turlari va kassirlar oxirgi {MAX_TXN_DAYS} kun cheklari bo&apos;yicha hisoblandi.</div> : null}
-
-      {/* ── Oylik ── */}
-      <h2 style={{ marginTop: 26 }}>Oylar bo&apos;yicha (12 oy)</h2>
-      <div className="card" style={{ padding: 0, overflowX: "auto" }}>
-        {monthRows.length === 0 ? <Empty /> : (
-          <table className="tbl">
-            <thead><tr><th>Oy</th><th>Sof tushum</th><th>Foyda</th><th>Cheklar</th><th>O&apos;rt. chek</th><th>Sotildi</th><th>Qaytarish</th></tr></thead>
-            <tbody>
-              {monthRows.map((m) => (
-                <tr key={m.date}>
-                  <td>{OY[Number(m.date.slice(5, 7)) - 1] ?? m.date} {m.date.slice(2, 4)}</td>
-                  <td><b>{som(m.net)}</b></td>
-                  <td>{som(m.profit)}</td>
-                  <td>{m.orders}</td>
-                  <td>{som(m.avgCheque)}</td>
-                  <td>{dona(m.sold)}</td>
-                  <td>{m.returns}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      {/* ── To'lov va cheklar ── */}
       <div className="two">
         <div>
           <h2 style={{ marginTop: 26 }}>To&apos;lov turlari</h2>
@@ -469,12 +328,92 @@ export default async function OfflinePage({
           <div className="card">{sales.length ? <HList data={chequeData} fmt={(v) => `${v} chek`} /> : <Empty />}</div>
         </div>
       </div>
+      <div className="two">
+        <div>
+          <h2 style={{ marginTop: 26 }}>Kassirlar</h2>
+          <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+            {cashiers.length === 0 ? <Empty /> : (
+              <table className="tbl">
+                <thead><tr><th>Kassir</th><th>Sotuv</th><th>Cheklar</th><th>Qaytarish</th></tr></thead>
+                <tbody>
+                  {cashiers.map((x) => (
+                    <tr key={x.name}><td>{x.name}</td><td>{som(x.sum)}</td><td>{x.n}</td><td>{x.ret ? som(x.ret) : "—"}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+        <div>
+          <h2 style={{ marginTop: 26 }}>Oxirgi qaytarishlar</h2>
+          <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+            {returns.length === 0 ? <Empty text="Bu davrda qaytarish bo'lmagan." /> : (
+              <table className="tbl">
+                <thead><tr><th>Sana</th><th>Summa</th><th>Kassir</th></tr></thead>
+                <tbody>
+                  {[...returns].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 15).map((t) => (
+                    <tr key={t.id}><td className="small">{t.date.slice(0, 16)}</td><td>{som(Math.abs(t.total))}</td><td className="small">{t.cashier || "—"}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
 
-      {/* ── Kategoriyalar ── */}
+// ───────── Sotuvchilar ─────────
+async function SellersBlock({ c }: { c: Ctx }) {
+  const r = await attempt(() => B.sellers(c.shopId, c.period.start, c.period.end));
+  return (
+    <>
+      <h2 style={{ marginTop: 26 }}>Sotuvchilar</h2>
+      {!r.ok ? <ErrorBox e={r.e} /> : (
+        <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+          {r.v.length === 0 ? <Empty /> : (
+            <table className="tbl">
+              <thead><tr><th>Sotuvchi</th><th>Tushum</th><th>Foyda</th><th>Cheklar</th><th>O&apos;rt. chek</th><th>Sotildi</th></tr></thead>
+              <tbody>
+                {r.v.map((s) => (
+                  <tr key={s.id}><td>{s.name}</td><td>{som(s.net)}</td><td>{som(s.profit)}</td><td>{s.orders}</td><td>{som(s.avgCheque)}</td><td>{dona(s.sold)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+// ───────── Kitoblar va kategoriyalar ─────────
+async function ProductsBlock({ c }: { c: Ctx }) {
+  const r = await attempt(() => Promise.all([B.productSales(c.shopId, c.period.start, c.period.end), B.stock(c.shopId, c.today).catch(() => [])]));
+  if (!r.ok) return <><h2 style={{ marginTop: 26 }}>Kitoblar</h2><ErrorBox e={r.e} /></>;
+  const [products, stock] = r.v;
+  const stockById = new Map(stock.map((s) => [s.id, s]));
+  const sold = products.filter((p) => p.net > 0 || p.sold > 0);
+  const topQty = [...sold].sort((a, b) => b.net - a.net || b.netSales - a.netSales).slice(0, 20);
+  const topRev = [...sold].sort((a, b) => b.netSales - a.netSales).slice(0, 10);
+  const topProfit = [...sold].filter((p) => p.profit > 0).sort((a, b) => b.profit - a.profit).slice(0, 10);
+  const mostReturned = products.filter((p) => p.returned > 0).sort((a, b) => b.returned - a.returned).slice(0, 10);
+
+  const cat = new Map<string, { sales: number; qty: number }>();
+  for (const p of products) {
+    const cur = cat.get(p.category) ?? { sales: 0, qty: 0 };
+    cur.sales += p.netSales;
+    cur.qty += p.net;
+    cat.set(p.category, cur);
+  }
+  const catData = [...cat.entries()].map(([label, v]) => ({ label, value: v.sales, sub: `${Math.round(v.qty)} dona` })).filter((x) => x.value > 0).sort((a, b) => b.value - a.value).slice(0, 15);
+
+  return (
+    <>
       <h2 style={{ marginTop: 26 }}>Kategoriyalar</h2>
       <div className="card">{catData.length ? <HList data={catData} /> : <Empty />}</div>
 
-      {/* ── Kitoblar ── */}
       <h2 style={{ marginTop: 26 }}>Eng ko&apos;p sotilgan kitoblar</h2>
       <div className="card" style={{ padding: 0, overflowX: "auto" }}>
         {topQty.length === 0 ? <Empty /> : (
@@ -482,7 +421,7 @@ export default async function OfflinePage({
             <thead><tr><th>#</th><th>Kitob</th><th>Kategoriya</th><th>Sotildi</th><th>Tushum</th><th>Foyda</th><th>Qoldiq</th></tr></thead>
             <tbody>
               {topQty.map((p, i) => {
-                const s = stock.find((x) => x.id === p.id);
+                const s = stockById.get(p.id);
                 const q = s ? s.qty : p.stockEnd;
                 return (
                   <tr key={p.id}>
@@ -512,15 +451,65 @@ export default async function OfflinePage({
         </div>
       </div>
 
-      {/* ── Qoldiq ── */}
+      {mostReturned.length ? (
+        <>
+          <h2 style={{ marginTop: 26 }}>Ko&apos;p qaytarilgan kitoblar</h2>
+          <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+            <table className="tbl">
+              <thead><tr><th>Kitob</th><th>Qaytdi</th><th>Sotildi</th></tr></thead>
+              <tbody>
+                {mostReturned.map((p) => (
+                  <tr key={p.id}><td>{p.name}</td><td>{dona(p.returned)}</td><td>{dona(p.sold)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : null}
+    </>
+  );
+}
+
+// ───────── Qoldiq ─────────
+async function StockBlock({ c }: { c: Ctx }) {
+  const r = await attempt(() => Promise.all([B.stock(c.shopId, c.today), B.productSales(c.shopId, c.period.start, c.period.end).catch(() => [])]));
+  if (!r.ok) return <><h2 style={{ marginTop: 26 }}>Qoldiq (bugun)</h2><ErrorBox e={r.e} /></>;
+  const [stock, products] = r.v;
+  const soldById = new Map(products.map((p) => [p.id, p]));
+  const stockById = new Map(stock.map((s) => [s.id, s]));
+  const inStock = stock.filter((s) => s.qty > 0);
+  const units = inStock.reduce((a, s) => a + s.qty, 0);
+  const retailValue = inStock.reduce((a, s) => a + s.qty * s.retail, 0);
+  const supplyValue = inStock.reduce((a, s) => a + s.qty * s.supply, 0);
+  const runningOut = stock
+    .map((s) => {
+      const p = soldById.get(s.id);
+      const perDay = p ? p.net / c.days : 0;
+      return { ...s, soldQty: p?.net ?? 0, cover: perDay > 0 ? s.qty / perDay : Infinity };
+    })
+    .filter((s) => s.soldQty > 0 && s.qty > 0 && (s.qty <= 2 || s.cover <= 14))
+    .sort((a, b) => a.cover - b.cover)
+    .slice(0, 25);
+  const soldOut = products
+    .filter((p) => p.net > 0)
+    .filter((p) => { const s = stockById.get(p.id); return s ? s.qty <= 0 : p.stockEnd <= 0; })
+    .sort((a, b) => b.net - a.net)
+    .slice(0, 20);
+  const slow = inStock.filter((s) => !soldById.get(s.id)?.sold).sort((a, b) => b.qty * b.retail - a.qty * a.retail);
+  const slowValue = slow.reduce((a, s) => a + s.qty * s.retail, 0);
+  const slowShown = c.showAllSlow ? slow : slow.slice(0, 25);
+  const plabel = c.period.label.toLowerCase();
+
+  return (
+    <>
       <h2 style={{ marginTop: 26 }}>Qoldiq (bugun)</h2>
       <div className="kpis">
         <div className="card"><div className="small muted">Bor kitob turlari</div><div className="kv">{inStock.length}</div></div>
         <div className="card"><div className="small muted">Jami dona</div><div className="kv">{Math.round(units)}</div></div>
         <div className="card"><div className="small muted">Sotuv narxida qiymati</div><div className="kv">{som(retailValue)}</div></div>
         <div className="card"><div className="small muted">Tannarxda qiymati</div><div className="kv">{som(supplyValue)}</div></div>
-        <div className="card"><div className="small muted">Tugagan</div><div className="kv" style={{ color: "var(--err)" }}>{outOfStock}</div></div>
-        <div className="card"><div className="small muted">Sotilmayotgan ({period.label.toLowerCase()})</div><div className="kv" style={{ color: "var(--warn)" }}>{slow.length}</div><div className="small muted">{som(slowValue)}</div></div>
+        <div className="card"><div className="small muted">Tugab qolgan, lekin so&apos;raladi</div><div className="kv" style={{ color: "var(--err)" }}>{soldOut.length}</div></div>
+        <div className="card"><div className="small muted">Sotilmayotgan ({plabel})</div><div className="kv" style={{ color: "var(--warn)" }}>{slow.length}</div><div className="small muted">{som(slowValue)}</div></div>
       </div>
 
       <h2 style={{ marginTop: 26 }}>Tez tugaydiganlar (buyurtma berish kerak)</h2>
@@ -532,7 +521,7 @@ export default async function OfflinePage({
               {runningOut.map((s) => (
                 <tr key={s.id}>
                   <td>{s.name}</td>
-                  <td><span className={`badge${s.qty <= 0 ? " err" : " warn"}`}>{s.qty}</span></td>
+                  <td><span className="badge warn">{s.qty}</span></td>
                   <td>{dona(s.soldQty)}</td>
                   <td>{Number.isFinite(s.cover) ? `~${Math.max(0, Math.round(s.cover))} kun` : "—"}</td>
                 </tr>
@@ -558,7 +547,7 @@ export default async function OfflinePage({
         </>
       ) : null}
 
-      <h2 style={{ marginTop: 26 }}>Sotilmayotgan kitoblar ({period.label.toLowerCase()} bitta ham sotilmagan)</h2>
+      <h2 style={{ marginTop: 26 }}>Sotilmayotgan kitoblar ({plabel} bitta ham sotilmagan)</h2>
       <div className="card" style={{ padding: 0, overflowX: "auto" }}>
         {slow.length === 0 ? <Empty text="Hammasi sotilyapti yoki qoldiq ma'lumoti yo'q." /> : (
           <table className="tbl">
@@ -579,72 +568,114 @@ export default async function OfflinePage({
       </div>
       {slow.length > 25 ? (
         <div className="small" style={{ marginTop: 8 }}>
-          {sp.qoldiq === "hammasi" ? <Link href={baseQs({ davr: period.key })}>Faqat 25 tasini ko&apos;rsatish</Link> : <Link href={baseQs({ davr: period.key, qoldiq: "hammasi" })}>Hammasini ko&apos;rsatish ({slow.length})</Link>}
+          {c.showAllSlow ? <Link href={c.qs({})}>Faqat 25 tasini ko&apos;rsatish</Link> : <Link href={c.qs({ qoldiq: "hammasi" })}>Hammasini ko&apos;rsatish ({slow.length})</Link>}
         </div>
       ) : null}
+    </>
+  );
+}
 
-      {/* ── Xodimlar ── */}
-      <div className="two">
+function NotConnected() {
+  return (
+    <Shell active="offline">
+      <h1>🏪 Offline do&apos;kon</h1>
+      <p className="sub">Billz kassasidagi sotuvlar, cheklar, kitoblar, qoldiq va sotuvchilar bo&apos;yicha batafsil analitika.</p>
+      <div className="card stack">
+        <b>Billz hali ulanmagan</b>
+        <ol className="small" style={{ margin: 0, paddingLeft: 18 }}>
+          <li>Billz → <b>Настройки → Компания</b> → <b>Ключи интеграций</b> → <b>Новый ключ</b>.</li>
+          <li>Kalitning <b>Роль</b> havolasini oching: hisobotlarni ko&apos;rish huquqlarini, &quot;Возможность просмотра остатка всех магазинов&quot; va &quot;Возможность просмотра цен поставки продуктов&quot;ni yoqing.</li>
+          <li>Kalitni nusxalang.</li>
+          <li>Vercel → kitobhouse → Settings → Environment Variables: nomi <code>BILLZ_SECRET_TOKEN</code>, qiymati kalit, Sensitive.</li>
+          <li>Deployments → oxirgi deploy → Redeploy.</li>
+        </ol>
+        <div className="small muted">Kalitni hech kimga, jumladan chatga ham yubormang.</div>
+      </div>
+    </Shell>
+  );
+}
+
+export default async function OfflinePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ dokon?: string; davr?: string; dan?: string; gacha?: string; qoldiq?: string }>;
+}) {
+  const sp = await searchParams;
+  if (!hasBillz()) return <NotConnected />;
+
+  const today = tashkentToday();
+  const period = resolvePeriod(sp, today);
+  const days = daysBetween(period.start, period.end);
+  const prevEnd = addDays(period.start, -1);
+  const prevStart = addDays(prevEnd, -(days - 1));
+  const detal: Detalization = days <= 62 ? "day" : days <= 190 ? "week" : "month";
+  const txnStart = days > MAX_TXN_DAYS ? addDays(period.end, -(MAX_TXN_DAYS - 1)) : period.start;
+
+  const shopsRes = await attempt(() => B.shops());
+  const shops = shopsRes.ok ? shopsRes.v : [];
+  const shop = shops.find((s) => s.id === sp.dokon) ?? shops[0] ?? null;
+
+  const linkQs = (extra: Record<string, string>) => {
+    const p = new URLSearchParams();
+    if (shop) p.set("dokon", shop.id);
+    for (const [k, v] of Object.entries(extra)) p.set(k, v);
+    return `/offline?${p.toString()}`;
+  };
+  const periodQs = (extra: Record<string, string>) =>
+    linkQs(period.key === "oraliq" ? { dan: period.start, gacha: period.end, ...extra } : { davr: period.key, ...extra });
+
+  console.log(`[billz] page shops=${shops.length} shop=${shop?.id ?? "-"} period=${period.start}..${period.end}`);
+
+  const c: Ctx | null = shop
+    ? { shopId: shop.id, today, period, days, prevStart, prevEnd, detal, txnStart, qs: periodQs, showAllSlow: sp.qoldiq === "hammasi" }
+    : null;
+  const k = `${shop?.id}-${period.start}-${period.end}`;
+
+  return (
+    <Shell active="offline">
+      <div className="spread">
         <div>
-          <h2 style={{ marginTop: 26 }}>Sotuvchilar</h2>
-          <div className="card" style={{ padding: 0, overflowX: "auto" }}>
-            {sellers.length === 0 ? <Empty /> : (
-              <table className="tbl">
-                <thead><tr><th>Sotuvchi</th><th>Tushum</th><th>Cheklar</th><th>O&apos;rt. chek</th></tr></thead>
-                <tbody>
-                  {sellers.map((s) => (
-                    <tr key={s.id}><td>{s.name}</td><td>{som(s.net)}</td><td>{s.orders}</td><td>{som(s.avgCheque)}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+          <h1>🏪 Offline do&apos;kon</h1>
+          <p className="sub">
+            Billz kassasi{shop ? `: ${shop.name}` : ""} · {period.label} ({sana(period.start)} – {sana(period.end)}). Ma&apos;lumot har 10 daqiqada yangilanadi.
+          </p>
         </div>
-        <div>
-          <h2 style={{ marginTop: 26 }}>Kassirlar</h2>
-          <div className="card" style={{ padding: 0, overflowX: "auto" }}>
-            {cashiers.length === 0 ? <Empty /> : (
-              <table className="tbl">
-                <thead><tr><th>Kassir</th><th>Sotuv</th><th>Cheklar</th><th>Qaytarish</th></tr></thead>
-                <tbody>
-                  {cashiers.map((c) => (
-                    <tr key={c.name}><td>{c.name}</td><td>{som(c.sum)}</td><td>{c.n}</td><td>{c.ret ? som(c.ret) : "—"}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
-        </div>
+        {shops.length > 0 && shop ? (
+          <Suspense fallback={null}>
+            <ShopSelect shops={shops} current={shop.id} />
+          </Suspense>
+        ) : null}
       </div>
 
-      {/* ── Qaytarishlar ── */}
-      <h2 style={{ marginTop: 26 }}>Qaytarishlar</h2>
-      <div className="two" style={{ marginTop: 0 }}>
-        <div className="card" style={{ padding: 0, overflowX: "auto" }}>
-          {returns.length === 0 ? <Empty text="Bu davrda qaytarish bo'lmagan." /> : (
-            <table className="tbl">
-              <thead><tr><th>Sana</th><th>Summa</th><th>Kassir</th></tr></thead>
-              <tbody>
-                {returns.slice(0, 20).map((t) => (
-                  <tr key={t.id}><td className="small">{t.date.slice(0, 16)}</td><td>{som(Math.abs(t.total))}</td><td className="small">{t.cashier || "—"}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-        <div className="card" style={{ padding: 0, overflowX: "auto" }}>
-          {mostReturned.length === 0 ? <Empty text="Qaytarilgan kitob yo'q." /> : (
-            <table className="tbl">
-              <thead><tr><th>Ko&apos;p qaytarilgan kitob</th><th>Qaytdi</th></tr></thead>
-              <tbody>
-                {mostReturned.map((p) => (
-                  <tr key={p.id}><td>{p.name}</td><td>{dona(p.returned)}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+      <div className="row small" style={{ marginBottom: 10 }}>
+        Davr:
+        {PERIODS.map(([key, l]) => (
+          <Link key={key} href={linkQs({ davr: key })} className={`badge${period.key === key ? " ok" : ""}`}>{l}</Link>
+        ))}
       </div>
+      <form method="get" action="/offline" className="row small" style={{ marginBottom: 18 }}>
+        {shop ? <input type="hidden" name="dokon" value={shop.id} /> : null}
+        <span>Oraliq:</span>
+        <input type="date" name="dan" defaultValue={period.key === "oraliq" ? period.start : ""} style={{ width: "auto" }} />
+        <span>–</span>
+        <input type="date" name="gacha" defaultValue={period.key === "oraliq" ? period.end : ""} style={{ width: "auto" }} />
+        <button className="ghost" style={{ padding: "6px 12px" }}>Ko&apos;rsatish</button>
+      </form>
+
+      {!shopsRes.ok ? <ErrorBox e={shopsRes.e} /> : null}
+      {shopsRes.ok && !shop ? <div className="notice small">⚠️ Kalitga bog&apos;langan do&apos;kon topilmadi.</div> : null}
+
+      {c ? (
+        <div key={k}>
+          <Suspense fallback={<Loading h={190} />}><KpiBlock c={c} /></Suspense>
+          <Suspense fallback={<Loading title="Sof tushum dinamikasi" h={200} />}><TrendBlock c={c} /></Suspense>
+          <Suspense fallback={<Loading title="Soatlar, to'lov turlari va kassirlar" h={260} />}><TxnBlock c={c} /></Suspense>
+          <Suspense fallback={<Loading title="Oylar bo'yicha (12 oy)" h={200} />}><MonthsBlock c={c} /></Suspense>
+          <Suspense fallback={<Loading title="Kitoblar va kategoriyalar" h={300} />}><ProductsBlock c={c} /></Suspense>
+          <Suspense fallback={<Loading title="Qoldiq" h={260} />}><StockBlock c={c} /></Suspense>
+          <Suspense fallback={<Loading title="Sotuvchilar" h={120} />}><SellersBlock c={c} /></Suspense>
+        </div>
+      ) : null}
     </Shell>
   );
 }
