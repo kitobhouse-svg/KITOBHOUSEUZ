@@ -4,10 +4,12 @@ import TgBadge from "@/components/TgBadge";
 import { getItemCounts, getOwnerChat, getRecentItems, getSections, hasDb, type OwnerChat, type RecentItem, type Section } from "@/lib/db";
 import { fmtDate } from "@/lib/kinds";
 import { hasBot } from "@/lib/telegram";
+import { sendShopReportNow } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ holat?: string }> }) {
+  const sp = await searchParams;
   let sections: Section[] = [];
   let counts: Record<number, number> = {};
   let recent: RecentItem[] = [];
@@ -29,7 +31,14 @@ export default async function Home() {
         <div className="notice small" style={{ marginBottom: 18 }}>
           📲 Telegram bot hali to&apos;liq ulanmagan. <Link href="/sozlamalar"><b>Sozlamalar</b></Link> sahifasida ulang.
         </div>
-      ) : null}
+      ) : (
+        <form action={sendShopReportNow} className="row" style={{ marginBottom: 18, gap: 10, alignItems: "center" }}>
+          <button className="btn" type="submit">📊 Do&apos;konlar holatini Telegramga yuborish</button>
+          {sp.holat === "ok" ? <span className="small muted">Yuborildi ✅</span> : null}
+          {sp.holat === "fail" ? <span className="small" style={{ color: "#b42318" }}>Yuborib bo&apos;lmadi, birozdan keyin qayta urinib ko&apos;ring.</span> : null}
+        </form>
+      )}
+      {sp.holat === "noowner" ? <div className="notice small" style={{ marginBottom: 18 }}>Avval Telegramni ulang.</div> : null}
 
       <div className="grid">
         {sections.map((s) => (

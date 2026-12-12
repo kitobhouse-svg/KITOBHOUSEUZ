@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { getInstagramItems, getItem, getOwnerChat, getSetting, patchItem, setOwnerChat, setSetting } from "@/lib/db";
 import { telegramLinkCode, webhookSecret, safeEqual } from "@/lib/auth";
-import { sendMessage, sendItemAsFile } from "@/lib/telegram";
+import { sendMessage, sendItemAsFile, sendShopReport } from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 type TgMessage = {
   chat: { id: number; type: string };
@@ -14,6 +15,7 @@ type TgMessage = {
 const HELP = [
   "Kitob House boti 📚",
   "",
+  "/holat — do'konlar holati (onlayn va offlayn)",
   "/postlar — oxirgi Instagram postlar ro'yxati",
   "/yubor 12 — 12-raqamli postni fayl qilib yuborish",
   "/yordam — shu xabar",
@@ -49,6 +51,7 @@ export async function POST(req: Request) {
           await setSetting("telegram_linked_at", new Date().toISOString());
         }
         await sendMessage(chatId, "✅ Ulandingiz! Endi platformadagi tayyor postlar shu yerga fayl bo'lib keladi.\n\n" + HELP);
+        await sendShopReport(chatId).catch((e) => sendMessage(chatId, "Do'konlar holatini olib bo'lmadi: " + (e as Error).message));
       } else if (isOwner) {
         await sendMessage(chatId, HELP);
       } else {
@@ -62,7 +65,10 @@ export async function POST(req: Request) {
 
     if (!isOwner) return NextResponse.json({ ok: true });
 
-    if (cmd === "/postlar") {
+    if (cmd === "/holat") {
+      await sendMessage(chatId, "⏳ Do'konlar ma'lumotini yig'yapman…");
+      await sendShopReport(chatId);
+    } else if (cmd === "/postlar") {
       const rows = await getInstagramItems(10);
       const text = rows.length
         ? "📸 Oxirgi postlar:\n\n" +

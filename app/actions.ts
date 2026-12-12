@@ -12,7 +12,7 @@ import {
   removeSection,
   setSetting,
 } from "@/lib/db";
-import { sendItemAsFile, setWebhook } from "@/lib/telegram";
+import { sendItemAsFile, sendShopReport, setWebhook } from "@/lib/telegram";
 import { webhookSecret } from "@/lib/auth";
 import { slugify } from "@/lib/kinds";
 
@@ -119,4 +119,15 @@ export async function connectWebhook() {
     err = (e as Error).message.slice(0, 200);
   }
   redirect(err ? `/sozlamalar?wh=fail&m=${encodeURIComponent(err)}` : "/sozlamalar?wh=ok");
+}
+
+export async function sendShopReportNow() {
+  let result = "ok";
+  try {
+    const r = await sendShopReport();
+    if (!r.sent) result = "noowner";
+  } catch {
+    result = "fail";
+  }
+  redirect(`/?holat=${result}`);
 }

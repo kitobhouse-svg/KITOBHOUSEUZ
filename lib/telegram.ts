@@ -39,6 +39,7 @@ export async function setWebhook(url: string, secret: string) {
   await call("setMyCommands", {
     commands: [
       { command: "start", description: "Botni ishga tushirish" },
+      { command: "holat", description: "Do'konlar holati: bugun va 7 kun" },
       { command: "postlar", description: "Oxirgi Instagram postlar" },
       { command: "yubor", description: "Postni fayl qilib yuborish: /yubor 12" },
       { command: "yordam", description: "Yordam" },
@@ -130,4 +131,14 @@ export async function flushQueue() {
     }
   }
   return { sent, failed };
+}
+
+/** Do'konlar holatini faqat ulangan egaga yuboradi. */
+export async function sendShopReport(chatId?: string | number) {
+  const { buildShopReport, splitMessage } = await import("@/lib/shop-report");
+  const target = chatId ?? (await getOwnerChat())?.chat_id;
+  if (!target) return { sent: false, reason: "Telegram egasi hali ulanmagan" };
+  const text = await buildShopReport();
+  for (const part of splitMessage(text)) await sendMessage(target, part);
+  return { sent: true };
 }
