@@ -41,8 +41,8 @@ async function billzPart(today: string, weekStart: string): Promise<string[]> {
       const d = sumGeneral(dayRows);
       const w = sumGeneral(weekRows);
       out.push(
-        `Bugun: ${money(d.gross)} · ${d.orders} ta chek · o'rtacha ${money(d.avgCheque)}`,
-        `7 kun: ${money(w.gross)} · ${w.orders} ta chek · o'rtacha ${money(w.avgCheque)}`,
+        `Bugun: sof tushum ${money(d.net)} · ${d.orders} ta chek · o'rtacha chek ${money(d.avgCheque)}`,
+        `7 kun: sof tushum ${money(w.net)} · ${w.orders} ta chek · o'rtacha chek ${money(w.avgCheque)}`,
       );
       if (w.returns > 0) out.push(`Qaytarishlar (7 kun): ${w.returns} ta, ${money(w.returnedSum)}`);
 
