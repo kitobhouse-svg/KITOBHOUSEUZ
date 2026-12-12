@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { getSections, hasDb, type Section } from "@/lib/db";
+import { logout } from "@/app/login/actions";
+
+export default async function Shell({ active, children }: { active?: string; children: React.ReactNode }) {
+  let sections: Section[] = [];
+  let dbError: string | null = null;
+  if (hasDb()) {
+    try {
+      sections = await getSections();
+    } catch (e) {
+      dbError = (e as Error).message;
+    }
+  } else {
+    dbError = "Ma'lumotlar bazasi hali ulanmagan (DATABASE_URL).";
+  }
+  return (
+    <div className="shell">
+      <aside className="side">
+        <div className="brand">
+          📚 Kitob House
+          <small>Boshqaruv platformasi</small>
+        </div>
+        <nav className="nav">
+          <Link href="/" className={active === "home" ? "active" : ""}>🏠 Bosh sahifa</Link>
+          <div className="sep" />
+          {sections.map((s) => (
+            <Link key={s.id} href={`/s/${s.slug}`} className={active === s.slug ? "active" : ""}>
+              <span>{s.icon}</span> {s.title}
+            </Link>
+          ))}
+          <div className="sep" />
+          <Link href="/sozlamalar" className={active === "settings" ? "active" : ""}>⚙️ Sozlamalar</Link>
+          <form action={logout}>
+            <button className="ghost" style={{ border: 0, padding: "8px 10px", fontWeight: 400 }}>↩︎ Chiqish</button>
+          </form>
+        </nav>
+      </aside>
+      <main className="main">
+        {dbError ? <div className="notice small" style={{ marginBottom: 18 }}>⚠️ {dbError}</div> : null}
+        {children}
+      </main>
+    </div>
+  );
+}

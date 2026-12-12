@@ -1,0 +1,33 @@
+import { login } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+  const { e } = await searchParams;
+  const configured = Boolean(process.env.APP_PASSWORD);
+  return (
+    <div className="login">
+      <div className="card stack">
+        <div>
+          <h1>📚 Kitob House</h1>
+          <p className="sub" style={{ margin: 0 }}>Ichki boshqaruv platformasi</p>
+        </div>
+        {!configured ? (
+          <div className="notice small">
+            Platforma paroli hali o&apos;rnatilmagan. Vercel loyihasi sozlamalarida <code>APP_PASSWORD</code> nomli
+            o&apos;zgaruvchini qo&apos;shing va loyihani qayta joylang.
+          </div>
+        ) : (
+          <form action={login} className="stack">
+            <div>
+              <label htmlFor="password">Parol</label>
+              <input id="password" name="password" type="password" autoFocus required />
+            </div>
+            {e ? <div className="badge err">Parol noto&apos;g&apos;ri</div> : null}
+            <button type="submit">Kirish</button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
