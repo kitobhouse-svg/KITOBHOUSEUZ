@@ -1,27 +1,49 @@
-import postgres from "postgres";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { dbKey, sha256Hex } from "@/lib/auth";
+
+// Supabase'ga faqat serverdan ulanadi. Publishable kalit brauzerga chiqmaydi,
+// jadvallarga esa faqat APP_PASSWORD'dan olingan x-kh-key sarlavhasi bilan ruxsat bor (RLS).
 
 declare global {
   // eslint-disable-next-line no-var
-  var __kh_sql: ReturnType<typeof postgres> | undefined;
+  var __kh_db: { key: string; client: SupabaseClient } | undefined;
 }
 
 export function hasDb() {
-  return Boolean(process.env.DATABASE_URL);
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY && process.env.APP_PASSWORD);
 }
 
-export function db() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error("DATABASE_URL o'rnatilmagan");
+export async function db(): Promise<SupabaseClient> {
+  const url = process.env.SUPABASE_URL;
+  const anon = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const key = await dbKey();
+  if (!url || !anon) throw new Error("Supabase sozlanmagan (SUPABASE_URL)");
+  if (!key) throw new Error("APP_PASSWORD o'rnatilmagan");
+  if (globalThis.__kh_db?.key !== key) {
+    globalThis.__kh_db = {
+      key,
+      client: createClient(url, anon, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { "x-kh-key": key } },
+      }),
+    };
   }
-  if (!globalThis.__kh_sql) {
-    globalThis.__kh_sql = postgres(process.env.DATABASE_URL, {
-      ssl: "require",
-      prepare: false, // Supabase pooler (transaction mode) uchun
-      max: 3,
-      idle_timeout: 20,
-    });
-  }
-  return globalThis.__kh_sql;
+  return globalThis.__kh_db.client;
+}
+
+/** Birinchi kirishda bazaga kalit xeshini yozadi; keyin kalit mosligini tekshiradi. */
+export async function ensureDbKey(): Promise<boolean> {
+  const key = await dbKey();
+  if (!key) return false;
+  const c = await db();
+  const { data, error } = await c.rpc("kh_init_key", { key_hash: await sha256Hex(key) });
+  if (error) throw new Error(error.message);
+  return data === true;
+}
+
+function check<T>(res: { data: T; error: { message: string } | null }): T {
+  if (res.error) throw new Error(res.error.message);
+  return res.data;
 }
 
 export type Section = {
@@ -42,79 +64,135 @@ export type Item = {
   status: string;
   tags: string[];
   image_urls: string[];
-  amount: string | null;
+  amount: number | null;
   due_date: string | null;
   telegram_status: "queued" | "sent" | "failed" | null;
   telegram_error: string | null;
-  sent_at: Date | null;
-  created_at: Date;
-  updated_at: Date;
+  sent_at: string | null;
+  created_at: string;
+  updated_at: string;
 };
 
+export type RecentItem = Item & { slug: string; section_title: string; icon: string };
+export type OwnerChat = { chat_id: string; username: string | null; first_name: string | null };
+
 export async function getSections(): Promise<Section[]> {
-  const sql = db();
-  const rows: Section[] = await sql<Section[]>`
-    select id::int, slug, title, icon, description, kind, sort
-    from sections order by sort, id`;
-  return rows;
+  const c = await db();
+  return check(await c.from("sections").select("*").order("sort").order("id")) as Section[];
 }
 
 export async function getSection(slug: string): Promise<Section | null> {
-  const sql = db();
-  const rows = await sql<Section[]>`
-    select id::int, slug, title, icon, description, kind, sort
-    from sections where slug = ${slug}`;
-  return rows[0] ?? null;
+  const c = await db();
+  return check(await c.from("sections").select("*").eq("slug", slug).maybeSingle()) as Section | null;
 }
 
-const itemCols = `id::int, section_id::int, title, body, status, tags, image_urls,
-  amount::text, to_char(due_date, 'YYYY-MM-DD') as due_date,
-  telegram_status, telegram_error, sent_at, created_at, updated_at`;
-
 export async function getItems(sectionId: number): Promise<Item[]> {
-  const sql = db();
-  return await sql.unsafe<Item[]>(
-    `select ${itemCols} from items where section_id = $1 order by created_at desc`,
-    [sectionId],
-  );
+  const c = await db();
+  return check(
+    await c.from("items").select("*").eq("section_id", sectionId).order("created_at", { ascending: false }),
+  ) as Item[];
 }
 
 export async function getItem(id: number): Promise<Item | null> {
-  const sql = db();
-  const rows = await sql.unsafe<Item[]>(`select ${itemCols} from items where id = $1`, [id]);
-  return rows[0] ?? null;
+  if (!Number.isInteger(id)) return null;
+  const c = await db();
+  return check(await c.from("items").select("*").eq("id", id).maybeSingle()) as Item | null;
 }
 
-export type RecentItem = Item & { slug: string; section_title: string; icon: string };
-
 export async function getRecentItems(limit = 8): Promise<RecentItem[]> {
-  const sql = db();
-  return sql<(Item & { slug: string; section_title: string; icon: string })[]>`
-    select i.id::int, i.section_id::int, i.title, i.body, i.status, i.tags, i.image_urls,
-      i.amount::text, to_char(i.due_date, 'YYYY-MM-DD') as due_date,
-      i.telegram_status, i.telegram_error, i.sent_at, i.created_at, i.updated_at,
-      s.slug, s.title as section_title, s.icon
-    from items i join sections s on s.id = i.section_id
-    order by i.updated_at desc limit ${limit}`;
+  const c = await db();
+  const rows = check(
+    await c
+      .from("items")
+      .select("*, sections(slug, title, icon)")
+      .order("updated_at", { ascending: false })
+      .limit(limit),
+  ) as (Item & { sections: { slug: string; title: string; icon: string } })[];
+  return rows.map(({ sections, ...i }) => ({ ...i, slug: sections.slug, section_title: sections.title, icon: sections.icon }));
+}
+
+export async function getItemCounts(): Promise<Record<number, number>> {
+  const c = await db();
+  const rows = check(await c.from("items").select("section_id")) as { section_id: number }[];
+  const out: Record<number, number> = {};
+  for (const r of rows) out[r.section_id] = (out[r.section_id] ?? 0) + 1;
+  return out;
 }
 
 export async function getSetting(key: string): Promise<string | null> {
-  const sql = db();
-  const rows = await sql<{ value: string }[]>`select value from settings where key = ${key}`;
-  return rows[0]?.value ?? null;
+  const c = await db();
+  const row = check(await c.from("settings").select("value").eq("key", key).maybeSingle()) as { value: string } | null;
+  return row?.value ?? null;
 }
 
 export async function setSetting(key: string, value: string) {
-  const sql = db();
-  await sql`insert into settings (key, value) values (${key}, ${value})
-            on conflict (key) do update set value = excluded.value`;
+  const c = await db();
+  check(await c.from("settings").upsert({ key, value }));
 }
 
-export type OwnerChat = { chat_id: string; username: string | null; first_name: string | null };
-
 export async function getOwnerChat(): Promise<OwnerChat | null> {
-  const sql = db();
-  const rows = await sql<{ chat_id: string; username: string | null; first_name: string | null }[]>`
-    select chat_id::text, username, first_name from telegram_chats where is_owner limit 1`;
-  return rows[0] ?? null;
+  const c = await db();
+  const row = check(
+    await c.from("telegram_chats").select("chat_id, username, first_name").eq("is_owner", true).limit(1).maybeSingle(),
+  ) as { chat_id: number; username: string | null; first_name: string | null } | null;
+  return row ? { ...row, chat_id: String(row.chat_id) } : null;
+}
+
+export async function setOwnerChat(chatId: number, username: string | null, firstName: string | null) {
+  const c = await db();
+  check(await c.from("telegram_chats").update({ is_owner: false }).eq("is_owner", true));
+  check(
+    await c
+      .from("telegram_chats")
+      .upsert({ chat_id: chatId, username, first_name: firstName, is_owner: true }),
+  );
+}
+
+export async function insertItem(row: Partial<Item> & { section_id: number; title: string }) {
+  const c = await db();
+  return check(await c.from("items").insert(row).select("id").single()) as { id: number };
+}
+
+export async function patchItem(id: number, patch: Partial<Item>) {
+  const c = await db();
+  check(await c.from("items").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id));
+}
+
+export async function removeItem(id: number) {
+  const c = await db();
+  check(await c.from("items").delete().eq("id", id));
+}
+
+export async function getQueuedItems(limit = 10): Promise<Item[]> {
+  const c = await db();
+  return check(
+    await c.from("items").select("*").eq("telegram_status", "queued").order("created_at").limit(limit),
+  ) as Item[];
+}
+
+export async function getInstagramItems(limit = 10) {
+  const c = await db();
+  const rows = check(
+    await c
+      .from("items")
+      .select("id, title, status, telegram_status, sections!inner(kind)")
+      .eq("sections.kind", "instagram")
+      .order("created_at", { ascending: false })
+      .limit(limit),
+  ) as unknown as { id: number; title: string; status: string; telegram_status: string | null }[];
+  return rows;
+}
+
+export async function addSection(s: Omit<Section, "id" | "sort">) {
+  const c = await db();
+  const last = check(
+    await c.from("sections").select("sort").order("sort", { ascending: false }).limit(1).maybeSingle(),
+  ) as { sort: number } | null;
+  const res = await c.from("sections").insert({ ...s, sort: (last?.sort ?? 0) + 10 });
+  if (res.error && !/duplicate/i.test(res.error.message)) throw new Error(res.error.message);
+}
+
+export async function removeSection(id: number) {
+  const c = await db();
+  check(await c.from("sections").delete().eq("id", id));
 }

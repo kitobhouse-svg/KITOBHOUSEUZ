@@ -1,4 +1,4 @@
-import { db, getOwnerChat, type Item } from "@/lib/db";
+import { getOwnerChat, getQueuedItems, patchItem, type Item } from "@/lib/db";
 
 const API = "https://api.telegram.org";
 
@@ -114,26 +114,18 @@ async function sendTextFile(item: Item, chatId: string | number, content: string
 
 /** Navbatdagi (queued) barcha elementlarni egasiga yuboradi. */
 export async function flushQueue() {
-  const sql = db();
   const owner = await getOwnerChat();
   if (!owner) return { sent: 0, failed: 0, reason: "Telegram egasi hali ulanmagan" };
-  const rows = await sql<Item[]>`
-    select id::int, section_id::int, title, body, status, tags, image_urls, amount::text,
-      to_char(due_date, 'YYYY-MM-DD') as due_date, telegram_status, telegram_error,
-      sent_at, created_at, updated_at
-    from items where telegram_status = 'queued' order by created_at limit 10`;
+  const rows = await getQueuedItems(10);
   let sent = 0;
   let failed = 0;
   for (const item of rows) {
     try {
       await sendItemAsFile(item, owner.chat_id);
-      await sql`update items set telegram_status = 'sent', telegram_error = null,
-                sent_at = now(), updated_at = now() where id = ${item.id}`;
+      await patchItem(item.id, { telegram_status: "sent", telegram_error: null, sent_at: new Date().toISOString() });
       sent++;
     } catch (e) {
-      await sql`update items set telegram_status = 'failed',
-                telegram_error = ${String((e as Error).message).slice(0, 500)},
-                updated_at = now() where id = ${item.id}`;
+      await patchItem(item.id, { telegram_status: "failed", telegram_error: String((e as Error).message).slice(0, 500) });
       failed++;
     }
   }

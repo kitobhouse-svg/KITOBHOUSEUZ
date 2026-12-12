@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Shell from "@/components/Shell";
 import TgBadge from "@/components/TgBadge";
-import { db, getOwnerChat, getRecentItems, getSections, hasDb, type OwnerChat, type RecentItem, type Section } from "@/lib/db";
+import { getItemCounts, getOwnerChat, getRecentItems, getSections, hasDb, type OwnerChat, type RecentItem, type Section } from "@/lib/db";
 import { fmtDate } from "@/lib/kinds";
 import { hasBot } from "@/lib/telegram";
 
@@ -15,9 +15,7 @@ export default async function Home() {
   if (hasDb()) {
     try {
       sections = await getSections();
-      const rows = await db()<{ section_id: number; n: number }[]>`
-        select section_id::int, count(*)::int as n from items group by section_id`;
-      counts = Object.fromEntries(rows.map((r) => [r.section_id, r.n]));
+      counts = await getItemCounts();
       recent = await getRecentItems(8);
       owner = await getOwnerChat();
     } catch {}

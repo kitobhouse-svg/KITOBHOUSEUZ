@@ -12,7 +12,7 @@ export default async function Shell({ active, children }: { active?: string; chi
       dbError = (e as Error).message;
     }
   } else {
-    dbError = "Ma'lumotlar bazasi hali ulanmagan (DATABASE_URL).";
+    dbError = "Ma'lumotlar bazasi hali ulanmagan.";
   }
   return (
     <div className="shell">

@@ -35,6 +35,19 @@ export async function webhookSecret() {
   return (await hmacHex(t, "kitobhouse-webhook-v1")).slice(0, 48);
 }
 
+export async function dbKey() {
+  const pw = process.env.APP_PASSWORD;
+  if (!pw) return null;
+  return hmacHex(pw, "kitobhouse-db-key-v1");
+}
+
+export async function sha256Hex(s: string) {
+  const d = await crypto.subtle.digest("SHA-256", enc.encode(s));
+  return Array.from(new Uint8Array(d))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 export function safeEqual(a: string, b: string) {
   if (a.length !== b.length) return false;
   let r = 0;

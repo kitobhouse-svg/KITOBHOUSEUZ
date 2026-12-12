@@ -23,7 +23,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <label htmlFor="password">Parol</label>
               <input id="password" name="password" type="password" autoFocus required />
             </div>
-            {e ? <div className="badge err">Parol noto&apos;g&apos;ri</div> : null}
+            {e === "1" ? <div className="badge err">Parol noto&apos;g&apos;ri</div> : null}
+            {e === "db" ? (
+              <div className="badge err">Baza bu parolni tanimadi. Parol o&apos;zgargan bo&apos;lsa, Claude&apos;ga ayting.</div>
+            ) : null}
             <button type="submit">Kirish</button>
           </form>
         )}
