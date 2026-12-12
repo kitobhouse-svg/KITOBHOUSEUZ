@@ -176,12 +176,84 @@ async function attempt<T>(fn: () => Promise<T>): Promise<{ ok: true; v: T } | { 
   }
 }
 
+// ───────── Bugungi savdo (eng tepada) ─────────
+const PAY_LABEL: [RegExp, string][] = [
+  [/paynet|qr/i, "Paynet QR"],
+  [/карт|kart|card|uzcard|humo/i, "Karta"],
+  [/налич|naqd|cash/i, "Naqd"],
+  [/долг|nasiya|qarz/i, "Nasiya (qarzga)"],
+];
+function payLabel(name: string) {
+  for (const [re, l] of PAY_LABEL) if (re.test(name)) return l;
+  return name || "Boshqa";
+}
+function hhmm(raw: string) {
+  const m = raw.match(/[ T](\d{2}):(\d{2})/);
+  return m ? `${m[1]}:${m[2]}` : "";
+}
+function tashkentNowHHMM() {
+  return new Date(Date.now() + 5 * 3600_000).toISOString().slice(11, 16);
+}
+
+async function TodayBlock({ shopId, shopName, today }: { shopId: string; shopName: string; today: string }) {
+  const yesterday = addDays(today, -1);
+  const r = await attempt(() => Promise.all([B.transactionsLive(shopId, today, today), B.transactions(shopId, yesterday, yesterday)]));
+  if (!r.ok) return <ErrorBox e={r.e} />;
+  const [tx, ty] = r.v;
+  const now = tashkentNowHHMM();
+  const signed = (t: { type: string; total: number }) => (t.type === "RETURN" ? -Math.abs(t.total) : t.total);
+  const total = tx.reduce((a, t) => a + signed(t), 0);
+  const sales = tx.filter((t) => t.type !== "RETURN");
+  const yUntil = ty.filter((t) => { const h = hhmm(t.date); return !h || h <= now; });
+  const yTotal = yUntil.reduce((a, t) => a + signed(t), 0);
+  const yFull = ty.reduce((a, t) => a + signed(t), 0);
+  const last = sales.map((t) => hhmm(t.date)).filter(Boolean).sort().pop();
+
+  const pay = new Map<string, { sum: number; n: number }>();
+  for (const l of ["Paynet QR", "Karta", "Naqd"]) pay.set(l, { sum: 0, n: 0 });
+  for (const t of tx) {
+    const k = t.type === "RETURN" ? -1 : 1;
+    for (const p of t.payments) {
+      const l = payLabel(p.name);
+      const cur = pay.get(l) ?? { sum: 0, n: 0 };
+      cur.sum += k * Math.abs(p.sum);
+      if (k > 0) cur.n += 1;
+      pay.set(l, cur);
+    }
+  }
+  const paySum = [...pay.values()].reduce((a, v) => a + v.sum, 0);
+  const payRows = [...pay.entries()].filter(([l, v]) => v.sum !== 0 || ["Paynet QR", "Karta", "Naqd"].includes(l));
+  console.log(`[billz] today shop=${shopId} n=${tx.length} total=${Math.round(total)} pay=${Math.round(paySum)} yUntil=${Math.round(yTotal)} yFull=${Math.round(yFull)} now=${now}`);
+
+  return (
+    <div className="card" style={{ marginBottom: 18, padding: 22 }}>
+      <div className="small muted">Bugungi umumiy savdo · {shopName} · {sana(today)}, soat {now} holatiga</div>
+      <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.15, margin: "6px 0 4px" }}>{som(total)}</div>
+      <div className="small muted">
+        {sales.length} ta chek{last ? ` · oxirgi chek ${last}` : ""}
+        {yTotal ? <> · kecha shu vaqtgacha {som(yTotal)} <Change now={total} prev={yTotal} /></> : null}
+        {yFull ? <> · kecha kun bo&apos;yi {som(yFull)}</> : null}
+      </div>
+      <div className="kpis" style={{ marginTop: 14 }}>
+        {payRows.map(([l, v]) => (
+          <div key={l} className="card">
+            <div className="small muted">{l}</div>
+            <div className="kv">{som(v.sum)}</div>
+            <div className="small muted">{paySum ? pct((v.sum / paySum) * 100) : "0%"} · {v.n} ta to&apos;lov</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ───────── Asosiy ko'rsatkichlar ─────────
 async function KpiBlock({ c }: { c: Ctx }) {
   const r = await attempt(() => Promise.all([B.general(c.shopId, c.period.start, c.period.end, c.detal), B.general(c.shopId, c.prevStart, c.prevEnd, "year")]));
   if (!r.ok) return <ErrorBox e={r.e} />;
   const T = sumGeneral(r.v[0]);
-  const P = sumGeneral(r.v[1]);
+  // Bugun hali tugamagan: to'liq kecha bilan solishtirish noto'g'ri, shuning uchun bu yerda ko'rsatmaymiz.
+  const P = c.period.key === "bugun" ? sumGeneral([]) : sumGeneral(r.v[1]);
   return (
     <>
       <div className="kpis">
@@ -194,6 +266,7 @@ async function KpiBlock({ c }: { c: Ctx }) {
         <div className="card"><div className="small muted">Qaytarishlar</div><div className="kv" style={{ color: T.returns ? "var(--err)" : undefined }}>{T.returns} ta</div><div className="small muted">{dona(T.returnedQty)} · {som(T.returnedSum)}</div></div>
         <div className="card"><div className="small muted">Kunlik o&apos;rtacha</div><div className="kv">{som(T.net / c.days)}</div><div className="small muted">{Math.round((T.orders / c.days) * 10) / 10} chek/kun</div></div>
       </div>
+      {c.period.key === "bugun" ? <div className="small muted" style={{ marginTop: 6 }}>Bugun hali tugamagan. Kecha shu vaqtgacha bo&apos;lgan savdo bilan solishtirish yuqorida.</div> : null}
       {P.net ? <div className="small muted" style={{ marginTop: 6 }}>▲▼ oldingi shuncha kunlik davr bilan solishtirish ({sana(c.prevStart)} – {sana(c.prevEnd)}: {som(P.net)}).</div> : null}
     </>
   );
@@ -613,7 +686,7 @@ export default async function OfflinePage({
 
   const shopsRes = await attempt(() => B.shops());
   const shops = shopsRes.ok ? shopsRes.v : [];
-  const shop = shops.find((s) => s.id === sp.dokon) ?? shops[0] ?? null;
+  const shop = shops.find((s) => s.id === sp.dokon) ?? shops.find((s) => /kitob\s*house/i.test(s.name)) ?? shops[0] ?? null;
 
   const linkQs = (extra: Record<string, string>) => {
     const p = new URLSearchParams();
@@ -667,6 +740,8 @@ export default async function OfflinePage({
 
       {c ? (
         <div key={k}>
+          <Suspense fallback={<Loading title="Bugungi savdo" h={220} />}><TodayBlock shopId={c.shopId} shopName={shop?.name ?? ""} today={today} /></Suspense>
+          <h2 style={{ marginTop: 8 }}>{period.label}</h2>
           <Suspense fallback={<Loading h={190} />}><KpiBlock c={c} /></Suspense>
           <Suspense fallback={<Loading title="Sof tushum dinamikasi" h={200} />}><TrendBlock c={c} /></Suspense>
           <Suspense fallback={<Loading title="Soatlar, to'lov turlari va kassirlar" h={260} />}><TxnBlock c={c} /></Suspense>
