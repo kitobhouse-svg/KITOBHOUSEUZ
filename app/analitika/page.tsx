@@ -107,6 +107,11 @@ export default async function AnalitikaPage({
     else errors.push(errMessage(stockRes.reason));
   }
 
+  // Tekshirish uchun qisqa jurnal (kalit yoki shaxsiy ma'lumot yozilmaydi)
+  console.log(
+    `[analitika] shops=${shops.length} sales=${sales.length} stock=${stock.length} errors=${JSON.stringify(errors)}`,
+  );
+
   // Kunlik (oxirgi 30 kun)
   const byDay = new Map<string, { rev: number; qty: number }>();
   const byMonth = new Map<string, { rev: number; qty: number; profit: number }>();
