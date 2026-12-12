@@ -23,6 +23,7 @@ export default async function Shell({ active, children }: { active?: string; chi
         </div>
         <nav className="nav">
           <Link href="/" className={active === "home" ? "active" : ""}>🏠 Bosh sahifa</Link>
+          <Link href="/analitika" className={active === "analitika" ? "active" : ""}>📊 Analitika</Link>
           <div className="sep" />
           {sections.map((s) => (
             <Link key={s.id} href={`/s/${s.slug}`} className={active === s.slug ? "active" : ""}>
