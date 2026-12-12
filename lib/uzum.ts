@@ -17,14 +17,35 @@ export class UzumError extends Error {
   }
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// Uzum soniyasiga bir nechta so'rovga ruxsat beradi: so'rovlarni ketma-ket, oraliq bilan yuboramiz.
+let queue: Promise<unknown> = Promise.resolve();
+const GAP_MS = 350;
+
+function throttled<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(fn, fn);
+  queue = run.then(() => sleep(GAP_MS), () => sleep(GAP_MS));
+  return run;
+}
+
 async function uzumGet(path: string, where: string): Promise<unknown> {
   const key = process.env.UZUM_API_KEY?.trim();
   if (!key) throw new UzumError(where, 0, "UZUM_API_KEY o'rnatilmagan");
-  const res = await fetch(BASE + path, {
-    method: "GET",
-    headers: { Authorization: key, Accept: "application/json", "X-KH-Cache": "v2" },
-    next: { revalidate: CACHE_SECONDS },
-  });
+  let res: Response | null = null;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    res = await throttled(() =>
+      fetch(BASE + path, {
+        method: "GET",
+        headers: { Authorization: key, Accept: "application/json", "X-KH-Cache": "v3" },
+        next: { revalidate: CACHE_SECONDS },
+      }),
+    );
+    if (res.status !== 429) break;
+    const ra = Number(res.headers.get("retry-after"));
+    await sleep(Number.isFinite(ra) && ra > 0 ? Math.min(ra, 5) * 1000 : 1200 * (attempt + 1));
+  }
+  if (!res) throw new UzumError(where, 0, "javob yo'q");
   const text = await res.text();
   let body: unknown = null;
   try {
@@ -75,6 +96,17 @@ export async function getShops(): Promise<Shop[]> {
     .map((s) => s as Record<string, unknown>)
     .map((s) => ({ id: num(s.id ?? s.shopId), name: String(s.name ?? s.shopTitle ?? s.title ?? "Do'kon") }))
     .filter((s) => s.id > 0);
+}
+
+function shape(body: unknown): string {
+  if (Array.isArray(body)) return `array(${body.length})`;
+  if (body && typeof body === "object") {
+    const b = body as Record<string, unknown>;
+    return Object.keys(b)
+      .map((k) => `${k}:${Array.isArray(b[k]) ? `array(${(b[k] as unknown[]).length})` : typeof b[k]}`)
+      .join(",");
+  }
+  return typeof body;
 }
 
 // ───────────────────────── Sotuvlar (Moliya) ─────────────────────────
@@ -131,8 +163,10 @@ async function salesPage(shopIds: number[], from: number, to: number, page: numb
   p.set("group", "false");
   p.set("dateFrom", String(unit === "ms" ? from : Math.floor(from / 1000)));
   p.set("dateTo", String(unit === "ms" ? to : Math.floor(to / 1000)));
-  const body = unwrap(await uzumGet(`/v1/finance/orders?${p.toString()}`, "Sotuvlar"));
+  const rawBody = await uzumGet(`/v1/finance/orders?${p.toString()}`, "Sotuvlar");
+  const body = unwrap(rawBody);
   const b = (body ?? {}) as Record<string, unknown>;
+  if (page === 0) console.log(`[uzum] finance unit=${unit} shape=${shape(rawBody)} inner=${shape(body)}`);
   const items = (Array.isArray(b.orderItems) ? b.orderItems : Array.isArray(body) ? body : []) as Record<string, unknown>[];
   return { items, total: num(b.totalElements) };
 }
@@ -202,8 +236,10 @@ export async function getStock(shopIds: number[]): Promise<StockRow[]> {
   const rows: StockRow[] = [];
   for (const shopId of shopIds) {
     for (let page = 0; page < 30; page++) {
-      const body = unwrap(await uzumGet(`/v1/product/shop/${shopId}?size=100&page=${page}`, "Mahsulotlar"));
+      const rawBody = await uzumGet(`/v1/product/shop/${shopId}?size=100&page=${page}`, "Mahsulotlar");
+      const body = unwrap(rawBody);
       const b = (body ?? {}) as Record<string, unknown>;
+      if (page === 0) console.log(`[uzum] products shape=${shape(rawBody)} inner=${shape(body)}`);
       const products = (Array.isArray(b.productList) ? b.productList : Array.isArray(b.content) ? b.content : Array.isArray(body) ? body : []) as Record<string, unknown>[];
       for (const p of products) {
         const title = String(p.title ?? p.productTitle ?? "Nomsiz");
