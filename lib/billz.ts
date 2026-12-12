@@ -145,8 +145,8 @@ function str(v: unknown): string {
 
 export type Shop = { id: string; name: string };
 
-export async function getShops(): Promise<Shop[]> {
-  const { rows } = await billzAll("/v1/shop", { limit: 100, only_allowed: true }, "shops", "Do'konlar", 5);
+export async function getShops(onlyAllowed = true): Promise<Shop[]> {
+  const { rows } = await billzAll("/v1/shop", { limit: 100, only_allowed: onlyAllowed }, "shops", "Do'konlar", 5);
   return rows
     .map((s) => ({ id: str(s.id), name: str(s.name) || "Do'kon" }))
     .filter((s) => s.id)
