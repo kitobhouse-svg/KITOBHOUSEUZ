@@ -53,6 +53,11 @@ export async function askClaude(system: string, user: string, maxTokens = 2500):
   if (!res.ok) {
     const msg = typeof json.error === "string" ? json.error : json.error?.message;
     console.error("[ai] gateway error", res.status, msg);
+    if (res.status === 403 && /credit card/i.test(msg ?? "")) {
+      throw new AiError(
+        "saytdagi tugma hali yoqilmagan: Vercel AI Gateway kartani talab qilyapti. Hozircha chatda menga «moliya xulosasi» yoki «kitoblar xulosasi» deb yozing, men jamlab shu yerga qo'yaman.",
+      );
+    }
     throw new AiError(`AI Gateway (${res.status}): ${msg ?? "javob yo'q"}`);
   }
   return { text: (json.choices?.[0]?.message?.content ?? "").trim(), model: GATEWAY_MODEL };
