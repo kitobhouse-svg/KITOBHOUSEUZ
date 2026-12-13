@@ -98,3 +98,27 @@ code { background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; fon
 @media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
 .skeleton { display: flex; align-items: center; justify-content: center; animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+/* Shaxsiy moliya va Kitoblar */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg label { margin: 0; display: flex; }
+.seg label input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg label span, .seg.links a { padding: 7px 12px; cursor: pointer; color: var(--text); font-size: 14px; }
+.seg label input:checked + span, .seg.links a.on { background: var(--accent); color: #fff; }
+.seg label input:focus-visible + span { outline: 2px solid var(--accent); }
+.bar .pair { display: flex; gap: 1px; align-items: flex-end; height: 100%; }
+.bar .pair .fill { flex: 1; min-height: 0; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 3px 0 8px; }
+.dot.ok { background: var(--ok); }
+.dot.err { background: var(--err); }
+.dayblock + .dayblock { border-top: 1px solid var(--line); }
+.dayhead { padding: 10px 16px 4px; }
+.entry { padding: 6px 16px; align-items: center; }
+.entry:last-child { padding-bottom: 12px; }
+button.icon { background: transparent; border: 0; color: var(--muted); padding: 4px 8px; font-weight: 400; }
+button.icon:hover { color: var(--err); }
+button:disabled { opacity: 0.6; cursor: progress; }
+.sumitem + .sumitem { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.sumbody { white-space: pre-wrap; margin-top: 10px; line-height: 1.6; }
+.book .thoughts { white-space: pre-wrap; margin-top: 10px; }
+.book .quotes { white-space: pre-wrap; margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); color: var(--muted); font-style: italic; }
+.stars { color: #c98a1b; letter-spacing: 1px; }
