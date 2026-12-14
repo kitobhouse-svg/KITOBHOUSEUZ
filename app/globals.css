@@ -288,3 +288,25 @@ button.chk { display: flex; gap: 10px; align-items: flex-start; width: 100%; pad
 .ngrp + .ngrp { margin-top: 2px; }
 .mlist .nhead { padding: 12px 14px; font-size: 16px; }
 .mlist .nsubbtn { width: 44px; min-height: 44px; }
+/* Moliya: sodda asosiy sahifa */
+.qforms .card + .card { margin-top: 0; }
+@media (max-width: 800px) { .qforms .card + .card { margin-top: 14px; } }
+.qentry.in { border-top: 4px solid var(--ok); }
+.qentry.out { border-top: 4px solid var(--err); }
+.qentry.in h2 { color: var(--ok); }
+.qentry.out h2 { color: var(--err); }
+.qgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qentry .stack > * + *, .qentry > * + * { margin-top: 10px; }
+button.btn-in { background: var(--ok); border-color: var(--ok); width: 100%; justify-content: center; }
+button.btn-out { background: var(--err); border-color: var(--err); width: 100%; justify-content: center; }
+.card.kin { background: #e2f2e8; border-color: #bfe0cb; color: var(--ok); }
+.card.kout { background: #f8e1de; border-color: #efc3bd; color: var(--err); }
+@media (prefers-color-scheme: dark) {
+  .card.kin { background: #1f3428; border-color: #2b4a38; color: #7fcf9c; }
+  .card.kout { background: #3a2220; border-color: #55302c; color: #ef9a8f; }
+}
+.card.kin .muted, .card.kout .muted { color: inherit; opacity: 0.75; }
+.kpis .card.kin, .kpis .card.kout { margin-top: 0; }
+@media (max-width: 560px) {
+  .bars.dense .bar:nth-child(odd) .lbl { visibility: hidden; }
+}

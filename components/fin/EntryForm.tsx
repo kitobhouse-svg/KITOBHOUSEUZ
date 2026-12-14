@@ -20,7 +20,7 @@ export default function EntryForm({
   const today = todayTashkent();
   const exp = catTree(cats, "chiqim");
   const inc = catTree(cats, "kirim");
-  const def = entry ? `${entry.type}|${entry.category}` : "chiqim|Tushlik";
+  const def = entry ? `${entry.type}|${entry.category}` : "chiqim|Ro'zg'or";
   const known = cats.some((c) => `${c.type}|${c.name}` === def);
   return (
     <form id={entry ? undefined : "yangi"} action={entry ? updateEntry : addEntry} className="card stack" style={{ marginBottom: 14 }}>

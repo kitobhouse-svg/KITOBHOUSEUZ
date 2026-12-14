@@ -1,16 +1,11 @@
 import Link from "next/link";
 
+// Soddalashtirilgan: faqat asosiy uch bo'lim ko'rinadi. Qolgan sahifalar (byudjet, maqsadlar, qarzlar,
+// doimiy to'lovlar, hisobot, sozlash, qo'llanma) o'chirilmagan, faqat menyudan yashirilgan.
 const TABS = [
-  { key: "umumiy", href: "/moliya", label: "🏠 Umumiy" },
+  { key: "umumiy", href: "/moliya", label: "🏠 Asosiy" },
   { key: "yozuvlar", href: "/moliya/yozuvlar", label: "📝 Yozuvlar" },
   { key: "hisoblar", href: "/moliya/hisoblar", label: "💳 Hisoblar" },
-  { key: "byudjet", href: "/moliya/byudjet", label: "📊 Byudjet" },
-  { key: "maqsadlar", href: "/moliya/maqsadlar", label: "🎯 Maqsadlar" },
-  { key: "qarzlar", href: "/moliya/qarzlar", label: "🤝 Qarzlar" },
-  { key: "doimiy", href: "/moliya/doimiy", label: "🔁 Doimiy to'lovlar" },
-  { key: "hisobot", href: "/moliya/hisobot", label: "📈 Oylik hisobot" },
-  { key: "sozlash", href: "/moliya/sozlash", label: "⚙️ Sozlash" },
-  { key: "qollanma", href: "/moliya/qollanma", label: "❓ Qo'llanma" },
 ];
 
 export default function MoliyaTabs({ active, ok, xato }: { active: string; ok?: string; xato?: string }) {
