@@ -1,6 +1,6 @@
 export const KINDS = {
   instagram: {
-    label: "Instagram postlar",
+    label: "SMM (Instagram postlar)",
     statuses: ["g'oya", "qoralama", "tayyor", "joylandi"],
     bodyLabel: "Post matni (caption)",
   },
@@ -56,6 +56,15 @@ TO'LIQ TAVSIF (ruscha):
 `;
 
 export type Kind = keyof typeof KINDS;
+
+/** Bo'lim havolasi: Instagram postlar bo'limi SMM sahifasida ochiladi. */
+export function sectionHref(s: { kind: string; slug: string }) {
+  return s.kind === "instagram" ? "/smm" : `/s/${s.slug}`;
+}
+/** Menyuda faol bo'limni aniqlash uchun kalit. */
+export function sectionKey(s: { kind: string; slug: string }) {
+  return s.kind === "instagram" ? "smm" : s.slug;
+}
 
 export function kindOf(k: string): (typeof KINDS)[Kind] {
   return (KINDS as Record<string, (typeof KINDS)[Kind]>)[k] ?? KINDS.notes;

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSections, hasDb, type Section } from "@/lib/db";
 import { logout } from "@/app/login/actions";
 import MobileNav from "@/components/MobileNav";
+import { sectionHref, sectionKey } from "@/lib/kinds";
 
 export default async function Shell({ active, children }: { active?: string; children: React.ReactNode }) {
   let sections: Section[] = [];
@@ -34,7 +35,7 @@ export default async function Shell({ active, children }: { active?: string; chi
           <Link href="/kitoblar" className={active === "kitoblar" ? "active" : ""}>📖 Kitoblar haqida</Link>
           <div className="sep" />
           {sections.map((s) => (
-            <Link key={s.id} href={`/s/${s.slug}`} className={active === s.slug ? "active" : ""}>
+            <Link key={s.id} href={sectionHref(s)} className={active === sectionKey(s) ? "active" : ""}>
               <span>{s.icon}</span> {s.title}
             </Link>
           ))}
@@ -45,7 +46,7 @@ export default async function Shell({ active, children }: { active?: string; chi
           </form>
         </nav>
       </aside>
-      <MobileNav active={active} sections={sections.map((s) => ({ id: s.id, slug: s.slug, title: s.title, icon: s.icon }))} />
+      <MobileNav active={active} sections={sections.map((s) => ({ id: s.id, slug: s.slug, title: s.title, icon: s.icon, href: sectionHref(s), key: sectionKey(s) }))} />
       <main className="main">
         {dbError ? <div className="notice small" style={{ marginBottom: 18 }}>⚠️ {dbError}</div> : null}
         {children}

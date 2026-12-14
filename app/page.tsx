@@ -2,7 +2,7 @@ import Link from "next/link";
 import Shell from "@/components/Shell";
 import TgBadge from "@/components/TgBadge";
 import { getItemCounts, getOwnerChat, getRecentItems, getSections, hasDb, type OwnerChat, type RecentItem, type Section } from "@/lib/db";
-import { fmtDate } from "@/lib/kinds";
+import { fmtDate, sectionHref } from "@/lib/kinds";
 import { hasBot } from "@/lib/telegram";
 import { sendShopReportNow } from "@/app/actions";
 
@@ -42,7 +42,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
 
       <div className="grid">
         {sections.map((s) => (
-          <Link key={s.id} href={`/s/${s.slug}`} className="card sec-card">
+          <Link key={s.id} href={sectionHref(s)} className="card sec-card">
             <div className="ic">{s.icon}</div>
             <div className="t">{s.title}</div>
             <div className="c">{counts[s.id] ?? 0} ta yozuv</div>

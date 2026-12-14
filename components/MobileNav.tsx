@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logout } from "@/app/login/actions";
 
-type Sec = { id: number | string; slug: string; title: string; icon: string };
+type Sec = { id: number | string; slug: string; title: string; icon: string; href: string; key: string };
 
 /** Telefon uchun: tepada nom, pastda katta tugmali menyu va «Ko'proq» ro'yxati. */
 export default function MobileNav({ active, sections }: { active?: string; sections: Sec[] }) {
@@ -47,7 +47,7 @@ export default function MobileNav({ active, sections }: { active?: string; secti
           <Link href="/analitika" className={active === "analitika" ? "on" : ""}>📊 Analitika</Link>
           <Link href="/kitoblar" className={active === "kitoblar" ? "on" : ""}>📖 Kitoblar haqida</Link>
           {sections.map((s) => (
-            <Link key={s.id} href={`/s/${s.slug}`} className={active === s.slug ? "on" : ""}>
+            <Link key={s.id} href={s.href} className={active === s.key ? "on" : ""}>
               {s.icon} {s.title}
             </Link>
           ))}

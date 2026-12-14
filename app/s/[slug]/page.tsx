@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Shell from "@/components/Shell";
 import ItemForm from "@/components/ItemForm";
 import TgBadge from "@/components/TgBadge";
@@ -13,6 +13,8 @@ export default async function SectionPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const section = await getSection(slug);
   if (!section) notFound();
+  // Instagram postlar endi SMM bo'limi ichida
+  if (section.kind === "instagram") redirect("/smm/postlar");
   const items = await getItems(section.id);
   const total =
     section.kind === "sales"

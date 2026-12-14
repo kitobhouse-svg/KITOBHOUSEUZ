@@ -1,0 +1,61 @@
+-- SMM rejasi ma'lumotlari (Ilhomning 'KitobHouse SMM reja' jadvalidan, 2026-12-14)
+insert into public.smm_project (id,name,start_date,end_date,goal) values (1,'KitobHouse SMM','2026-12-15','2026-12-30','') on conflict (id) do nothing;
+insert into public.smm_metrics (name,a_value,now_value,b_value,sort) select * from (values
+  ('Instagram obunachilar',3567.0::numeric,null::numeric,null::numeric,0),
+  ('Reels o''rtacha ko''rish',37900.0::numeric,null::numeric,null::numeric,10),
+  ('Stories o''rtacha ko''rish',null::numeric,null::numeric,null::numeric,20),
+  ('Instagram qamrov (30 kun)',null::numeric,null::numeric,null::numeric,30),
+  ('Telegram obunachilar',847.0::numeric,null::numeric,null::numeric,40),
+  ('Telegram post o''rtacha ko''rish',750.0::numeric,null::numeric,null::numeric,50),
+  ('Directga yozganlar (haftada)',null::numeric,null::numeric,null::numeric,60),
+  ('Buyurtmalar (haftada)',null::numeric,null::numeric,null::numeric,70)
+) v where not exists (select 1 from public.smm_metrics);
+insert into public.smm_checklist (group_name,text,done,sort) select * from (values
+  ('A nuqta: audit','Instagram statistikasi: 30 kunlik qamrov, obunachi, ko''rishlar — skrinshot',true,0),
+  ('A nuqta: audit','Telegram statistikasi: obunachi, o''rtacha ko''rish, o''sish',true,10),
+  ('A nuqta: audit','Eng yaxshi 5 ta va eng yomon 5 ta kontentni topish',true,20),
+  ('A nuqta: audit','Hozir sotuv qayerdan kelyapti (direct, admin, do''kon) — rahbardan so''rash',true,30),
+  ('A nuqta: audit','Raqamlarni «Umumiy»dagi A ustuniga yozish',false,40),
+  ('Instagram profil','Nom va username qidiruvda topiladigan (kitob, Toshkent)',true,50),
+  ('Instagram profil','Bio: kim, nima sotadi, manzil, qanday buyurtma berish',false,60),
+  ('Instagram profil','Highlights: Narxlar, Yetkazib berish, Manzil, Fikrlar, Yangi kelganlar',false,70),
+  ('Instagram profil','3 ta pin post: biz kimmiz / qanday buyurtma / mijoz fikrlari',false,80),
+  ('Instagram profil','Havolalar: Telegram kanal va admin',false,90),
+  ('Telegram kanal','Kanal nomi, avatar va tavsif',false,100),
+  ('Telegram kanal','Pin post: buyurtma berish tartibi va admin',false,110),
+  ('Telegram kanal','Post formati: rasm + nom + narx + qanday buyurtma',false,120),
+  ('Telegram kanal','Post jadvali: kuniga nechta, qaysi soatda',false,130),
+  ('Telegram kanal','Instagram ↔ Telegram o''zaro havola',false,140),
+  ('Strategiya','Auditoriya portreti: kim sotib oladi, nimani qidiradi',false,150),
+  ('Strategiya','3–5 raqobatchi tahlili: nima qilyapti, nima ishlayapti',false,160),
+  ('Strategiya','Kontent rubrikalari (yangi kitoblar, tavsiyalar, do''kon hayoti, kanselyariya)',false,170),
+  ('Strategiya','Vizual uslub: shrift, rang, shablonlar',false,180),
+  ('Strategiya','Rahbar bilan kelishish: maqsad (B nuqta) va hisobot formati',false,190),
+  ('Sotuv va admin','Eng ko''p sotiladigan va foydasi yuqori mahsulotlar ro''yxati',false,200),
+  ('Sotuv va admin','Admin uchun javob shablonlari (narx, yetkazish, mavjudlik)',false,210),
+  ('Sotuv va admin','E''tirozlarni yozib borish tartibini admin bilan kelishish',false,220),
+  ('Sotuv va admin','Javob berish tezligini tekshirish',false,230)
+) v where not exists (select 1 from public.smm_checklist);
+insert into public.smm_tasks (title,area,task_date,status,note,sort,source) select v.t,v.a,v.d::date,v.s,v.n,v.o,'reja' from (values
+  ('Instagram va Telegram auditi — A nuqtani yozish','Tahlil','2026-12-15','todo','',0),
+  ('Raqobatchilar tahlili (3–5 ta)','Tahlil','2026-12-15','done','',10),
+  ('Maqsad va B nuqtani rahbar bilan kelishish','Strategiya','2026-12-16','done','',20),
+  ('Profilni qadoqlash: bio, highlights, pin postlar','Instagram · Profil','2026-12-16','todo','',30),
+  ('Kontent rubrikalari va 2 haftalik kontent-reja','Strategiya','2026-12-17','todo','',40),
+  ('Telegram: tavsif, pin post, post formati','Telegram','2026-12-17','todo','',50),
+  ('Suratga olish kuni: 6–8 ta Reels uchun video','Instagram · Reels','2026-12-18','todo','',60),
+  ('Stories rejasi: har kuni do''kon hayoti + yangi kitoblar','Instagram · Stories','2026-12-18','todo','',70),
+  ('1-Reels chiqarish','Instagram · Reels','2026-12-19','todo','',80),
+  ('1-karusel chiqarish','Instagram · Karusel/Post','2026-12-20','todo','',90),
+  ('2-Reels chiqarish','Instagram · Reels','2026-12-21','todo','',100),
+  ('1-hafta xulosasi: nima ishladi, nima ishlamadi','Tahlil','2026-12-21','todo','',110),
+  ('Admin bilan e''tirozlar tahlili','Sotuv / admin','2026-12-22','todo','',120),
+  ('3-Reels chiqarish','Instagram · Reels','2026-12-23','todo','',130),
+  ('2-karusel chiqarish','Instagram · Karusel/Post','2026-12-24','todo','',140),
+  ('Telegram: haftaning eng yaxshi kitoblari posti','Telegram','2026-12-25','todo','',150),
+  ('4-Reels chiqarish','Instagram · Reels','2026-12-26','todo','',160),
+  ('Yangi yil sovg''alari bo''yicha sotuv kontenti','Sotuv / admin','2026-12-27','todo','',170),
+  ('2-hafta xulosasi','Tahlil','2026-12-28','todo','',180),
+  ('Yakuniy hisobot: A → B natija','Tahlil','2026-12-29','todo','',190),
+  ('aktualniyga yangilik degana aktualniy dizayni bilan qoshish','Instagram · Profil','2026-12-15','todo','',200)
+) v(t,a,d,s,n,o) where not exists (select 1 from public.smm_tasks);

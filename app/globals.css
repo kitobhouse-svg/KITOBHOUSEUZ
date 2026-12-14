@@ -233,3 +233,19 @@ body { -webkit-tap-highlight-color: transparent; }
 .brand { display: flex; gap: 10px; align-items: center; }
 img.logo { display: block; flex: 0 0 auto; height: auto; }
 .mbrand, .brandline { display: inline-flex; gap: 8px; align-items: center; }
+/* SMM */
+.mrow { display: grid; grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr)) auto; gap: 8px; align-items: center; }
+button.chk { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 2px 0; border: 0; background: transparent; color: var(--text); font-weight: 400; text-align: left; cursor: pointer; min-height: 0; }
+.chk .box { flex: 0 0 auto; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border: 2px solid var(--line); border-radius: 6px; color: #fff; font-size: 13px; font-weight: 700; }
+.chk .box.on { background: var(--ok); border-color: var(--ok); }
+.chk:hover .box { border-color: var(--accent); }
+.fields.mfields { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.seg.links { display: inline-flex; }
+@media (max-width: 800px) {
+  .mrow { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+  .mrow > input:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .fields > [style*="span 2"] { grid-column: auto !important; }
+  button.chk { min-height: 36px; align-items: center; }
+  .chk .box { margin-top: 0; }
+  .fields.mfields { grid-template-columns: 1fr 1fr; }
+}

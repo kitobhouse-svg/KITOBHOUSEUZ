@@ -23,8 +23,8 @@ export default async function ItemPage({
   if (!section || !item || item.section_id !== section.id) notFound();
 
   return (
-    <Shell active={section.slug}>
-      <div className="small muted"><Link href={`/s/${section.slug}`}>← {section.title}</Link></div>
+    <Shell active={section.kind === "instagram" ? "smm" : section.slug}>
+      <div className="small muted"><Link href={section.kind === "instagram" ? "/smm/postlar" : `/s/${section.slug}`}>← {section.kind === "instagram" ? "SMM · Instagram postlar" : section.title}</Link></div>
       <div className="spread" style={{ marginTop: 8 }}>
         <div>
           <h1>#{item.id} · {item.title}</h1>
