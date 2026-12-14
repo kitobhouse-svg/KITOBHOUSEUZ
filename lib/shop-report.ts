@@ -2,6 +2,8 @@
 // Faqat matn tayyorlaydi; yuborish lib/telegram.ts orqali faqat egaga.
 import * as B from "@/lib/billz-cached";
 import { hasBillz, sumGeneral, tashkentToday, addDays } from "@/lib/billz";
+import { hasDb } from "@/lib/db";
+import { getShopExpenses, sumExpenses } from "@/lib/shop-expenses";
 import { hasUzum, getShops as uzumShops, getSales as uzumSales, getStock as uzumStock, startOfTodayTashkent } from "@/lib/uzum";
 
 const LOW_STOCK = 2;
@@ -44,6 +46,21 @@ async function billzPart(today: string, weekStart: string): Promise<string[]> {
         `Bugun: sof tushum ${money(d.net)} · ${d.orders} ta chek · o'rtacha chek ${money(d.avgCheque)}`,
         `7 kun: sof tushum ${money(w.net)} · ${w.orders} ta chek · o'rtacha chek ${money(w.avgCheque)}`,
       );
+      if (hasDb()) {
+        try {
+          const exps = await getShopExpenses(shop.id, weekStart, today);
+          if (exps.length) {
+            const ed = sumExpenses(exps.filter((e) => e.expense_date === today));
+            const ew = sumExpenses(exps);
+            out.push(
+              `Xarajat bugun: ${money(ed.all)} · sof foyda ${money(d.profit - ed.operating)}`,
+              `Xarajat 7 kun: ${money(ew.all)} · sof foyda ${money(w.profit - ew.operating)}`,
+            );
+          }
+        } catch (e) {
+          out.push("Xarajatlarni olib bo'lmadi: " + errText(e));
+        }
+      }
       if (w.returns > 0) out.push(`Qaytarishlar (7 kun): ${w.returns} ta, ${money(w.returnedSum)}`);
 
       const top = products.filter((p) => p.net > 0).sort((a, b) => b.net - a.net || b.gross - a.gross).slice(0, 5);

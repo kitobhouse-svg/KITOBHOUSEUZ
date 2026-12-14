@@ -15,6 +15,10 @@ import {
   tashkentToday,
   type Detalization,
 } from "@/lib/billz";
+import { SHOP_EXPENSE_CATEGORIES, GOODS_CATEGORY, getShopExpenses, isGoods, sumExpenses } from "@/lib/shop-expenses";
+import { hasDb } from "@/lib/db";
+import SubmitButton from "@/components/SubmitButton";
+import { addExpense, removeExpense } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -200,6 +204,9 @@ async function TodayBlock({ shopId, shopName, today }: { shopId: string; shopNam
   const r = await attempt(() => Promise.all([B.transactionsLive(shopId, today, today), B.transactions(shopId, yesterday, yesterday)]));
   if (!r.ok) return <ErrorBox e={r.e} />;
   const [tx, ty] = r.v;
+  const extra = await attempt(() => Promise.all([hasDb() ? getShopExpenses(shopId, today, today) : Promise.resolve([]), B.generalLive(shopId, today, today, "day")]));
+  const todayExp = extra.ok ? sumExpenses(extra.v[0]) : null;
+  const todayGp = extra.ok ? sumGeneral(extra.v[1]).profit : null;
   const now = tashkentNowHHMM();
   const signed = (t: { type: string; total: number }) => (t.type === "RETURN" ? -Math.abs(t.total) : t.total);
   const total = tx.reduce((a, t) => a + signed(t), 0);
@@ -234,6 +241,13 @@ async function TodayBlock({ shopId, shopName, today }: { shopId: string; shopNam
         {yTotal ? <> · kecha shu vaqtgacha {som(yTotal)} <Change now={total} prev={yTotal} /></> : null}
         {yFull ? <> · kecha kun bo&apos;yi {som(yFull)}</> : null}
       </div>
+      {todayExp ? (
+        <div className="small" style={{ marginTop: 8 }}>
+          Bugungi xarajat: <b>{som(todayExp.all)}</b> · savdo minus xarajat: <b>{som(total - todayExp.all)}</b>
+          {todayGp !== null && todayGp !== 0 ? <> · sof foyda: <b style={{ color: todayGp - todayExp.operating >= 0 ? "var(--ok)" : "var(--err)" }}>{som(todayGp - todayExp.operating)}</b></> : null}
+          {" "}<a href="#xarajatlar" className="muted">xarajat yozish ›</a>
+        </div>
+      ) : null}
       <div className="kpis" style={{ marginTop: 14 }}>
         {payRows.map(([l, v]) => (
           <div key={l} className="card">
@@ -268,6 +282,159 @@ async function KpiBlock({ c }: { c: Ctx }) {
       </div>
       {c.period.key === "bugun" ? <div className="small muted" style={{ marginTop: 6 }}>Bugun hali tugamagan. Kecha shu vaqtgacha bo&apos;lgan savdo bilan solishtirish yuqorida.</div> : null}
       {P.net ? <div className="small muted" style={{ marginTop: 6 }}>▲▼ oldingi shuncha kunlik davr bilan solishtirish ({sana(c.prevStart)} – {sana(c.prevEnd)}: {som(P.net)}).</div> : null}
+    </>
+  );
+}
+
+// ───────── Xarajatlar va sof foyda ─────────
+type ExpCtx = { c: Ctx; shopName: string; ok?: string; err?: string; back: string; showAll: boolean };
+
+async function ExpenseBlock({ c, shopName, ok, err, back, showAll }: ExpCtx) {
+  const gran: Detalization = c.days <= 62 ? "day" : "month";
+  const r = await attempt(() =>
+    Promise.all([
+      getShopExpenses(c.shopId, c.period.start, c.period.end),
+      B.generalFor(c.today)(c.shopId, c.period.start, c.period.end, gran),
+      B.productSales(c.shopId, c.period.start, c.period.end).catch(() => []),
+    ]),
+  );
+  const title = <h2 id="xarajatlar" style={{ marginTop: 26 }}>Xarajatlar va sof foyda · {c.period.label.toLowerCase()}</h2>;
+  if (!r.ok) return <>{title}<ErrorBox e={r.e} /></>;
+  const [exps, general, products] = r.v;
+  const T = sumGeneral(general);
+  const E = sumExpenses(exps);
+  const cashLeft = T.net - E.all;
+  const netProfit = T.profit - E.operating;
+  const noCost = products.filter((p) => p.netSales > 0 && p.profit >= p.netSales * 0.999);
+  const noCostSum = noCost.reduce((a, p) => a + p.netSales, 0);
+
+  // Kunlar (yoki oylar) bo'yicha jadval
+  const keyOf = (d: string) => { const day = localParts(d).day || d.slice(0, 10); return gran === "day" ? day : day.slice(0, 7); };
+  const rows = new Map<string, { net: number; gp: number; exp: number; op: number; n: number }>();
+  const get = (k: string) => rows.get(k) ?? rows.set(k, { net: 0, gp: 0, exp: 0, op: 0, n: 0 }).get(k)!;
+  for (const g of general) { const x = get(keyOf(g.date)); x.net += g.net; x.gp += g.profit; }
+  for (const e of exps) { const x = get(keyOf(e.expense_date)); x.exp += e.amount; x.n += 1; if (!isGoods(e.category)) x.op += e.amount; }
+  const table = [...rows.entries()].filter(([, v]) => v.net || v.exp).sort((a, b) => b[0].localeCompare(a[0]));
+  const label = (k: string) => (gran === "day" ? `${sana(k)}, ${HAFTA[localParts(k).weekday ?? 0] ?? ""}` : `${OY[Number(k.slice(5, 7)) - 1]} ${k.slice(0, 4)}`);
+
+  const cat = new Map<string, { sum: number; n: number }>();
+  for (const e of exps) { const x = cat.get(e.category) ?? { sum: 0, n: 0 }; x.sum += e.amount; x.n += 1; cat.set(e.category, x); }
+  const catData = [...cat.entries()].map(([label, v]) => ({ label, value: v.sum, sub: `${v.n} ta` })).sort((a, b) => b.value - a.value);
+  const listShown = showAll ? exps : exps.slice(0, 30);
+  const color = (v: number) => (v >= 0 ? "var(--ok)" : "var(--err)");
+
+  return (
+    <>
+      {title}
+      {ok ? <div className="notice small" style={{ marginBottom: 10 }}>✅ {ok === "o" ? "Xarajat o'chirildi." : "Xarajat yozildi."}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 10 }}>⚠️ {err === "izoh" ? "Xarajat nima uchun ekanini yozing." : "Summani to'g'ri kiriting, masalan 150000."}</div> : null}
+
+      <details className="card" open={exps.length === 0 || Boolean(err)}>
+        <summary>＋ Xarajat yozish</summary>
+        <form action={addExpense} className="stack" style={{ marginTop: 12 }}>
+          <input type="hidden" name="back" value={back} />
+          <input type="hidden" name="shop_id" value={c.shopId} />
+          <input type="hidden" name="shop_name" value={shopName} />
+          <div className="fields">
+            <div><label>Summa (so&apos;m)</label><input name="amount" inputMode="decimal" required placeholder="150000" autoComplete="off" /></div>
+            <div>
+              <label>Toifa</label>
+              <select name="category" defaultValue="Boshqa">
+                {SHOP_EXPENSE_CATEGORIES.map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+            </div>
+            <div><label>Sana</label><input name="expense_date" type="date" defaultValue={c.today} max={c.today} /></div>
+          </div>
+          <div><label>Nima uchun</label><input name="note" required maxLength={500} placeholder="masalan: dekabr oyi ijarasi, 2 qop qog'oz paket" /></div>
+          <SubmitButton pending="Saqlanmoqda…">Xarajatni yozish</SubmitButton>
+          <div className="small muted">{shopName} do&apos;koniga yoziladi. Chatda ham yozsa bo&apos;ladi: &quot;do&apos;kon xarajati: 150 ming ijara&quot;.</div>
+        </form>
+      </details>
+
+      <div className="kpis" style={{ marginTop: 14 }}>
+        <div className="card"><div className="small muted">Savdo (sof tushum)</div><div className="kv">{som(T.net)}</div><div className="small muted">{T.orders} ta chek</div></div>
+        <div className="card"><div className="small muted">Xarajatlar</div><div className="kv" style={{ color: E.all ? "var(--err)" : undefined }}>{som(E.all)}</div><div className="small muted">{exps.length} ta yozuv</div></div>
+        <div className="card"><div className="small muted">Savdo minus xarajat</div><div className="kv" style={{ color: color(cashLeft) }}>{som(cashLeft)}</div><div className="small muted">kitoblar tannarxi ayrilmagan</div></div>
+        <div className="card"><div className="small muted">Yalpi foyda (savdo − tannarx)</div><div className="kv">{som(T.profit)}</div><div className="small muted">marja {pct(T.margin)}</div></div>
+        <div className="card"><div className="small muted">Sof foyda</div><div className="kv" style={{ color: color(netProfit) }}>{som(netProfit)}</div><div className="small muted">yalpi foyda − xarajat{T.net ? ` · ${pct((netProfit / T.net) * 100)}` : ""}</div></div>
+      </div>
+      <div className="small muted" style={{ marginTop: 6 }}>
+        Sof foyda = Billz&apos;dagi yalpi foyda (sotilgan kitoblarning tannarxi ayrilgan) minus do&apos;kon xarajatlari.
+        {E.goods ? <> &quot;{GOODS_CATEGORY}&quot; toifasidagi {som(E.goods)} sof foydadan ayrilmadi: kitob tannarxi yalpi foydada allaqachon hisoblangan.</> : null}
+      </div>
+      {noCost.length ? (
+        <div className="notice small" style={{ marginTop: 10 }}>
+          ⚠️ Bu davrda sotilgan {noCost.length} ta mahsulotning tannarxi Billz&apos;da kiritilmagan ({som(noCostSum)} savdo). Ularning butun narxi foyda bo&apos;lib ko&apos;rinadi, shuning uchun yalpi va sof foyda haqiqatdan biroz ko&apos;p chiqishi mumkin.
+          {" "}{noCost.slice(0, 5).map((p) => p.name).join(", ")}{noCost.length > 5 ? "…" : ""}
+        </div>
+      ) : null}
+
+      <h2 style={{ marginTop: 22 }}>{gran === "day" ? "Har kuni" : "Har oy"}: savdo, xarajat va foyda</h2>
+      <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+        {table.length === 0 ? <Empty /> : (
+          <table className="tbl">
+            <thead><tr><th>{gran === "day" ? "Kun" : "Oy"}</th><th>Savdo</th><th>Xarajat</th><th>Savdo − xarajat</th><th>Yalpi foyda</th><th>Sof foyda</th></tr></thead>
+            <tbody>
+              {table.map(([k, v]) => (
+                <tr key={k}>
+                  <td>{label(k)}</td>
+                  <td>{som(v.net)}</td>
+                  <td>{v.exp ? <span style={{ color: "var(--err)" }}>{som(v.exp)}</span> : <span className="muted">—</span>}</td>
+                  <td>{som(v.net - v.exp)}</td>
+                  <td>{som(v.gp)}</td>
+                  <td><b style={{ color: color(v.gp - v.op) }}>{som(v.gp - v.op)}</b></td>
+                </tr>
+              ))}
+              <tr>
+                <td><b>Jami</b></td>
+                <td><b>{som(T.net)}</b></td>
+                <td><b>{som(E.all)}</b></td>
+                <td><b>{som(cashLeft)}</b></td>
+                <td><b>{som(T.profit)}</b></td>
+                <td><b style={{ color: color(netProfit) }}>{som(netProfit)}</b></td>
+              </tr>
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {exps.length ? (
+        <div className="two">
+          <div>
+            <h2 style={{ marginTop: 22 }}>Xarajat toifalari</h2>
+            <div className="card"><HList data={catData} /></div>
+          </div>
+          <div>
+            <h2 style={{ marginTop: 22 }}>Xarajatlar ro&apos;yxati</h2>
+            <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+              <table className="tbl">
+                <thead><tr><th>Sana</th><th>Nima uchun</th><th>Summa</th><th></th></tr></thead>
+                <tbody>
+                  {listShown.map((e) => (
+                    <tr key={e.id}>
+                      <td className="small">{sana(e.expense_date)}</td>
+                      <td>{e.note || "—"}<div className="small muted">{e.category}{e.source === "chat" ? " · chatdan" : ""}</div></td>
+                      <td style={{ whiteSpace: "nowrap" }}>{som(e.amount)}</td>
+                      <td>
+                        <form action={removeExpense}>
+                          <input type="hidden" name="id" value={e.id} />
+                          <input type="hidden" name="back" value={back} />
+                          <button className="ghost" type="submit" title="O'chirish" style={{ padding: "4px 8px" }}>✕</button>
+                        </form>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {exps.length > 30 ? (
+              <div className="small" style={{ marginTop: 8 }}>
+                {showAll ? <Link href={c.qs({}) + "#xarajatlar"}>Faqat 30 tasini ko&apos;rsatish</Link> : <Link href={c.qs({ xarajat: "hammasi" }) + "#xarajatlar"}>Hammasini ko&apos;rsatish ({exps.length})</Link>}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }
@@ -671,7 +838,7 @@ function NotConnected() {
 export default async function OfflinePage({
   searchParams,
 }: {
-  searchParams: Promise<{ dokon?: string; davr?: string; dan?: string; gacha?: string; qoldiq?: string }>;
+  searchParams: Promise<{ dokon?: string; davr?: string; dan?: string; gacha?: string; qoldiq?: string; xarajat?: string; xok?: string; xx?: string }>;
 }) {
   const sp = await searchParams;
   if (!hasBillz()) return <NotConnected />;
@@ -743,6 +910,11 @@ export default async function OfflinePage({
           <Suspense fallback={<Loading title="Bugungi savdo" h={220} />}><TodayBlock shopId={c.shopId} shopName={shop?.name ?? ""} today={today} /></Suspense>
           <h2 style={{ marginTop: 8 }}>{period.label}</h2>
           <Suspense fallback={<Loading h={190} />}><KpiBlock c={c} /></Suspense>
+          {hasDb() ? (
+            <Suspense fallback={<Loading title="Xarajatlar va sof foyda" h={260} />}>
+              <ExpenseBlock c={c} shopName={shop?.name ?? ""} ok={sp.xok} err={sp.xx} back={periodQs(sp.xarajat === "hammasi" ? { xarajat: "hammasi" } : {})} showAll={sp.xarajat === "hammasi"} />
+            </Suspense>
+          ) : null}
           <Suspense fallback={<Loading title="Sof tushum dinamikasi" h={200} />}><TrendBlock c={c} /></Suspense>
           <Suspense fallback={<Loading title="Soatlar, to'lov turlari va kassirlar" h={260} />}><TxnBlock c={c} /></Suspense>
           <Suspense fallback={<Loading title="Oylar bo'yicha (12 oy)" h={200} />}><MonthsBlock c={c} /></Suspense>
