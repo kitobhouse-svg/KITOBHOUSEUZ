@@ -274,3 +274,17 @@ button.chk { display: flex; gap: 10px; align-items: flex-start; width: 100%; pad
   .kpis.kpis3 { grid-template-columns: 1fr; }
   .pbtns button, .pbtns .btn { min-height: 36px; }
 }
+/* Ochiladigan menyu */
+.nhead { display: flex; gap: 10px; align-items: center; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; min-height: 0; }
+.nhead:hover, .nhead.active, .nhead.on { background: var(--accent-soft); }
+.nhead .nlabel { flex: 1; }
+.chev { display: inline-block; color: var(--muted); font-size: 18px; line-height: 1; transition: transform .15s; }
+.tree.open > .nhead .chev, .nsub.open .nsubbtn .chev { transform: rotate(90deg); }
+.nkids { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.nsubrow { display: flex; align-items: center; gap: 2px; }
+.nsubrow > a { flex: 1; min-width: 0; }
+.nsubbtn { flex: 0 0 auto; width: 34px; padding: 6px 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; min-height: 0; }
+.nsubbtn:hover { background: var(--accent-soft); }
+.ngrp + .ngrp { margin-top: 2px; }
+.mlist .nhead { padding: 12px 14px; font-size: 16px; }
+.mlist .nsubbtn { width: 44px; min-height: 44px; }

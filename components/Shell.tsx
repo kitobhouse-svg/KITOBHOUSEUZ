@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getSections, hasDb, type Section } from "@/lib/db";
 import { logout } from "@/app/login/actions";
 import MobileNav from "@/components/MobileNav";
+import NavTree from "@/components/NavTree";
 import { sectionHref, sectionKey } from "@/lib/kinds";
 import { currentUser } from "@/lib/staff";
 import { firstPath } from "@/lib/access";
@@ -36,16 +37,8 @@ export default async function Shell({ active, children }: { active?: string; chi
           </div>
         </div>
         <nav className="nav">
-          {groups.map((g, gi) => (
-            <div key={g.key} className={`ngrp${g.key === cur ? " cur" : ""}`}>
-              {gi > 0 ? <div className="sep" /> : null}
-              {g.links.map((l) => (
-                <Link key={`${l.key}-${l.href}`} href={l.href} className={`d${l.depth}${active === l.key ? " active" : ""}`}>
-                  <span>{l.icon}</span> {l.label}
-                </Link>
-              ))}
-            </div>
-          ))}
+          <NavTree groups={groups} active={active} current={cur} variant="side" />
+          <div className="sep" />
           <form action={logout}>
             <button className="ghost" style={{ border: 0, padding: "8px 10px", fontWeight: 400 }}>↩︎ Chiqish</button>
           </form>

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logout } from "@/app/login/actions";
 import { groupOf, navTree, type NavSec } from "@/lib/directions";
+import NavTree from "@/components/NavTree";
 
 /** Telefon uchun: tepada nom, pastda katta tugmali menyu va «Ko'proq» ro'yxati. */
 type StaffNav = { name: string; home: string; canExp: boolean };
@@ -80,16 +81,7 @@ export default function MobileNav({ active, sections, staff }: { active?: string
       <div className={`msheet${open ? " open" : ""}`} role="dialog" aria-label="Barcha bo'limlar" aria-hidden={!open}>
         <div className="mgrab" />
         <nav className="mlist">
-          {groups.map((grp) => (
-            <div key={grp.key} className="mgrp">
-              {grp.title ? <div className="mgtitle">{grp.title}</div> : null}
-              {grp.links.map((l) => (
-                <Link key={`${l.key}-${l.href}`} href={l.href} className={`md${l.depth}${active === l.key ? " on" : ""}`}>
-                  {l.icon} {l.label}
-                </Link>
-              ))}
-            </div>
-          ))}
+          <NavTree groups={groups} active={active} current={g} variant="sheet" />
           <form action={logout}>
             <button className="mlogout">↩︎ Chiqish</button>
           </form>
@@ -111,7 +103,7 @@ export default function MobileNav({ active, sections, staff }: { active?: string
         </Link>
         <button type="button" className={`mtab${moreActive || open ? " on" : ""}`} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
           <span className="mi">☰</span>
-          <span className="ml">Ko&apos;proq</span>
+          <span className="ml">Menyu</span>
         </button>
       </nav>
     </>
