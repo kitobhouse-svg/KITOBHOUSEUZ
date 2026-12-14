@@ -19,8 +19,12 @@ export default async function Shell({ active, children }: { active?: string; chi
     <div className="shell">
       <aside className="side">
         <div className="brand">
-          Ilhom Sharif
-          <small>Boshqaruv platformasi</small>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" width={18} height={34} className="logo" />
+          <div>
+            Ilhom Sharif
+            <small>Boshqaruv platformasi</small>
+          </div>
         </div>
         <nav className="nav">
           <Link href="/" className={active === "home" ? "active" : ""}>🏠 Bosh sahifa</Link>

@@ -33,7 +33,11 @@ export default function MobileNav({ active, sections }: { active?: string; secti
   return (
     <>
       <header className="mtop">
-        <Link href="/" className="mbrand">Ilhom Sharif</Link>
+        <Link href="/" className="mbrand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="" width={13} height={25} className="logo" />
+          Ilhom Sharif
+        </Link>
       </header>
 
       {open ? <div className="msheet-bg" onClick={() => setOpen(false)} /> : null}

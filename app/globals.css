@@ -229,3 +229,7 @@ body { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 800px) and (display-mode: standalone) {
   .mtop { padding-top: calc(env(safe-area-inset-top) + 6px); }
 }
+/* Logo */
+.brand { display: flex; gap: 10px; align-items: center; }
+img.logo { display: block; flex: 0 0 auto; height: auto; }
+.mbrand, .brandline { display: inline-flex; gap: 8px; align-items: center; }
