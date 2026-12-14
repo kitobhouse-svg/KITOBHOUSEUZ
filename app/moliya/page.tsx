@@ -1,240 +1,289 @@
 import Link from "next/link";
 import Shell from "@/components/Shell";
-import SummaryBox from "@/components/SummaryBox";
-import SubmitButton from "@/components/SubmitButton";
+import MoliyaTabs from "@/components/fin/MoliyaTabs";
+import EntryForm from "@/components/fin/EntryForm";
+import Progress from "@/components/fin/Progress";
+import { getFinance, humanDate, monthLabel, todayTashkent, addDays, type FinanceEntry } from "@/lib/personal";
 import {
-  EXPENSE_CATEGORIES,
-  INCOME_CATEGORIES,
-  PERIODS,
-  addDays,
-  getFinance,
-  getSummaries,
-  humanDate,
-  monthLabel,
-  periodRange,
-  sumBy,
-  todayTashkent,
-  type AiSummary,
-  type FinanceEntry,
-  type Period,
-} from "@/lib/personal";
-import { addFinanceEntry, deleteFinanceEntry, summarizeFinance } from "@/app/personal-actions";
+  accCurrencyMap,
+  addMonths,
+  daysBetween,
+  entryUzs,
+  fmt,
+  getAccounts,
+  getBudgets,
+  getCategories,
+  getDebts,
+  getGoals,
+  getRecurring,
+  getUsdRate,
+  makeGroupOf,
+  makeNeedOf,
+  money,
+  monthEnd,
+  monthStart,
+  toUzs,
+  totals,
+  type Account,
+  type Budget,
+  type Category,
+  type Debt,
+  type Goal,
+  type Recurring,
+} from "@/lib/finance";
+import { markRecurring } from "@/app/moliya/actions";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
 
-const fmt = (n: number) => new Intl.NumberFormat("ru-RU").format(Math.round(n));
+type SP = { ok?: string; xato?: string };
 
-type SP = { davr?: string; sana?: string; ok?: string; xato?: string; xulosa?: string; aixato?: string; tg?: string };
-
-export default async function MoliyaPage({ searchParams }: { searchParams: Promise<SP> }) {
+export default async function MoliyaDashboard({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const today = todayTashkent();
-  const davr = (PERIODS.some((p) => p.key === sp.davr) ? sp.davr : "oy") as Period;
-  const sana = sp.sana && /^\d{4}-\d{2}-\d{2}$/.test(sp.sana) ? sp.sana : today;
-  const r = periodRange(davr, sana);
-  const self = `/moliya?davr=${davr}&sana=${sana}`;
+  const mStart = monthStart(today);
+  const histFrom = addMonths(mStart, -3);
+  const from = histFrom < addDays(today, -30) ? histFrom : addDays(today, -30);
 
+  let accounts: Account[] = [];
+  let cats: Category[] = [];
   let entries: FinanceEntry[] = [];
-  let todayEntries: FinanceEntry[] = [];
-  let summaries: AiSummary[] = [];
+  let budgets: Budget[] = [];
+  let recurring: Recurring[] = [];
+  let debts: Debt[] = [];
+  let goals: Goal[] = [];
+  let rate: number | null = null;
   let err: string | null = null;
   try {
-    [entries, todayEntries, summaries] = await Promise.all([getFinance(r.from, r.to), getFinance(today, today), getSummaries("moliya")]);
+    const r = await Promise.all([
+      getAccounts(),
+      getCategories(true),
+      getFinance(from, today),
+      getBudgets(mStart),
+      getRecurring(false),
+      getDebts(),
+      getGoals(),
+      getUsdRate(),
+    ]);
+    [accounts, cats, entries, budgets, recurring, debts, goals] = [r[0], r[1], r[2], r[3], r[4], r[5], r[6]];
+    rate = r[7].rate;
   } catch (e) {
     err = (e as Error).message;
   }
-  const s = sumBy(entries);
-  const t = sumBy(todayEntries);
 
-  // Kunlik / oylik ustunlar
-  let buckets: { key: string; label: string; inc: number; exp: number }[] = [];
-  if (davr === "hafta" || davr === "oy") {
-    for (let d = r.from!; d <= r.to!; d = addDays(d, 1)) buckets.push({ key: d, label: String(Number(d.slice(8))), inc: 0, exp: 0 });
-    for (const e of entries) {
-      const b = buckets.find((x) => x.key === e.entry_date);
-      if (b) e.type === "kirim" ? (b.inc += e.amount) : (b.exp += e.amount);
-    }
-  } else if (davr === "yil" || davr === "hammasi") {
-    const map = new Map<string, { inc: number; exp: number }>();
-    for (const e of entries) {
-      const k = e.entry_date.slice(0, 7);
-      const v = map.get(k) ?? { inc: 0, exp: 0 };
-      e.type === "kirim" ? (v.inc += e.amount) : (v.exp += e.amount);
-      map.set(k, v);
-    }
-    buckets = [...map.entries()].sort().map(([k, v]) => ({ key: k, label: monthLabel(k).slice(0, 3), ...v }));
-  }
-  const maxBar = Math.max(1, ...buckets.map((b) => Math.max(b.inc, b.exp)));
-  const days = davr === "kun" ? 1 : r.from && r.to ? Math.min(Math.round((Date.parse(r.to <= today ? r.to : today) - Date.parse(r.from)) / 864e5) + 1, 366) : new Set(entries.map((e) => e.entry_date)).size || 1;
-  const savingRate = s.income > 0 ? Math.round((s.balance / s.income) * 100) : null;
+  const accCur = accCurrencyMap(accounts);
+  const needOf = makeNeedOf(cats);
+  const groupOf = makeGroupOf(cats);
+  const personal = (e: FinanceEntry) => !(e.type === "chiqim" && needOf(e.category) === "biznes");
+  const accById = new Map(accounts.map((a) => [a.id, a]));
 
-  // Yozuvlarni kun bo'yicha guruhlash
-  const byDay = new Map<string, FinanceEntry[]>();
-  for (const e of entries) byDay.set(e.entry_date, [...(byDay.get(e.entry_date) ?? []), e]);
+  // Hisoblar va sof boylik
+  const hasUsd = accounts.some((a) => a.currency === "USD");
+  const liquid = accounts.reduce((s, a) => s + toUzs(a.balance, a.currency, rate), 0);
+  const openDebts = debts.filter((d) => !d.closed_at && d.remaining > 0);
+  const receivable = openDebts.filter((d) => d.kind === "berdim").reduce((s, d) => s + toUzs(d.remaining, d.currency, rate), 0);
+  const payable = openDebts.filter((d) => d.kind === "oldim").reduce((s, d) => s + toUzs(d.remaining, d.currency, rate), 0);
+  const netWorth = liquid + receivable - payable;
+
+  // Shu oy
+  const monthEntries = entries.filter((e) => e.entry_date >= mStart);
+  const m = totals(monthEntries, accCur, rate, personal);
+  const biz = totals(monthEntries, accCur, rate, (e) => !personal(e));
+  const savingRate = m.income > 0 ? Math.round((m.balance / m.income) * 100) : null;
+  const dom = Number(today.slice(8));
+  const dim = Number(monthEnd(today).slice(8));
+  const projected = dom > 0 ? (m.expense / dom) * dim : m.expense;
+
+  // Oxirgi 3 to'liq oy o'rtacha shaxsiy xarajati → xavfsizlik yostig'i
+  const hist = entries.filter((e) => e.entry_date >= histFrom && e.entry_date < mStart);
+  const histMonths = new Set(hist.map((e) => e.entry_date.slice(0, 7))).size;
+  const avgExpense = histMonths ? totals(hist, accCur, rate, personal).expense / histMonths : projected || 0;
+  const cushion = avgExpense > 0 ? liquid / avgExpense : null;
+
+  // Byudjet
+  const spentFor = (name: string) =>
+    monthEntries
+      .filter((e) => e.type === "chiqim" && (e.category === name || groupOf("chiqim", e.category) === name))
+      .reduce((s, e) => s + entryUzs(e, accCur, rate), 0);
+  const budgetRows = budgets
+    .map((b) => ({ ...b, spent: spentFor(b.category) }))
+    .map((b) => ({ ...b, pct: b.amount > 0 ? b.spent / b.amount : b.spent > 0 ? 2 : 0 }));
+  const budgetTotal = budgetRows.reduce((s, b) => s + b.amount, 0);
+  const alerts = budgetRows.filter((b) => b.pct >= 0.8).sort((a, b) => b.pct - a.pct);
+
+  // Yaqin to'lovlar va qarz muddatlari
+  const dueSoon = recurring.filter((r) => r.next_date <= addDays(today, 7));
+  const debtsSoon = openDebts.filter((d) => d.due_date && d.due_date <= addDays(today, 14));
+  const activeGoals = goals.filter((g) => g.status === "faol").slice(0, 3);
+  const recent = entries.slice(0, 8);
+  const staleCheck = accounts.filter((a) => !a.last_checked_on || daysBetween(a.last_checked_on, today) > 7);
 
   return (
     <Shell active="moliya">
       <h1>💰 Shaxsiy moliya</h1>
-      <p className="sub">Kunlik kirim va chiqimlaringiz. Faqat siz ko&apos;rasiz (sayt paroli bilan).</p>
+      <p className="sub">Pulingiz qayerda, qayerga ketyapti va maqsadlaringizga qancha qoldi.</p>
+      <MoliyaTabs active="umumiy" ok={sp.ok} xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
 
-      <form action={addFinanceEntry} className="card stack" style={{ marginBottom: 14 }}>
-        <input type="hidden" name="back" value={self} />
-        <div className="spread" style={{ alignItems: "center" }}>
-          <h2 style={{ margin: 0 }}>＋ Tez yozish</h2>
-          <div className="seg">
-            <label><input type="radio" name="type" value="chiqim" defaultChecked /> <span>➖ Chiqim</span></label>
-            <label><input type="radio" name="type" value="kirim" /> <span>➕ Kirim</span></label>
-          </div>
-        </div>
-        <div className="fields">
-          <div>
-            <label>Summa (so&apos;m)</label>
-            <input name="amount" inputMode="numeric" placeholder="masalan 45 000" required autoComplete="off" />
-          </div>
-          <div>
-            <label>Toifa</label>
-            <input name="category" list="fin-cats" placeholder="Oziq-ovqat" autoComplete="off" />
-            <datalist id="fin-cats">
-              {[...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES.filter((c) => !EXPENSE_CATEGORIES.includes(c))].map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
-          </div>
-          <div>
-            <label>Sana</label>
-            <input name="entry_date" type="date" defaultValue={today} max={addDays(today, 1)} />
-          </div>
-        </div>
-        <div className="row" style={{ alignItems: "flex-end" }}>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <label>Izoh (ixtiyoriy)</label>
-            <input name="note" placeholder="nima uchun, kimga" autoComplete="off" />
-          </div>
-          <SubmitButton pending="Saqlanmoqda…">Saqlash</SubmitButton>
-        </div>
-        {sp.ok ? <div className="small muted">{sp.ok === "kirim" ? "Kirim" : "Chiqim"} yozildi ✅</div> : null}
-        {sp.xato === "summa" ? <div className="small" style={{ color: "var(--err)" }}>Summani to&apos;g&apos;ri kiriting.</div> : null}
-      </form>
-
-      <div className="card small" style={{ marginBottom: 14 }}>
-        <b>Bugun ({humanDate(today)}):</b> kirim {fmt(t.income)} so&apos;m · chiqim {fmt(t.expense)} so&apos;m · qoldiq{" "}
-        <b style={{ color: t.balance < 0 ? "var(--err)" : "var(--ok)" }}>{fmt(t.balance)} so&apos;m</b>
-      </div>
-
-      <div className="spread" style={{ alignItems: "center", marginBottom: 12 }}>
-        <div className="seg links">
-          {PERIODS.map((p) => (
-            <Link key={p.key} href={`/moliya?davr=${p.key}&sana=${sana}`} className={p.key === davr ? "on" : ""}>{p.label}</Link>
-          ))}
-        </div>
-        {davr !== "hammasi" ? (
-          <div className="row">
-            <Link className="btn ghost" href={`/moliya?davr=${davr}&sana=${r.prev}`}>‹</Link>
-            <b>{r.label}</b>
-            <Link className="btn ghost" href={`/moliya?davr=${davr}&sana=${r.next}`}>›</Link>
-            {sana !== today ? <Link className="small muted" href={`/moliya?davr=${davr}`}>bugunga</Link> : null}
-          </div>
-        ) : <b>{r.label}</b>}
-      </div>
+      <EntryForm accounts={accounts} cats={cats.filter((c) => !c.is_archived)} back="/moliya" />
 
       <div className="kpis">
-        <div className="card"><div className="muted small">Kirim</div><div className="kv" style={{ color: "var(--ok)" }}>{fmt(s.income)}</div><div className="small muted">so&apos;m</div></div>
-        <div className="card"><div className="muted small">Chiqim</div><div className="kv" style={{ color: "var(--err)" }}>{fmt(s.expense)}</div><div className="small muted">so&apos;m</div></div>
-        <div className="card"><div className="muted small">Qoldiq</div><div className="kv">{fmt(s.balance)}</div><div className="small muted">{savingRate !== null ? `kirimning ${savingRate}% i` : "so'm"}</div></div>
-        <div className="card"><div className="muted small">O&apos;rtacha kunlik chiqim</div><div className="kv">{fmt(s.expense / Math.max(1, days))}</div><div className="small muted">{entries.length} ta yozuv</div></div>
+        <div className="card">
+          <div className="muted small">Sof boylik</div>
+          <div className="kv">{fmt(netWorth)}</div>
+          <div className="small muted">
+            hisoblarda {fmt(liquid)}
+            {receivable ? ` + sizga qarz ${fmt(receivable)}` : ""}
+            {payable ? ` − qarzingiz ${fmt(payable)}` : ""}
+          </div>
+        </div>
+        <div className="card">
+          <div className="muted small">{monthLabel(today.slice(0, 7))}: kirim / chiqim</div>
+          <div className="kv">
+            <span style={{ color: "var(--ok)" }}>{fmt(m.income)}</span> <span className="muted">/</span>{" "}
+            <span style={{ color: "var(--err)" }}>{fmt(m.expense)}</span>
+          </div>
+          <div className="small muted">oy oxirigacha chiqim taxminan {fmt(projected)}</div>
+        </div>
+        <div className="card">
+          <div className="muted small">Jamg&apos;arma ulushi</div>
+          <div
+            className="kv"
+            style={{ color: savingRate === null ? undefined : savingRate >= 20 ? "var(--ok)" : savingRate >= 10 ? "var(--warn)" : "var(--err)" }}
+          >
+            {savingRate === null ? "—" : `${savingRate}%`}
+          </div>
+          <div className="small muted">kirimdan qolgan qismi · me&apos;yor 20%+</div>
+        </div>
+        <div className="card">
+          <div className="muted small">Xavfsizlik yostig&apos;i</div>
+          <div className="kv" style={{ color: cushion === null ? undefined : cushion >= 3 ? "var(--ok)" : cushion >= 1 ? "var(--warn)" : "var(--err)" }}>
+            {cushion === null ? "—" : `${cushion.toFixed(1)} oy`}
+          </div>
+          <div className="small muted">{avgExpense ? `oylik xarajat ~${fmt(avgExpense)} · me'yor 3–6 oy` : "xarajat yozilgach hisoblanadi"}</div>
+        </div>
       </div>
-
-      {buckets.length > 1 ? (
-        <div className="card" style={{ marginTop: 14 }}>
-          <div className="spread small muted" style={{ marginBottom: 8 }}>
-            <span>{davr === "yil" || davr === "hammasi" ? "Oylar bo'yicha" : "Kunlar bo'yicha"}</span>
-            <span><span className="dot ok" /> kirim <span className="dot err" /> chiqim</span>
-          </div>
-          <div className="bars">
-            {buckets.map((b) => (
-              <div className="bar" key={b.key} title={`${b.key}: kirim ${fmt(b.inc)}, chiqim ${fmt(b.exp)}`}>
-                <div className="pair">
-                  <div className="fill" style={{ height: `${(b.inc / maxBar) * 100}%`, background: "var(--ok)" }} />
-                  <div className="fill" style={{ height: `${(b.exp / maxBar) * 100}%`, background: "var(--err)" }} />
-                </div>
-                <div className="lbl">{b.label}</div>
-              </div>
-            ))}
-          </div>
+      {biz.expense > 0 ? (
+        <p className="small muted" style={{ margin: "8px 2px 0" }}>
+          Do&apos;kon (biznes) xarajatlari shaxsiy tahlildan alohida: shu oy {fmt(biz.expense)} so&apos;m.
+        </p>
+      ) : null}
+      {hasUsd && !rate ? (
+        <div className="notice small" style={{ marginTop: 10 }}>
+          Dollar kursi olinmadi, $ hisoblar umumiy summaga qo&apos;shilmadi. <Link href="/moliya/sozlash"><u>Kursni kiriting</u></Link>.
         </div>
       ) : null}
 
       <div className="two" style={{ marginTop: 14 }}>
         <div className="card">
-          <h2>Chiqim toifalari</h2>
-          <CatList cats={s.expCats} total={s.expense} color="var(--err)" />
+          <div className="spread">
+            <h2>💳 Hisoblar</h2>
+            <Link className="small muted" href="/moliya/hisoblar">hammasi ›</Link>
+          </div>
+          {accounts.map((a) => (
+            <div key={a.id} className="spread lrow">
+              <span>{a.icon} {a.name}</span>
+              <b style={{ color: a.balance < 0 ? "var(--err)" : undefined }}>{money(a.balance, a.currency)}</b>
+            </div>
+          ))}
+          {staleCheck.length ? (
+            <p className="small muted" style={{ marginBottom: 0 }}>
+              Haftalik tekshiruv: {staleCheck.map((a) => a.name).join(", ")} qoldig&apos;ini{" "}
+              <Link href="/moliya/hisoblar#tekshiruv"><u>solishtiring</u></Link>.
+            </p>
+          ) : null}
         </div>
-        <div className="card" style={{ marginTop: 0 }}>
-          <h2>Kirim manbalari</h2>
-          <CatList cats={s.incCats} total={s.income} color="var(--ok)" />
+
+        <div className="card mt0">
+          <div className="spread">
+            <h2>📊 Byudjet</h2>
+            <Link className="small muted" href="/moliya/byudjet">ochish ›</Link>
+          </div>
+          {budgetRows.length === 0 ? (
+            <p className="small muted" style={{ margin: 0 }}>
+              Bu oy uchun byudjet qo&apos;yilmagan. <Link href="/moliya/byudjet"><u>Byudjet tuzing</u></Link>: har toifaga oylik chegara.
+            </p>
+          ) : (
+            <>
+              <div className="small muted" style={{ marginBottom: 4 }}>
+                Jami {fmt(budgetRows.reduce((s, b) => s + b.spent, 0))} / {fmt(budgetTotal)} so&apos;m · oyning {Math.round((dom / dim) * 100)}% o&apos;tdi
+              </div>
+              {alerts.length === 0 ? <p className="small" style={{ margin: "8px 0 0", color: "var(--ok)" }}>Hamma toifa chegarada ✅</p> : null}
+              {alerts.slice(0, 5).map((b) => (
+                <Progress key={b.category} label={b.category} value={b.spent} max={b.amount} />
+              ))}
+            </>
+          )}
         </div>
       </div>
 
-      <SummaryBox summaries={summaries} openId={Number(sp.xulosa) || undefined} backUrl={self} tg={sp.tg} aiError={sp.aixato}>
-        <form action={summarizeFinance}>
-          <input type="hidden" name="davr" value={davr} />
-          <input type="hidden" name="sana" value={sana} />
-          <input type="hidden" name="back" value={self} />
-          <SubmitButton pending="Claude tahlil qilmoqda… (20–40 soniya)">✨ {r.label} uchun xulosa</SubmitButton>
-        </form>
-      </SummaryBox>
-      {sp.xato === "bosh" ? <div className="notice small" style={{ marginTop: 10 }}>Bu davrda yozuv yo&apos;q, xulosa uchun avval kirim yoki chiqim yozing.</div> : null}
-
-      <h2 style={{ marginTop: 26 }}>Yozuvlar · {r.label}</h2>
-      <div className="card" style={{ padding: 0 }}>
-        {entries.length === 0 ? <div style={{ padding: 16 }} className="muted">Bu davrda yozuv yo&apos;q.</div> : null}
-        {[...byDay.entries()].map(([d, list]) => {
-          const ds = sumBy(list);
-          return (
-            <div key={d} className="dayblock">
-              <div className="spread dayhead small">
-                <b>{humanDate(d)}{d === today ? " · bugun" : ""}</b>
-                <span className="muted">+{fmt(ds.income)} / −{fmt(ds.expense)}</span>
+      {dueSoon.length || debtsSoon.length ? (
+        <div className="card" style={{ marginTop: 14 }}>
+          <h2>⏰ Yaqin to&apos;lovlar</h2>
+          {dueSoon.map((r) => {
+            const d = daysBetween(today, r.next_date);
+            return (
+              <div key={r.id} className="spread lrow" style={{ alignItems: "center" }}>
+                <span>
+                  {r.type === "kirim" ? "➕" : "➖"} <b>{r.name}</b> · {money(r.amount, r.account_id ? accById.get(r.account_id)?.currency : "UZS")}{" "}
+                  <span className={`badge ${d < 0 ? "err" : d <= 2 ? "warn" : ""}`}>{d < 0 ? `${-d} kun o'tdi` : d === 0 ? "bugun" : `${d} kundan keyin`}</span>
+                </span>
+                <form action={markRecurring}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <input type="hidden" name="back" value="/moliya" />
+                  <button className="ghost" type="submit">{r.type === "kirim" ? "Tushdi" : "To'landi"}</button>
+                </form>
               </div>
-              {list.map((e) => (
-                <div key={e.id} className="spread entry">
-                  <div>
-                    <b style={{ color: e.type === "kirim" ? "var(--ok)" : "var(--err)" }}>
-                      {e.type === "kirim" ? "+" : "−"}{fmt(e.amount)}
-                    </b>{" "}
-                    <span className="badge">{e.category}</span>
-                    {e.note ? <span className="small muted"> {e.note}</span> : null}
-                  </div>
-                  <form action={deleteFinanceEntry}>
-                    <input type="hidden" name="id" value={e.id} />
-                    <input type="hidden" name="back" value={self} />
-                    <button className="icon" title="O'chirish" type="submit">✕</button>
-                  </form>
-                </div>
-              ))}
+            );
+          })}
+          {debtsSoon.map((d) => {
+            const n = daysBetween(today, d.due_date!);
+            return (
+              <div key={`d${d.id}`} className="spread lrow">
+                <span>🤝 {d.kind === "oldim" ? `${d.person}: qaytarishim kerak` : `${d.person}: qaytarishi kerak`} · {money(d.remaining, d.currency)}</span>
+                <Link href="/moliya/qarzlar" className={`badge ${n < 0 ? "err" : "warn"}`}>{n < 0 ? `${-n} kun kechikdi` : n === 0 ? "bugun" : `${n} kun qoldi`}</Link>
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {activeGoals.length ? (
+        <div className="card" style={{ marginTop: 14 }}>
+          <div className="spread">
+            <h2>🎯 Maqsadlar</h2>
+            <Link className="small muted" href="/moliya/maqsadlar">hammasi ›</Link>
+          </div>
+          {activeGoals.map((g) => (
+            <Progress key={g.id} label={`${g.icon} ${g.name}`} value={g.saved} max={g.target_amount} currency={g.currency} good />
+          ))}
+        </div>
+      ) : null}
+
+      <div className="card" style={{ marginTop: 14, padding: 0 }}>
+        <div className="spread" style={{ padding: "14px 16px 4px" }}>
+          <h2 style={{ margin: 0 }}>📝 Oxirgi yozuvlar</h2>
+          <Link className="small muted" href="/moliya/yozuvlar">hammasi ›</Link>
+        </div>
+        {recent.length === 0 ? (
+          <div style={{ padding: 16 }} className="muted small">Hali yozuv yo&apos;q. Tepadagi shaklda yoki chatda yozing: «45 ming tushlik, karta».</div>
+        ) : null}
+        {recent.map((e) => {
+          const a = e.account_id ? accById.get(e.account_id) : undefined;
+          return (
+            <div key={e.id} className="spread entry">
+              <div>
+                <b style={{ color: e.type === "kirim" ? "var(--ok)" : "var(--err)" }}>
+                  {e.type === "kirim" ? "+" : "−"}
+                  {money(e.amount, a?.currency)}
+                </b>{" "}
+                <span className="badge">{e.category}</span>
+                {e.note ? <span className="small muted"> {e.note}</span> : null}
+              </div>
+              <span className="small muted">{a ? `${a.name} · ` : ""}{humanDate(e.entry_date)}</span>
             </div>
           );
         })}
       </div>
     </Shell>
-  );
-}
-
-function CatList({ cats, total, color }: { cats: [string, number][]; total: number; color: string }) {
-  if (!cats.length) return <div className="small muted">Yozuv yo&apos;q.</div>;
-  return (
-    <div className="hlist">
-      {cats.map(([k, v]) => (
-        <div className="hrow" key={k}>
-          <div className="spread small">
-            <span>{k}</span>
-            <span><b>{fmt(v)}</b> <span className="muted">· {Math.round((v / Math.max(1, total)) * 100)}%</span></span>
-          </div>
-          <div className="htrack"><div className="hfill" style={{ width: `${(v / Math.max(1, total)) * 100}%`, background: color }} /></div>
-        </div>
-      ))}
-    </div>
   );
 }

@@ -122,3 +122,40 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .book .thoughts { white-space: pre-wrap; margin-top: 10px; }
 .book .quotes { white-space: pre-wrap; margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); color: var(--muted); font-style: italic; }
 .stars { color: #c98a1b; letter-spacing: 1px; }
+/* Moliya bo'limi */
+.ftabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin: -8px 0 16px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.ftabs a { flex: 0 0 auto; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 14px; white-space: nowrap; }
+.ftabs a:hover { border-color: var(--accent); }
+.ftabs a.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.flash { padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 14px; }
+.flash.ok { background: #e2f2e8; color: var(--ok); }
+.flash.err { background: #f8e1de; color: var(--err); }
+@media (prefers-color-scheme: dark) {
+  .flash.ok, .badge.ok { background: #1f3428; }
+  .flash.err, .badge.err { background: #3a2220; }
+  .badge.warn { background: #3a2c1a; }
+}
+.lrow { padding: 8px 0; border-top: 1px solid var(--line); }
+.lrow:first-of-type { border-top: 0; }
+h2 + .lrow, h2 + div > .lrow:first-child { border-top: 0; }
+.card.mt0 { margin-top: 0; }
+@media (max-width: 800px) { .two > .card.mt0 { margin-top: 14px; } }
+.accrow, .brow { padding: 12px 16px; border-top: 1px solid var(--line); }
+.accrow summary, .brow summary { list-style: none; }
+.accrow summary::-webkit-details-marker, .brow summary::-webkit-details-marker { display: none; }
+details.accrow[open], details.brow[open] { background: var(--accent-soft); }
+label.check { display: flex; gap: 8px; align-items: center; margin: 0; color: var(--text); cursor: pointer; }
+label.check input { width: auto; margin: 0; }
+a.icon { color: var(--muted); padding: 4px 8px; }
+a.icon:hover { color: var(--accent); }
+.filters select, .filters input { width: auto; max-width: 200px; }
+.stackbar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--accent-soft); }
+.stackbar > div { height: 100%; }
+.row > input, .row > select { flex: 1 1 140px; }
+@media (max-width: 560px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kv { font-size: 17px; }
+  .card { padding: 14px; }
+  .filters select, .filters input { max-width: none; flex: 1 1 45%; }
+  h1 { font-size: 21px; }
+}

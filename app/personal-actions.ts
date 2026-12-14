@@ -19,6 +19,7 @@ import {
   type Period,
 } from "@/lib/personal";
 import { askClaude } from "@/lib/ai";
+import { financeContext } from "@/lib/finance";
 import { getOwnerChat } from "@/lib/db";
 import { sendMessage } from "@/lib/telegram";
 
@@ -65,8 +66,9 @@ UMUMIY HOLAT — kirim, chiqim, qoldiq, jamg'arma ulushi (kirimga nisbatan), old
 XARAJATLAR TUZILISHI — eng katta toifalar va ularning ulushi, kunlik o'rtacha xarajat.
 E'TIBORGA LOYIQ NAQSHLAR — takrorlanuvchi xarajatlar, katta bir martalik to'lovlar, hafta kunlari bo'yicha odatlar, shaxsiy va biznes pullari aralashib ketish belgilari.
 PROFESSIONAL FIKRIM — 3–5 ta aniq, raqamli tavsiya (masalan, qaysi toifani qancha kamaytirish, jamg'arma maqsadi, favqulodda zaxira).
+HISOBLAR, BYUDJET, MAQSAD VA QARZLAR — agar berilgan bo'lsa: byudjetdan oshgan toifalar, maqsadlarga yetish sur'ati, qarz muddatlari, favqulodda zaxira necha oyga yetishi. Biznes (Kitob House) xarajatlarini shaxsiy xarajatdan alohida ko'rsating.
 KEYINGI DAVR UCHUN MAQSAD — 2–3 ta o'lchanadigan maqsad.
-Hajmi: 250–450 so'z.`;
+Hajmi: 300–550 so'z.`;
 
 export async function summarizeFinance(fd: FormData) {
   const p = (PERIODS.includes(String(fd.get("davr"))) ? String(fd.get("davr")) : "oy") as Period;
@@ -84,6 +86,7 @@ export async function summarizeFinance(fd: FormData) {
     if (prev.income || prev.expense) prevLine = `Oldingi davr (${pr.label}): kirim ${fmt(prev.income)}, chiqim ${fmt(prev.expense)}, qoldiq ${fmt(prev.balance)}.`;
   }
   const days = new Set(entries.map((e) => e.entry_date)).size;
+  const ctx = await financeContext(r.to ?? anchor, entries);
   const lines = entries
     .slice()
     .reverse()
@@ -93,6 +96,7 @@ export async function summarizeFinance(fd: FormData) {
     `Davr: ${r.label}${r.from ? ` (${r.from} — ${r.to})` : ""}. Bugun: ${todayTashkent()}.`,
     `Jami: kirim ${fmt(s.income)} so'm, chiqim ${fmt(s.expense)} so'm, qoldiq ${fmt(s.balance)} so'm. Yozuvlar: ${entries.length} ta, ${days} kun ichida.`,
     prevLine,
+    ctx ? "Moliyaviy holat:\n" + ctx : "",
     `Chiqim toifalari: ${s.expCats.map(([k, v]) => `${k} ${fmt(v)}`).join("; ") || "yo'q"}.`,
     `Kirim toifalari: ${s.incCats.map(([k, v]) => `${k} ${fmt(v)}`).join("; ") || "yo'q"}.`,
     "",
@@ -109,7 +113,7 @@ export async function summarizeFinance(fd: FormData) {
   } catch (e) {
     redirect(withParam(to, "aixato", (e as Error).message.slice(0, 200)));
   }
-  revalidatePath("/moliya");
+  revalidatePath("/moliya", "layout");
   redirect(withParam(to, "xulosa", String(id)) + "#xulosa");
 }
 

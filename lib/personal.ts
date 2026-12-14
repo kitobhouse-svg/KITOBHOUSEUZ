@@ -34,6 +34,9 @@ export type FinanceEntry = {
   note: string;
   entry_date: string;
   created_at: string;
+  account_id?: number | null;
+  source?: string;
+  recurring_id?: number | null;
 };
 
 export type BookNote = {
