@@ -36,6 +36,8 @@ export type SupplierTxn = {
   method: string;
   note: string;
   source: string;
+  created_by?: string | null;
+  staff_id?: number | null;
   created_at: string;
 };
 
@@ -194,6 +196,12 @@ export async function deleteSupplier(id: number) {
 export async function addSupplierTxn(row: Omit<SupplierTxn, "id" | "created_at">) {
   const c = await db();
   return check(await c.from("shop_supplier_txns").insert(row).select("id").single()) as { id: number };
+}
+
+export async function getSupplierTxn(id: number): Promise<SupplierTxn | null> {
+  if (!Number.isInteger(id)) return null;
+  const c = await db();
+  return check(await c.from("shop_supplier_txns").select("*").eq("id", id).maybeSingle()) as SupplierTxn | null;
 }
 
 export async function deleteSupplierTxn(id: number) {

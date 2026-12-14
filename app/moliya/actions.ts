@@ -1,4 +1,5 @@
 "use server";
+import { requireOwner } from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { setSetting } from "@/lib/db";
@@ -80,6 +81,7 @@ function readEntry(fd: FormData, to: string) {
 }
 
 export async function addEntry(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya");
   const row = readEntry(fd, to);
   await addFinance({ ...row, source: "sayt" });
@@ -87,6 +89,7 @@ export async function addEntry(fd: FormData) {
 }
 
 export async function updateEntry(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/yozuvlar");
   const id = idOf(fd);
   if (!id) fail(to, "Yozuv topilmadi");
@@ -96,6 +99,7 @@ export async function updateEntry(fd: FormData) {
 }
 
 export async function removeEntry(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/yozuvlar");
   const id = idOf(fd);
   if (id) await deleteFinance(id);
@@ -121,6 +125,7 @@ function readAccount(fd: FormData, to: string) {
 }
 
 export async function addAccount(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/hisoblar");
   try {
     await insertRow("fin_accounts", readAccount(fd, to));
@@ -132,6 +137,7 @@ export async function addAccount(fd: FormData) {
 }
 
 export async function updateAccount(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/hisoblar");
   const id = idOf(fd);
   if (!id) fail(to, "Hisob topilmadi");
@@ -140,6 +146,7 @@ export async function updateAccount(fd: FormData) {
 }
 
 export async function addTransfer(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/hisoblar");
   const from_account_id = idOf(fd, "from_account_id");
   const to_account_id = idOf(fd, "to_account_id");
@@ -163,6 +170,7 @@ export async function addTransfer(fd: FormData) {
 }
 
 export async function removeTransfer(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/hisoblar");
   const id = idOf(fd);
   if (id) await deleteRow("fin_transfers", id);
@@ -171,6 +179,7 @@ export async function removeTransfer(fd: FormData) {
 
 /** Haftalik qoldiq tekshiruvi. Farq bo'lsa va "tuzatish" belgilangan bo'lsa, farqni yozuv qilib qo'shadi. */
 export async function checkBalance(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/hisoblar");
   const id = idOf(fd, "account_id");
   const actual = parseAmount(fd.get("actual_balance"));
@@ -203,6 +212,7 @@ export async function checkBalance(fd: FormData) {
 /* ---------- Byudjet ---------- */
 
 export async function saveBudgets(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/byudjet");
   const month = monthStart(date(fd, "month")!);
   const rows: { month: string; category: string; amount: number }[] = [];
@@ -225,6 +235,7 @@ export async function saveBudgets(fd: FormData) {
 }
 
 export async function copyBudgets(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/byudjet");
   const month = monthStart(date(fd, "month")!);
   const prev = await getLatestBudgetsBefore(month);
@@ -235,6 +246,7 @@ export async function copyBudgets(fd: FormData) {
 
 /** Oxirgi 3 oy o'rtacha xarajati asosida (50 000 ga yaxlitlab) byudjet taklifi. */
 export async function suggestBudgets(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/byudjet");
   const month = monthStart(date(fd, "month")!);
   const from = addMonths(month, -3);
@@ -253,6 +265,7 @@ export async function suggestBudgets(fd: FormData) {
 /* ---------- Maqsadlar ---------- */
 
 export async function addGoal(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/maqsadlar");
   const name = str(fd, "name", 80);
   const target = parseAmount(fd.get("target_amount"));
@@ -271,6 +284,7 @@ export async function addGoal(fd: FormData) {
 }
 
 export async function contributeGoal(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/maqsadlar");
   const goal_id = idOf(fd, "goal_id");
   let amount = parseAmount(fd.get("amount"));
@@ -281,6 +295,7 @@ export async function contributeGoal(fd: FormData) {
 }
 
 export async function setGoalStatus(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/maqsadlar");
   const id = idOf(fd);
   const st = str(fd, "status");
@@ -289,6 +304,7 @@ export async function setGoalStatus(fd: FormData) {
 }
 
 export async function removeGoal(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/maqsadlar");
   const id = idOf(fd);
   if (id) await deleteRow("fin_goals", id);
@@ -298,6 +314,7 @@ export async function removeGoal(fd: FormData) {
 /* ---------- Qarzlar ---------- */
 
 export async function addDebt(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/qarzlar");
   const person = str(fd, "person", 80);
   const amount = parseAmount(fd.get("amount"));
@@ -316,6 +333,7 @@ export async function addDebt(fd: FormData) {
 }
 
 export async function payDebt(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/qarzlar");
   const debt_id = idOf(fd, "debt_id");
   const amount = parseAmount(fd.get("amount"));
@@ -334,6 +352,7 @@ export async function payDebt(fd: FormData) {
 }
 
 export async function setDebtClosed(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/qarzlar");
   const id = idOf(fd);
   if (id) await updateRow("fin_debts", id, { closed_at: fd.get("open") === "1" ? null : todayTashkent() });
@@ -341,6 +360,7 @@ export async function setDebtClosed(fd: FormData) {
 }
 
 export async function removeDebt(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/qarzlar");
   const id = idOf(fd);
   if (id) await deleteRow("fin_debts", id);
@@ -350,6 +370,7 @@ export async function removeDebt(fd: FormData) {
 /* ---------- Doimiy to'lovlar ---------- */
 
 export async function addRecurring(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/doimiy");
   const name = str(fd, "name", 80);
   const amount = parseAmount(fd.get("amount"));
@@ -371,6 +392,7 @@ export async function addRecurring(fd: FormData) {
 
 /** "To'landi" / "Tushdi": yozuv yaratadi va keyingi sanani suradi. */
 export async function markRecurring(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/doimiy");
   const id = idOf(fd);
   const r = id ? await getRecurringOne(id) : null;
@@ -394,6 +416,7 @@ export async function markRecurring(fd: FormData) {
 }
 
 export async function toggleRecurring(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/doimiy");
   const id = idOf(fd);
   if (id) await updateRow("fin_recurring", id, { is_active: fd.get("active") === "1" });
@@ -401,6 +424,7 @@ export async function toggleRecurring(fd: FormData) {
 }
 
 export async function updateRecurring(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/doimiy");
   const id = idOf(fd);
   const amount = parseAmount(fd.get("amount"));
@@ -411,6 +435,7 @@ export async function updateRecurring(fd: FormData) {
 }
 
 export async function removeRecurring(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/doimiy");
   const id = idOf(fd);
   if (id) await deleteRow("fin_recurring", id);
@@ -420,6 +445,7 @@ export async function removeRecurring(fd: FormData) {
 /* ---------- Sozlash ---------- */
 
 export async function setUsdRate(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/sozlash");
   const raw = str(fd, "rate");
   const n = raw ? parseAmount(raw) : 0;
@@ -428,6 +454,7 @@ export async function setUsdRate(fd: FormData) {
 }
 
 export async function addCategory(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/sozlash");
   const name = str(fd, "name", 60);
   const type = str(fd, "type") === "kirim" ? "kirim" : "chiqim";
@@ -449,6 +476,7 @@ export async function addCategory(fd: FormData) {
 }
 
 export async function updateCategory(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/moliya/sozlash");
   const id = idOf(fd);
   if (!id) fail(to, "Topilmadi");

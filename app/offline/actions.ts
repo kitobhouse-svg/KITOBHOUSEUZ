@@ -1,7 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { SHOP_EXPENSE_CATEGORIES, addShopExpense, deleteShopExpense } from "@/lib/shop-expenses";
+import { SHOP_EXPENSE_CATEGORIES, addShopExpense, deleteShopExpense, getShopExpense } from "@/lib/shop-expenses";
+import { authorFields, canDelete, requireArea } from "@/lib/staff";
 import { tashkentToday } from "@/lib/billz";
 import { parseAmount } from "@/lib/amount";
 
@@ -17,7 +18,10 @@ function withParam(url: string, k: string, v: string) {
   return u.pathname + u.search + "#xarajatlar";
 }
 
+const AREA = "offline.xarajatlar";
+
 export async function addExpense(fd: FormData) {
+  const user = await requireArea(AREA);
   const to = back(fd);
   const amount = parseAmount(String(fd.get("amount") ?? ""));
   const note = String(fd.get("note") ?? "").trim().slice(0, 500);
@@ -30,13 +34,17 @@ export async function addExpense(fd: FormData) {
   const shop_name = String(fd.get("shop_name") ?? "").slice(0, 120);
   if (!amount || !isFinite(amount) || amount <= 0) redirect(withParam(to, "xx", "summa"));
   if (!note) redirect(withParam(to, "xx", "izoh"));
-  await addShopExpense({ shop_id, shop_name, expense_date: date, amount: Math.round(amount * 100) / 100, category, note, source: "sayt" });
+  await addShopExpense({ shop_id, shop_name, expense_date: date, amount: Math.round(amount * 100) / 100, category, note, source: "sayt", ...authorFields(user) });
   revalidatePath("/offline", "layout");
   redirect(withParam(to, "xok", "1"));
 }
 
 export async function removeExpense(fd: FormData) {
-  await deleteShopExpense(Number(fd.get("id")));
+  const user = await requireArea(AREA);
+  const row = await getShopExpense(Number(fd.get("id")));
+  if (!row) redirect(withParam(back(fd), "xok", "o"));
+  if (!canDelete(user, row)) redirect(withParam(back(fd), "xx", "ruxsat"));
+  await deleteShopExpense(row.id);
   revalidatePath("/offline", "layout");
   redirect(withParam(back(fd), "xok", "o"));
 }

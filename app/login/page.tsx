@@ -24,10 +24,18 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         ) : (
           <form action={login} className="stack">
             <div>
+              <label htmlFor="login">Login</label>
+              <input id="login" name="login" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="xodimlar uchun" />
+              <div className="small muted" style={{ marginTop: 4 }}>Xodim o&apos;z loginini yozadi. Ega bo&apos;sh qoldiradi.</div>
+            </div>
+            <div>
               <label htmlFor="password">Parol</label>
               <input id="password" name="password" type="password" autoComplete="current-password" required />
             </div>
-            {e === "1" ? <div className="badge err">Parol noto&apos;g&apos;ri</div> : null}
+            {e === "1" ? <div className="badge err">Login yoki parol noto&apos;g&apos;ri</div> : null}
+            {e === "lock" ? <div className="badge err">Ko&apos;p marta xato kiritildi. 15 daqiqadan keyin urinib ko&apos;ring.</div> : null}
+            {e === "off" ? <div className="badge err">Bu login o&apos;chirib qo&apos;yilgan yoki kirish muddati tugagan. Qayta kiring yoki egaga murojaat qiling.</div> : null}
+            {e === "none" ? <div className="badge err">Bu loginga hali birorta bo&apos;lim ochilmagan.</div> : null}
             {e === "db" ? (
               <div className="badge err">Baza bu parolni tanimadi. Parol o&apos;zgargan bo&apos;lsa, Claude&apos;ga ayting.</div>
             ) : null}

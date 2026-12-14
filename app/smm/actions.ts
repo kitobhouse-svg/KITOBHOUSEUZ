@@ -1,4 +1,5 @@
 "use server";
+import { requireOwner } from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { tashkentToday } from "@/lib/billz";
@@ -56,6 +57,7 @@ const idOf = (fd: FormData) => {
 // ---------- Umumiy: loyiha va ko'rsatkichlar ----------
 
 export async function saveProjectAction(fd: FormData) {
+  await requireOwner();
   const start = str(fd, "start_date");
   const end = str(fd, "end_date");
   if (!isDate(start) || !isDate(end) || end < start) go("/smm", "xato", "sana");
@@ -64,6 +66,7 @@ export async function saveProjectAction(fd: FormData) {
 }
 
 export async function saveMetricsAction(fd: FormData) {
+  await requireOwner();
   const ids = fd.getAll("id").map(Number).filter((x) => Number.isInteger(x) && x > 0);
   for (const id of ids) {
     await smmUpdate("smm_metrics", id, {
@@ -87,6 +90,7 @@ export async function saveMetricsAction(fd: FormData) {
 }
 
 export async function deleteMetricAction(fd: FormData) {
+  await requireOwner();
   const raw = Number(fd.get("del_id"));
   const id = Number.isInteger(raw) && raw > 0 ? raw : null;
   if (id) await smmDelete("smm_metrics", id);
@@ -96,12 +100,14 @@ export async function deleteMetricAction(fd: FormData) {
 // ---------- Start checklist ----------
 
 export async function toggleCheckAction(fd: FormData) {
+  await requireOwner();
   const id = idOf(fd);
   if (id) await smmUpdate("smm_checklist", id, { done: String(fd.get("done")) === "1" });
   go(back(fd, "/smm/start"), "ok", "1", id ? `#c${id}` : "");
 }
 
 export async function addCheckAction(fd: FormData) {
+  await requireOwner();
   const text = str(fd, "text", 500);
   const group = str(fd, "group_name", 120) || "Boshqa";
   if (!text) go("/smm/start", "xato", "matn");
@@ -110,6 +116,7 @@ export async function addCheckAction(fd: FormData) {
 }
 
 export async function deleteCheckAction(fd: FormData) {
+  await requireOwner();
   const id = idOf(fd);
   if (id) await smmDelete("smm_checklist", id);
   go("/smm/start", "ok", "ochirildi");
@@ -129,6 +136,7 @@ function taskRow(fd: FormData) {
 }
 
 export async function saveTaskAction(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/smm/vazifalar");
   const row = taskRow(fd);
   if (!row.title) go(to, "xato", "nomi");
@@ -139,6 +147,7 @@ export async function saveTaskAction(fd: FormData) {
 }
 
 export async function setTaskStatusAction(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/smm/vazifalar");
   const id = idOf(fd);
   const st = oneOf(str(fd, "status"), Object.keys(STATUS), null);
@@ -147,6 +156,7 @@ export async function setTaskStatusAction(fd: FormData) {
 }
 
 export async function deleteTaskAction(fd: FormData) {
+  await requireOwner();
   const to = back(fd, "/smm/vazifalar");
   const id = idOf(fd);
   if (id) await smmDelete("smm_tasks", id);
@@ -156,6 +166,7 @@ export async function deleteTaskAction(fd: FormData) {
 // ---------- Haftalik ----------
 
 export async function saveWeekAction(fd: FormData) {
+  await requireOwner();
   const w = str(fd, "week_start");
   if (!isDate(w)) go("/smm/haftalik", "xato", "hafta");
   await saveWeekNote({
@@ -171,6 +182,7 @@ export async function saveWeekAction(fd: FormData) {
 // ---------- Kontent ----------
 
 export async function saveContentAction(fd: FormData) {
+  await requireOwner();
   const format = oneOf(str(fd, "format"), CTYPES, null) as CType | null;
   if (!format) go("/smm/kontent", "xato", "format");
   const metrics: Record<string, number> = {};
@@ -206,6 +218,7 @@ export async function saveContentAction(fd: FormData) {
 // ---------- E'tirozlar ----------
 
 export async function saveObjectionAction(fd: FormData) {
+  await requireOwner();
   const d = str(fd, "obj_date");
   const row = {
     obj_date: isDate(d) ? d : tashkentToday(),
@@ -230,6 +243,7 @@ const DEL: Record<string, [SmmTable, string]> = {
   etiroz: ["smm_objections", "/smm/etirozlar"],
 };
 export async function deleteRowAction(fd: FormData) {
+  await requireOwner();
   const k = DEL[str(fd, "kind")];
   if (!k) go("/smm", "xato", "1");
   const id = idOf(fd);

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Shell from "@/components/Shell";
 import { getOwnerChat, getSections, hasDb } from "@/lib/db";
 import { getMe, getWebhookInfo, hasBot } from "@/lib/telegram";
@@ -35,7 +36,12 @@ export default async function SettingsPage({
   return (
     <Shell active="settings">
       <h1>⚙️ Sozlamalar</h1>
-      <p className="sub">Telegram bot va bo&apos;limlar.</p>
+      <p className="sub">Telegram bot, xodimlar va bo&apos;limlar.</p>
+
+      <Link href="/sozlamalar/xodimlar" className="card spread" style={{ display: "flex", marginBottom: 16 }}>
+        <span><b>👥 Xodimlar</b><span className="small muted" style={{ display: "block" }}>Xodimga login berish va qaysi bo&apos;limlarni ko&apos;rishini tanlash</span></span>
+        <span className="muted">›</span>
+      </Link>
 
       <div className="card stack">
         <h2>📲 Telegram bot</h2>

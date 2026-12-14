@@ -7,7 +7,9 @@ import { logout } from "@/app/login/actions";
 type Sec = { id: number | string; slug: string; title: string; icon: string; href: string; key: string };
 
 /** Telefon uchun: tepada nom, pastda katta tugmali menyu va «Ko'proq» ro'yxati. */
-export default function MobileNav({ active, sections }: { active?: string; sections: Sec[] }) {
+type StaffNav = { name: string; home: string; canExp: boolean };
+
+export default function MobileNav({ active, sections, staff }: { active?: string; sections: Sec[]; staff?: StaffNav }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -29,6 +31,35 @@ export default function MobileNav({ active, sections }: { active?: string; secti
   );
 
   const moreActive = active && !["home", "offline", "moliya"].includes(active);
+
+  // Xodim: faqat Do'konlar, bugungi xarajat va chiqish
+  if (staff) {
+    return (
+      <>
+        <header className="mtop">
+          <Link href={staff.home} className="mbrand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="" width={13} height={25} className="logo" />
+            Kitob House{staff.name ? ` · ${staff.name}` : ""}
+          </Link>
+        </header>
+        <nav className="mbar mbar3" aria-label="Asosiy menyu">
+          {tab("offline", staff.home, "🏪", "Do'konlar")}
+          {staff.canExp ? (
+            <Link href="/offline/xarajatlar?davr=bugun" className="mtab madd" aria-label="Xarajat yozish">
+              <span className="mplus">＋</span>
+            </Link>
+          ) : null}
+          <form action={logout} style={{ display: "contents" }}>
+            <button type="submit" className="mtab">
+              <span className="mi">↩︎</span>
+              <span className="ml">Chiqish</span>
+            </button>
+          </form>
+        </nav>
+      </>
+    );
+  }
 
   return (
     <>

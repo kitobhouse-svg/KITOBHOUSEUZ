@@ -20,6 +20,7 @@ import { hasDb } from "@/lib/db";
 import { getSupplierFlows } from "@/lib/shop-suppliers";
 import SubmitButton from "@/components/SubmitButton";
 import { addExpense, removeExpense } from "../actions";
+import { authorLabel, canDelete, currentUser } from "@/lib/staff";
 
 
 export const OY = ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"];
@@ -330,12 +331,13 @@ export async function ExpenseBlock({ c, shopName, ok, err, back, showAll }: ExpC
   const catData = [...cat.entries()].map(([label, v]) => ({ label, value: v.sum, sub: `${v.n} ta` })).sort((a, b) => b.value - a.value);
   const listShown = showAll ? exps : exps.slice(0, 30);
   const color = (v: number) => (v >= 0 ? "var(--ok)" : "var(--err)");
+  const user = await currentUser();
 
   return (
     <>
       {title}
       {ok ? <div className="notice small" style={{ marginBottom: 10 }}>✅ {ok === "o" ? "Xarajat o'chirildi." : "Xarajat yozildi."}</div> : null}
-      {err ? <div className="notice small" style={{ marginBottom: 10 }}>⚠️ {err === "izoh" ? "Xarajat nima uchun ekanini yozing." : "Summani to'g'ri kiriting, masalan 150000."}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 10 }}>⚠️ {err === "izoh" ? "Xarajat nima uchun ekanini yozing." : err === "ruxsat" ? "Faqat o'zingiz yozgan xarajatni o'chira olasiz." : "Summani to'g'ri kiriting, masalan 150000."}</div> : null}
 
       <details className="card" open={exps.length === 0 || Boolean(err)}>
         <summary>＋ Xarajat yozish</summary>
@@ -420,19 +422,22 @@ export async function ExpenseBlock({ c, shopName, ok, err, back, showAll }: ExpC
             <h2 style={{ marginTop: 22 }}>Xarajatlar ro&apos;yxati</h2>
             <div className="card" style={{ padding: 0, overflowX: "auto" }}>
               <table className="tbl">
-                <thead><tr><th>Sana</th><th>Nima uchun</th><th>Summa</th><th></th></tr></thead>
+                <thead><tr><th>Sana</th><th>Nima uchun</th><th>Summa</th><th>Kim yozdi</th><th></th></tr></thead>
                 <tbody>
                   {listShown.map((e) => (
                     <tr key={e.id}>
                       <td className="small">{sana(e.expense_date)}</td>
-                      <td>{e.note || "—"}<div className="small muted">{e.category}{e.source === "chat" ? " · chatdan" : ""}</div></td>
+                      <td>{e.note || "—"}<div className="small muted">{e.category}</div></td>
                       <td style={{ whiteSpace: "nowrap" }}>{som(e.amount)}</td>
+                      <td className="small">{authorLabel(e)}</td>
                       <td>
-                        <form action={removeExpense}>
-                          <input type="hidden" name="id" value={e.id} />
-                          <input type="hidden" name="back" value={back} />
-                          <button className="ghost" type="submit" title="O'chirish" style={{ padding: "4px 8px" }}>✕</button>
-                        </form>
+                        {canDelete(user, e) ? (
+                          <form action={removeExpense}>
+                            <input type="hidden" name="id" value={e.id} />
+                            <input type="hidden" name="back" value={back} />
+                            <button className="ghost" type="submit" title="O'chirish" style={{ padding: "4px 8px" }}>✕</button>
+                          </form>
+                        ) : null}
                       </td>
                     </tr>
                   ))}

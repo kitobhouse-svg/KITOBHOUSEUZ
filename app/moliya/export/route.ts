@@ -1,3 +1,4 @@
+import { currentUser } from "@/lib/staff";
 import { getFinance } from "@/lib/personal";
 import { getAccounts, isDate } from "@/lib/finance";
 
@@ -9,6 +10,7 @@ const cell = (v: unknown) => {
 };
 
 export async function GET(req: Request) {
+  if ((await currentUser())?.role !== "owner") return new Response("Ruxsat yo'q", { status: 403 });
   const u = new URL(req.url);
   const from = u.searchParams.get("from");
   const to = u.searchParams.get("to");

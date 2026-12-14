@@ -1,4 +1,5 @@
 "use server";
+import { requireOwner } from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -40,6 +41,7 @@ function withParam(url: string, k: string, v: string) {
 /* ---------- Moliya ---------- */
 
 export async function addFinanceEntry(fd: FormData) {
+  await requireOwner();
   const type = String(fd.get("type")) === "kirim" ? "kirim" : "chiqim";
   const amount = Number(String(fd.get("amount") ?? "").replace(/[\s']/g, "").replace(",", "."));
   const category = String(fd.get("category") ?? "").trim().slice(0, 60) || "Boshqa";
@@ -53,6 +55,7 @@ export async function addFinanceEntry(fd: FormData) {
 }
 
 export async function deleteFinanceEntry(fd: FormData) {
+  await requireOwner();
   await deleteFinance(Number(fd.get("id")));
   revalidatePath("/moliya");
   redirect(back(fd, "/moliya"));
@@ -71,6 +74,7 @@ KEYINGI DAVR UCHUN MAQSAD — 2–3 ta o'lchanadigan maqsad.
 Hajmi: 300–550 so'z.`;
 
 export async function summarizeFinance(fd: FormData) {
+  await requireOwner();
   const p = (PERIODS.includes(String(fd.get("davr"))) ? String(fd.get("davr")) : "oy") as Period;
   const anchorRaw = String(fd.get("sana") ?? "");
   const anchor = isDate(anchorRaw) ? anchorRaw : todayTashkent();
@@ -136,12 +140,14 @@ function readBook(fd: FormData): Omit<BookNote, "id" | "created_at" | "updated_a
 }
 
 export async function addBookNote(fd: FormData) {
+  await requireOwner();
   await addBook(readBook(fd));
   revalidatePath("/kitoblar");
   redirect("/kitoblar?ok=1");
 }
 
 export async function updateBookNote(fd: FormData) {
+  await requireOwner();
   const id = Number(fd.get("id"));
   await updateBook(id, readBook(fd));
   revalidatePath("/kitoblar");
@@ -149,6 +155,7 @@ export async function updateBookNote(fd: FormData) {
 }
 
 export async function deleteBookNote(fd: FormData) {
+  await requireOwner();
   await deleteBook(Number(fd.get("id")));
   revalidatePath("/kitoblar");
   redirect("/kitoblar");
@@ -167,6 +174,7 @@ KITOB HOUSE UCHUN — bu o'qishlardan do'kon yoki Instagram uchun 2–3 ta qisqa
 Hajmi: 350–600 so'z.`;
 
 export async function summarizeBooks() {
+  await requireOwner();
   const books = await getBooks();
   if (books.length === 0) redirect("/kitoblar?xato=bosh");
   const user = [
@@ -201,6 +209,7 @@ export async function summarizeBooks() {
 /* ---------- Umumiy ---------- */
 
 export async function sendSummaryToTelegram(fd: FormData) {
+  await requireOwner();
   const id = Number(fd.get("id"));
   const to = back(fd, "/");
   const s = await getSummary(id);
@@ -218,6 +227,7 @@ export async function sendSummaryToTelegram(fd: FormData) {
 }
 
 export async function removeSummary(fd: FormData) {
+  await requireOwner();
   await deleteSummary(Number(fd.get("id")));
   revalidatePath("/moliya");
   revalidatePath("/kitoblar");

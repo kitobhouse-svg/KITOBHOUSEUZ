@@ -31,6 +31,8 @@ export type ShopExpense = {
   category: string;
   note: string;
   source: string;
+  created_by?: string | null;
+  staff_id?: number | null;
   created_at: string;
 };
 
@@ -58,6 +60,12 @@ export async function getShopExpenses(shopId: string, from: string, to: string):
 export async function addShopExpense(row: Omit<ShopExpense, "id" | "created_at">) {
   const c = await db();
   return check(await c.from("shop_expenses").insert(row).select("id").single()) as { id: number };
+}
+
+export async function getShopExpense(id: number): Promise<ShopExpense | null> {
+  if (!Number.isInteger(id)) return null;
+  const c = await db();
+  return check(await c.from("shop_expenses").select("*").eq("id", id).maybeSingle()) as ShopExpense | null;
 }
 
 export async function deleteShopExpense(id: number) {

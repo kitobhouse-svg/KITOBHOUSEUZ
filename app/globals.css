@@ -195,6 +195,7 @@ body { -webkit-tap-highlight-color: transparent; }
   .mtab.on { color: var(--accent); }
   .mtab.on .mi { filter: none; opacity: 1; }
   .mtab.madd { align-self: center; }
+  .mbar.mbar3 { grid-template-columns: repeat(3, 1fr); }
   .mplus {
     display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
     background: var(--accent); color: #fff; font-size: 28px; font-weight: 600; line-height: 1;

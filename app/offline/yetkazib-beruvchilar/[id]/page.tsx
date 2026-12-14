@@ -7,6 +7,7 @@ import { KIND_LABEL, PAY_METHODS, getSupplier, getSupplierTxns, isDebit, summari
 import { sana, som } from "../../_ui/blocks";
 import { OfflineHeader, loadOffline, type OfflineSearch } from "../../_ui/header";
 import { addTxn, editSupplier, removeSupplier, removeTxn } from "../../supplier-actions";
+import { authorLabel, canDelete, currentUser } from "@/lib/staff";
 
 export const dynamic = "force-dynamic";
 const BASE = "/offline/yetkazib-beruvchilar";
@@ -20,6 +21,8 @@ export default async function SupplierPage({ params, searchParams }: { params: P
   const o = await loadOffline(sp, `${BASE}/${id}`);
   const S = summarize(s, await getSupplierTxns([id]), o.today);
   const back = o.link(`${BASE}/${id}`);
+  const user = await currentUser();
+  const isOwner = user?.role === "owner";
 
   // Har bir yozuvdan keyingi qarz (eng yangisi tepada).
   let run = 0;
@@ -125,17 +128,19 @@ export default async function SupplierPage({ params, searchParams }: { params: P
                   <td>
                     {KIND_LABEL[t.kind]}
                     <div className="small muted">
-                      {[t.note, t.method, t.due_date ? `muddat ${sana(t.due_date)}` : "", t.source === "chat" ? "chatdan" : ""].filter(Boolean).join(" · ")}
+                      {[t.note, t.method, t.due_date ? `muddat ${sana(t.due_date)}` : "", `yozdi: ${authorLabel(t)}`].filter(Boolean).join(" · ")}
                     </div>
                   </td>
                   <td style={{ whiteSpace: "nowrap", color: isDebit(t.kind) ? undefined : "var(--ok)" }}>{isDebit(t.kind) ? "+" : "−"}{som(t.amount)}</td>
                   <td style={{ whiteSpace: "nowrap" }}>{som(bal)}</td>
                   <td>
-                    <form action={removeTxn}>
-                      <input type="hidden" name="id" value={t.id} />
-                      <input type="hidden" name="back" value={back} />
-                      <button className="ghost" type="submit" title="O'chirish" style={{ padding: "4px 8px" }}>✕</button>
-                    </form>
+                    {canDelete(user, t) ? (
+                      <form action={removeTxn}>
+                        <input type="hidden" name="id" value={t.id} />
+                        <input type="hidden" name="back" value={back} />
+                        <button className="ghost" type="submit" title="O'chirish" style={{ padding: "4px 8px" }}>✕</button>
+                      </form>
+                    ) : null}
                   </td>
                 </tr>
               ))}
@@ -144,7 +149,7 @@ export default async function SupplierPage({ params, searchParams }: { params: P
         )}
       </div>
 
-      <details className="card" style={{ marginTop: 14 }}>
+      {isOwner ? <details className="card" style={{ marginTop: 14 }}>
         <summary>✏️ Ma&apos;lumotlarini o&apos;zgartirish</summary>
         <form action={editSupplier} className="stack" style={{ marginTop: 12 }}>
           <input type="hidden" name="back" value={back} />
@@ -165,7 +170,7 @@ export default async function SupplierPage({ params, searchParams }: { params: P
             <button className="ghost" type="submit">🗑 Yetkazib beruvchini o&apos;chirish</button>
           </form>
         ) : null}
-      </details>
+      </details> : null}
     </Shell>
   );
 }

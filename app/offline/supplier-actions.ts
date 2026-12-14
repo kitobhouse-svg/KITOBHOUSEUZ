@@ -11,10 +11,14 @@ import {
   deleteSupplier,
   deleteSupplierTxn,
   getSupplier,
+  getSupplierTxn,
   getSupplierTxns,
   updateSupplier,
   type TxnKind,
 } from "@/lib/shop-suppliers";
+import { authorFields, canDelete, requireArea, requireOwner } from "@/lib/staff";
+
+const AREA = "offline.yetkazib";
 
 const BASE = "/offline/yetkazib-beruvchilar";
 const KINDS: TxnKind[] = ["boshlangich", "xarid", "tolov", "qaytarish"];
@@ -42,6 +46,7 @@ function terms(fd: FormData) {
 }
 
 export async function createSupplier(fd: FormData) {
+  const user = await requireArea(AREA);
   const to = back(fd);
   const name = String(fd.get("name") ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
   if (!name) go(to, "xato", "Yetkazib beruvchi nomini yozing.");
@@ -71,6 +76,7 @@ export async function createSupplier(fd: FormData) {
       method: "",
       note: "Boshlang'ich qarz",
       source: "sayt",
+      ...authorFields(user),
     });
   }
   done();
@@ -78,6 +84,7 @@ export async function createSupplier(fd: FormData) {
 }
 
 export async function editSupplier(fd: FormData) {
+  await requireOwner();
   const id = Number(fd.get("id"));
   const to = back(fd);
   const name = String(fd.get("name") ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
@@ -98,6 +105,7 @@ export async function editSupplier(fd: FormData) {
 }
 
 export async function removeSupplier(fd: FormData) {
+  await requireOwner();
   const id = Number(fd.get("id"));
   const s = await getSupplier(id);
   if (!s) go(BASE, "xato", "Topilmadi.");
@@ -109,6 +117,7 @@ export async function removeSupplier(fd: FormData) {
 }
 
 export async function addTxn(fd: FormData) {
+  const user = await requireArea(AREA);
   const to = back(fd);
   const supplier_id = Number(fd.get("supplier_id"));
   if (!Number.isInteger(supplier_id) || supplier_id <= 0) go(to, "xato", "Yetkazib beruvchini tanlang.");
@@ -130,13 +139,18 @@ export async function addTxn(fd: FormData) {
     method: kind === "tolov" && PAY_METHODS.includes(m) ? m : "",
     note: String(fd.get("note") ?? "").trim().slice(0, 500),
     source: "sayt",
+    ...authorFields(user),
   });
   done();
   go(to, "ok", kind === "tolov" ? "To'lov yozildi." : kind === "xarid" ? "Xarid yozildi." : "Yozildi.");
 }
 
 export async function removeTxn(fd: FormData) {
-  await deleteSupplierTxn(Number(fd.get("id")));
+  const user = await requireArea(AREA);
+  const t = await getSupplierTxn(Number(fd.get("id")));
+  if (!t) go(back(fd), "xato", "Topilmadi.");
+  if (!canDelete(user, t)) go(back(fd), "xato", "Faqat o'zingiz yozgan yozuvni o'chira olasiz.");
+  await deleteSupplierTxn(t.id);
   done();
   go(back(fd), "ok", "Yozuv o'chirildi.");
 }

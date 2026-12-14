@@ -4,6 +4,7 @@ import ShopSelect from "@/components/ShopSelect";
 import * as B from "@/lib/billz-cached";
 import { addDays, daysBetween, hasBillz, tashkentToday, type Detalization, type Shop } from "@/lib/billz";
 import { DEFAULT_SHOP_ID } from "@/lib/shop-suppliers";
+import { currentUser, hasArea } from "@/lib/staff";
 import { ErrorBox, MAX_TXN_DAYS, PERIODS, attempt, resolvePeriod, sana, type Ctx, type Period } from "./blocks";
 
 // Offline do'kon ichki bo'limlari. Har bir bo'lim o'z sahifasida, do'kon va davr tanlovi saqlanib qoladi.
@@ -79,7 +80,8 @@ export async function loadOffline(sp: OfflineSearch, path: string): Promise<Offl
   };
 }
 
-export function OfflineHeader({ o, active, path, withPeriod = true, sub }: { o: Offline; active: TabKey; path: string; withPeriod?: boolean; sub?: string }) {
+export async function OfflineHeader({ o, active, path, withPeriod = true, sub }: { o: Offline; active: TabKey; path: string; withPeriod?: boolean; sub?: string }) {
+  const user = await currentUser();
   return (
     <>
       <div className="spread">
@@ -102,7 +104,7 @@ export function OfflineHeader({ o, active, path, withPeriod = true, sub }: { o: 
       </div>
 
       <nav className="ftabs" aria-label="Do'kon bo'limlari">
-        {TABS.map((t) => (
+        {TABS.filter((t) => hasArea(user, `offline.${t.key}`)).map((t) => (
           <Link key={t.key} href={t.key === "yetkazib" ? o.link(t.path) : o.plink(t.path)} className={t.key === active ? "on" : ""}>
             {t.label}
           </Link>

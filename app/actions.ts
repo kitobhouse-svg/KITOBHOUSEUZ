@@ -1,4 +1,5 @@
 "use server";
+import { requireOwner } from "@/lib/staff";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -38,6 +39,7 @@ function readItem(fd: FormData) {
 }
 
 export async function createItem(fd: FormData) {
+  await requireOwner();
   const sectionId = Number(fd.get("section_id"));
   const slug = String(fd.get("slug"));
   const row = await insertItem({ section_id: sectionId, ...readItem(fd) });
@@ -47,6 +49,7 @@ export async function createItem(fd: FormData) {
 }
 
 export async function updateItem(fd: FormData) {
+  await requireOwner();
   const id = Number(fd.get("id"));
   const slug = String(fd.get("slug"));
   await patchItem(id, readItem(fd));
@@ -56,6 +59,7 @@ export async function updateItem(fd: FormData) {
 }
 
 export async function deleteItem(fd: FormData) {
+  await requireOwner();
   const id = Number(fd.get("id"));
   const slug = String(fd.get("slug"));
   await removeItem(id);
@@ -65,6 +69,7 @@ export async function deleteItem(fd: FormData) {
 }
 
 export async function sendItemToTelegram(fd: FormData) {
+  await requireOwner();
   const id = Number(fd.get("id"));
   const slug = String(fd.get("slug"));
   const item = await getItem(id);
@@ -84,6 +89,7 @@ export async function sendItemToTelegram(fd: FormData) {
 }
 
 export async function createSection(fd: FormData) {
+  await requireOwner();
   const title = String(fd.get("title") ?? "").trim();
   if (!title) redirect("/sozlamalar");
   const slug = slugify(String(fd.get("slug") ?? "") || title) || `bolim-${Date.now()}`;
@@ -100,12 +106,14 @@ export async function createSection(fd: FormData) {
 }
 
 export async function deleteSection(fd: FormData) {
+  await requireOwner();
   await removeSection(Number(fd.get("id")));
   revalidatePath("/", "layout");
   redirect("/sozlamalar");
 }
 
 export async function connectWebhook() {
+  await requireOwner();
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const base = `https://${host}`;
@@ -122,6 +130,7 @@ export async function connectWebhook() {
 }
 
 export async function sendShopReportNow() {
+  await requireOwner();
   let result = "ok";
   try {
     const r = await sendShopReport();

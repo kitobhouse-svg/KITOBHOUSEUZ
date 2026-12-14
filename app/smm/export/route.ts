@@ -1,3 +1,4 @@
+import { currentUser } from "@/lib/staff";
 import { NextResponse } from "next/server";
 import { getChecklist, getContent, getMetrics, getObjections, getProject, getTasks, getWeekNotes } from "@/lib/smm";
 
@@ -5,6 +6,7 @@ export const dynamic = "force-dynamic";
 
 // SMM ma'lumotining zaxira nusxasi (parol bilan kirilgan foydalanuvchi uchun, middleware himoyalaydi).
 export async function GET() {
+  if ((await currentUser())?.role !== "owner") return new Response("Ruxsat yo'q", { status: 403 });
   const [project, metrics, checklist, tasks, weeks, content, objections] = await Promise.all([
     getProject(),
     getMetrics(),
