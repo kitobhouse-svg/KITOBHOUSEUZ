@@ -818,7 +818,7 @@ async function StockBlock({ c }: { c: Ctx }) {
 function NotConnected() {
   return (
     <Shell active="offline">
-      <h1>🏪 Offline do&apos;kon</h1>
+      <h1>🏪 Do&apos;konlar</h1>
       <p className="sub">Billz kassasidagi sotuvlar, cheklar, kitoblar, qoldiq va sotuvchilar bo&apos;yicha batafsil analitika.</p>
       <div className="card stack">
         <b>Billz hali ulanmagan</b>
@@ -875,7 +875,7 @@ export default async function OfflinePage({
     <Shell active="offline">
       <div className="spread">
         <div>
-          <h1>🏪 Offline do&apos;kon</h1>
+          <h1>🏪 Do&apos;konlar</h1>
           <p className="sub">
             Billz kassasi{shop ? `: ${shop.name}` : ""} · {period.label} ({sana(period.start)} – {sana(period.end)}). Ma&apos;lumot har 10 daqiqada yangilanadi.
           </p>

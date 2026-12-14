@@ -33,7 +33,7 @@ export default function MobileNav({ active, sections }: { active?: string; secti
   return (
     <>
       <header className="mtop">
-        <Link href="/" className="mbrand">📚 Kitob House</Link>
+        <Link href="/" className="mbrand">Ilhom Sharif</Link>
       </header>
 
       {open ? <div className="msheet-bg" onClick={() => setOpen(false)} /> : null}
@@ -56,7 +56,7 @@ export default function MobileNav({ active, sections }: { active?: string; secti
 
       <nav className="mbar" aria-label="Asosiy menyu">
         {tab("home", "/", "🏠", "Bosh")}
-        {tab("offline", "/offline", "🏪", "Do'kon")}
+        {tab("offline", "/offline", "🏪", "Do'konlar")}
         <Link href="/moliya#yangi" className="mtab madd" aria-label="Xarajat qo'shish">
           <span className="mplus">＋</span>
         </Link>

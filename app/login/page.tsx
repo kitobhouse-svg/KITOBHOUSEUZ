@@ -9,8 +9,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="login">
       <div className="card stack">
         <div>
-          <h1>📚 Kitob House</h1>
-          <p className="sub" style={{ margin: 0 }}>Ichki boshqaruv platformasi</p>
+          <h1>Ilhom Sharif</h1>
+          <p className="sub" style={{ margin: 0 }}>Boshqaruv platformasi</p>
         </div>
         {!configured ? (
           <div className="notice small">

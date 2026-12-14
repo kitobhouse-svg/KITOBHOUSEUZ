@@ -19,13 +19,13 @@ export default async function Shell({ active, children }: { active?: string; chi
     <div className="shell">
       <aside className="side">
         <div className="brand">
-          📚 Kitob House
+          Ilhom Sharif
           <small>Boshqaruv platformasi</small>
         </div>
         <nav className="nav">
           <Link href="/" className={active === "home" ? "active" : ""}>🏠 Bosh sahifa</Link>
           <Link href="/analitika" className={active === "analitika" ? "active" : ""}>📊 Analitika</Link>
-          <Link href="/offline" className={active === "offline" ? "active" : ""}>🏪 Offline do&apos;kon</Link>
+          <Link href="/offline" className={active === "offline" ? "active" : ""}>🏪 Do&apos;konlar</Link>
           <Link href="/moliya" className={active === "moliya" ? "active" : ""}>💰 Shaxsiy moliya</Link>
           <Link href="/kitoblar" className={active === "kitoblar" ? "active" : ""}>📖 Kitoblar haqida</Link>
           <div className="sep" />

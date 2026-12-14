@@ -2,8 +2,8 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
-  title: "Kitob House — boshqaruv",
-  description: "Kitob House do'konining ichki platformasi",
+  title: "Ilhom Sharif — boshqaruv platformasi",
+  description: "Ilhom Sharif boshqaruv platformasi",
   robots: { index: false, follow: false },
   manifest: "/manifest.webmanifest",
   icons: {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   // iPhone: bosh ekranga qo'shilganda ilova kabi to'liq ekranda ochiladi
-  appleWebApp: { capable: true, title: "Kitob House", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Ilhom Sharif", statusBarStyle: "default" },
   formatDetection: { telephone: false },
   other: { "apple-mobile-web-app-capable": "yes" },
 };
