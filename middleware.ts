@@ -1,13 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, sessionToken, safeEqual } from "@/lib/auth";
 
+// Ikonka va manifest parolsiz ochilishi kerak: iPhone ularni kirishdan oldin yuklaydi.
+const PUBLIC_FILES = /^\/(manifest\.webmanifest|apple-touch-icon(-precomposed)?\.png|apple-icon\.png|icon-[a-z0-9-]+\.png|favicon-64\.png)$/;
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (
     pathname.startsWith("/login") ||
     pathname.startsWith("/api/telegram/") ||
     pathname.startsWith("/_next") ||
-    pathname === "/favicon.ico"
+    pathname === "/favicon.ico" ||
+    PUBLIC_FILES.test(pathname)
   ) {
     return NextResponse.next();
   }

@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <form action={login} className="stack">
             <div>
               <label htmlFor="password">Parol</label>
-              <input id="password" name="password" type="password" autoFocus required />
+              <input id="password" name="password" type="password" autoComplete="current-password" required />
             </div>
             {e === "1" ? <div className="badge err">Parol noto&apos;g&apos;ri</div> : null}
             {e === "db" ? (

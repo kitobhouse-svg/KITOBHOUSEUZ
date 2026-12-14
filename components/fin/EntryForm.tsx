@@ -23,7 +23,7 @@ export default function EntryForm({
   const def = entry ? `${entry.type}|${entry.category}` : "chiqim|Tushlik";
   const known = cats.some((c) => `${c.type}|${c.name}` === def);
   return (
-    <form action={entry ? updateEntry : addEntry} className="card stack" style={{ marginBottom: 14 }}>
+    <form id={entry ? undefined : "yangi"} action={entry ? updateEntry : addEntry} className="card stack" style={{ marginBottom: 14 }}>
       <input type="hidden" name="back" value={back} />
       {entry ? <input type="hidden" name="id" value={entry.id} /> : null}
       <h2 style={{ margin: 0 }}>{title}</h2>

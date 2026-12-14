@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSections, hasDb, type Section } from "@/lib/db";
 import { logout } from "@/app/login/actions";
+import MobileNav from "@/components/MobileNav";
 
 export default async function Shell({ active, children }: { active?: string; children: React.ReactNode }) {
   let sections: Section[] = [];
@@ -40,6 +41,7 @@ export default async function Shell({ active, children }: { active?: string; chi
           </form>
         </nav>
       </aside>
+      <MobileNav active={active} sections={sections.map((s) => ({ id: s.id, slug: s.slug, title: s.title, icon: s.icon }))} />
       <main className="main">
         {dbError ? <div className="notice small" style={{ marginBottom: 18 }}>⚠️ {dbError}</div> : null}
         {children}

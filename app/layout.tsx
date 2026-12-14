@@ -1,10 +1,29 @@
 import "./globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = {
   title: "Kitob House — boshqaruv",
   description: "Kitob House do'konining ichki platformasi",
   robots: { index: false, follow: false },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/favicon-64.png", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  // iPhone: bosh ekranga qo'shilganda ilova kabi to'liq ekranda ochiladi
+  appleWebApp: { capable: true, title: "Kitob House", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+  other: { "apple-mobile-web-app-capable": "yes" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f4ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#161412" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

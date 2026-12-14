@@ -159,3 +159,73 @@ a.icon:hover { color: var(--accent); }
   .filters select, .filters input { max-width: none; flex: 1 1 45%; }
   h1 { font-size: 21px; }
 }
+/* Telefon (iPhone) versiyasi */
+.mtop, .mbar, .msheet, .msheet-bg { display: none; }
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; }
+.login { padding: max(20px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); }
+@media (max-width: 800px) {
+  .side { display: none; }
+  .mtop {
+    display: flex; align-items: center; position: sticky; top: 0; z-index: 30;
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .mbrand { font-weight: 700; font-size: 17px; }
+  .main {
+    padding: 16px max(14px, env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-right));
+  }
+  .mbar {
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: end;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    padding: 6px max(6px, env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px);
+    border-top: 1px solid var(--line);
+  }
+  .mtab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 50px; padding: 4px 0; border: 0; border-radius: 12px; background: transparent;
+    color: var(--muted); font: inherit; font-weight: 500; cursor: pointer;
+  }
+  .mtab .mi { font-size: 22px; line-height: 1; filter: grayscale(0.6); opacity: 0.85; }
+  .mtab .ml { font-size: 11px; }
+  .mtab.on { color: var(--accent); }
+  .mtab.on .mi { filter: none; opacity: 1; }
+  .mtab.madd { align-self: center; }
+  .mplus {
+    display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 28px; font-weight: 600; line-height: 1;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  }
+  .msheet-bg { display: block; position: fixed; inset: 0; z-index: 41; background: rgba(0, 0, 0, 0.35); }
+  .msheet {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 42;
+    max-height: 75vh; overflow: auto; background: var(--card); border-radius: 18px 18px 0 0;
+    padding: 8px 12px calc(16px + env(safe-area-inset-bottom));
+    transform: translateY(105%); transition: transform 0.22s ease; visibility: hidden;
+  }
+  .msheet.open { transform: none; visibility: visible; }
+  .mgrab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 10px; }
+  .mlist a, .mlogout {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 10px 12px;
+    border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 16px; font-weight: 400; text-align: left;
+  }
+  .mlist a.on { background: var(--accent-soft); }
+  .mlogout { color: var(--err); border-top: 1px solid var(--line); border-radius: 0; margin-top: 6px; }
+  /* iPhone kiritishda sahifani kattalashtirmasin: 16px */
+  input, textarea, select { font-size: 16px; min-height: 44px; }
+  input[type="checkbox"], input[type="radio"] { min-height: 0; }
+  button, .btn { min-height: 44px; }
+  button.icon, .mtab { min-height: 44px; }
+  .tbl { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
+  .card { overflow-wrap: anywhere; }
+  #yangi { scroll-margin-top: 80px; }
+  .ftabs { margin-left: -14px; margin-right: -14px; padding-left: 14px; padding-right: 14px; scrollbar-width: none; }
+  .ftabs::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 800px) and (display-mode: standalone) {
+  .mtop { padding-top: calc(env(safe-area-inset-top) + 6px); }
+}
