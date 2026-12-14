@@ -4,6 +4,7 @@ import * as B from "@/lib/billz-cached";
 import { hasBillz, sumGeneral, tashkentToday, addDays } from "@/lib/billz";
 import { hasDb } from "@/lib/db";
 import { getShopExpenses, sumExpenses } from "@/lib/shop-expenses";
+import { getSupplierSummaries, totals } from "@/lib/shop-suppliers";
 import { hasUzum, getShops as uzumShops, getSales as uzumSales, getStock as uzumStock, startOfTodayTashkent } from "@/lib/uzum";
 
 const LOW_STOCK = 2;
@@ -59,6 +60,15 @@ async function billzPart(today: string, weekStart: string): Promise<string[]> {
           }
         } catch (e) {
           out.push("Xarajatlarni olib bo'lmadi: " + errText(e));
+        }
+        try {
+          const sups = await getSupplierSummaries(shop.id, today);
+          const st = totals(sups, today, 7);
+          if (st.debt > 0) {
+            out.push(`Yetkazib beruvchilarga qarz: ${money(st.debt)}${st.overdue ? ` · muddati o'tgan ${money(st.overdue)}` : ""}${st.dueSoon ? ` · 7 kunda to'lanadi ${money(st.dueSoon)}` : ""}`);
+          }
+        } catch (e) {
+          out.push("Yetkazib beruvchilarni olib bo'lmadi: " + errText(e));
         }
       }
       if (w.returns > 0) out.push(`Qaytarishlar (7 kun): ${w.returns} ta, ${money(w.returnedSum)}`);
