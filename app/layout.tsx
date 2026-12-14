@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/favicon-64.png", type: "image/png" }],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+    icon: [{ url: "/favicon-64.png?v=2", type: "image/png" }],
+    apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180" }],
   },
   // iPhone: bosh ekranga qo'shilganda ilova kabi to'liq ekranda ochiladi
   appleWebApp: { capable: true, title: "Ilhom Sharif", statusBarStyle: "default" },
