@@ -54,6 +54,8 @@ export type Section = {
   description: string;
   kind: "instagram" | "notes" | "sales" | "plans" | "uzum";
   sort: number;
+  /** Menyuda qaysi yo'nalishga tushadi (lib/directions SECTION_AREAS). */
+  area?: string | null;
 };
 
 export type Item = {
@@ -181,6 +183,11 @@ export async function getInstagramItems(limit = 10) {
       .limit(limit),
   ) as unknown as { id: number; title: string; status: string; telegram_status: string | null }[];
   return rows;
+}
+
+export async function setSectionArea(id: number, area: string | null) {
+  const c = await db();
+  check(await c.from("sections").update({ area }).eq("id", id));
 }
 
 export async function addSection(s: Omit<Section, "id" | "sort">) {

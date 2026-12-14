@@ -6,6 +6,7 @@ import TgBadge from "@/components/TgBadge";
 import { getItems, getSection } from "@/lib/db";
 import { createItem } from "@/app/actions";
 import { fmtDate, fmtMoney } from "@/lib/kinds";
+import { OLD_PLANS_SLUG } from "@/lib/directions";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +17,8 @@ export default async function SectionPage({ params }: { params: Promise<{ slug: 
   // Instagram postlar endi SMM bo'limi ichida
   if (section.kind === "instagram") redirect("/smm/postlar");
   const items = await getItems(section.id);
+  // Eski bo'sh «Rejalar» bo'limi o'rniga uch yo'nalishli Rejalar sahifasi
+  if (section.slug === OLD_PLANS_SLUG && items.length === 0) redirect("/rejalar");
   const total =
     section.kind === "sales"
       ? items.filter((i) => i.status !== "bekor qilindi").reduce((a, i) => a + Number(i.amount ?? 0), 0)

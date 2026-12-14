@@ -3,13 +3,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logout } from "@/app/login/actions";
-
-type Sec = { id: number | string; slug: string; title: string; icon: string; href: string; key: string };
+import { groupOf, navTree, type NavSec } from "@/lib/directions";
 
 /** Telefon uchun: tepada nom, pastda katta tugmali menyu va «Ko'proq» ro'yxati. */
 type StaffNav = { name: string; home: string; canExp: boolean };
 
-export default function MobileNav({ active, sections, staff }: { active?: string; sections: Sec[]; staff?: StaffNav }) {
+const PLAN_KEYS = ["rejalar", "shaxsiy-rejalar", "biznes-rejalar", "blog-rejalar"];
+
+export default function MobileNav({ active, sections, staff }: { active?: string; sections: NavSec[]; staff?: StaffNav }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -30,7 +31,11 @@ export default function MobileNav({ active, sections, staff }: { active?: string
     </Link>
   );
 
-  const moreActive = active && !["home", "offline", "moliya"].includes(active);
+  const groups = navTree(sections);
+  const g = groupOf(groups, active);
+  const planOn = Boolean(active && PLAN_KEYS.includes(active));
+  const bizOn = g === "biznes" && !planOn;
+  const moreActive = Boolean(active && active !== "home" && !planOn && !bizOn);
 
   // Xodim: faqat Do'konlar, bugungi xarajat va chiqish
   if (staff) {
@@ -75,14 +80,16 @@ export default function MobileNav({ active, sections, staff }: { active?: string
       <div className={`msheet${open ? " open" : ""}`} role="dialog" aria-label="Barcha bo'limlar" aria-hidden={!open}>
         <div className="mgrab" />
         <nav className="mlist">
-          <Link href="/analitika" className={active === "analitika" ? "on" : ""}>📊 Analitika</Link>
-          <Link href="/kitoblar" className={active === "kitoblar" ? "on" : ""}>📖 Kitoblar haqida</Link>
-          {sections.map((s) => (
-            <Link key={s.id} href={s.href} className={active === s.key ? "on" : ""}>
-              {s.icon} {s.title}
-            </Link>
+          {groups.map((grp) => (
+            <div key={grp.key} className="mgrp">
+              {grp.title ? <div className="mgtitle">{grp.title}</div> : null}
+              {grp.links.map((l) => (
+                <Link key={`${l.key}-${l.href}`} href={l.href} className={`md${l.depth}${active === l.key ? " on" : ""}`}>
+                  {l.icon} {l.label}
+                </Link>
+              ))}
+            </div>
           ))}
-          <Link href="/sozlamalar" className={active === "settings" ? "on" : ""}>⚙️ Sozlamalar</Link>
           <form action={logout}>
             <button className="mlogout">↩︎ Chiqish</button>
           </form>
@@ -91,11 +98,17 @@ export default function MobileNav({ active, sections, staff }: { active?: string
 
       <nav className="mbar" aria-label="Asosiy menyu">
         {tab("home", "/", "🏠", "Bosh")}
-        {tab("offline", "/offline", "🏪", "Do'konlar")}
-        <Link href="/moliya#yangi" className="mtab madd" aria-label="Xarajat qo'shish">
+        <Link href="/rejalar" className={`mtab${planOn ? " on" : ""}`} aria-current={active === "rejalar" ? "page" : undefined}>
+          <span className="mi">🗓</span>
+          <span className="ml">Rejalar</span>
+        </Link>
+        <Link href="/moliya#yangi" className="mtab madd" aria-label="Shaxsiy xarajat qo'shish">
           <span className="mplus">＋</span>
         </Link>
-        {tab("moliya", "/moliya", "💰", "Moliya")}
+        <Link href="/biznes" className={`mtab${bizOn ? " on" : ""}`} aria-current={active === "biznes" ? "page" : undefined}>
+          <span className="mi">💼</span>
+          <span className="ml">Biznes</span>
+        </Link>
         <button type="button" className={`mtab${moreActive || open ? " on" : ""}`} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
           <span className="mi">☰</span>
           <span className="ml">Ko&apos;proq</span>

@@ -11,11 +11,13 @@ import {
   patchItem,
   removeItem,
   removeSection,
+  setSectionArea,
   setSetting,
 } from "@/lib/db";
 import { sendItemAsFile, sendShopReport, setWebhook } from "@/lib/telegram";
 import { webhookSecret } from "@/lib/auth";
 import { slugify } from "@/lib/kinds";
+import { isSectionArea } from "@/lib/directions";
 
 function lines(v: FormDataEntryValue | null) {
   return String(v ?? "")
@@ -100,9 +102,19 @@ export async function createSection(fd: FormData) {
     icon: String(fd.get("icon") ?? "").trim() || "📁",
     description: String(fd.get("description") ?? "").trim(),
     kind: (["instagram", "notes", "sales", "plans", "uzum"].includes(kind) ? kind : "notes") as "notes",
+    area: isSectionArea(String(fd.get("area") ?? "")) ? String(fd.get("area")) : null,
   });
   revalidatePath("/", "layout");
   redirect(`/s/${slug}`);
+}
+
+export async function moveSection(fd: FormData) {
+  await requireOwner();
+  const id = Number(fd.get("id"));
+  const area = String(fd.get("area") ?? "");
+  if (Number.isInteger(id) && id > 0) await setSectionArea(id, isSectionArea(area) ? area : null);
+  revalidatePath("/", "layout");
+  redirect("/sozlamalar");
 }
 
 export async function deleteSection(fd: FormData) {

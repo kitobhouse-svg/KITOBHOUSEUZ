@@ -3,8 +3,9 @@ import Shell from "@/components/Shell";
 import { getOwnerChat, getSections, hasDb } from "@/lib/db";
 import { getMe, getWebhookInfo, hasBot } from "@/lib/telegram";
 import { telegramLinkCode } from "@/lib/auth";
-import { connectWebhook, createSection, deleteSection } from "@/app/actions";
+import { connectWebhook, createSection, deleteSection, moveSection } from "@/app/actions";
 import { KINDS } from "@/lib/kinds";
+import { SECTION_AREAS } from "@/lib/directions";
 
 export const dynamic = "force-dynamic";
 
@@ -98,6 +99,12 @@ export default async function SettingsPage({
               <input name="icon" placeholder="📦" />
             </div>
             <div>
+              <label>Qaysi yo&apos;nalishda</label>
+              <select name="area" defaultValue="kitob_house">
+                {SECTION_AREAS.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
+              </select>
+            </div>
+            <div>
               <label>Turi</label>
               <select name="kind" defaultValue="notes">
                 {Object.entries(KINDS).map(([k, v]) => (
@@ -119,6 +126,14 @@ export default async function SettingsPage({
         {sections.map((s) => (
           <div key={s.id} className="spread">
             <span>{s.icon} {s.title} <span className="small muted">· {KINDS[s.kind]?.label ?? s.kind}</span></span>
+            <form action={moveSection} className="row" style={{ gap: 6 }}>
+              <input type="hidden" name="id" value={s.id} />
+              <select name="area" defaultValue={s.area ?? ""} aria-label="Yo'nalish" style={{ width: "auto" }}>
+                <option value="">Boshqa bo&apos;limlar</option>
+                {SECTION_AREAS.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
+              </select>
+              <button type="submit" className="ghost" style={{ padding: "4px 10px", fontSize: 13 }}>Ko&apos;chirish</button>
+            </form>
             <form action={deleteSection}>
               <input type="hidden" name="id" value={s.id} />
               <button type="submit" className="danger" style={{ padding: "4px 10px", fontSize: 13 }}>

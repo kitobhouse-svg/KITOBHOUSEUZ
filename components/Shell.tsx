@@ -5,6 +5,7 @@ import MobileNav from "@/components/MobileNav";
 import { sectionHref, sectionKey } from "@/lib/kinds";
 import { currentUser } from "@/lib/staff";
 import { firstPath } from "@/lib/access";
+import { groupOf, navTree, type NavSec } from "@/lib/directions";
 
 export default async function Shell({ active, children }: { active?: string; children: React.ReactNode }) {
   const user = await currentUser();
@@ -20,6 +21,9 @@ export default async function Shell({ active, children }: { active?: string; chi
   } else {
     dbError = "Ma'lumotlar bazasi hali ulanmagan.";
   }
+  const navSecs: NavSec[] = sections.map((s) => ({ id: s.id, slug: s.slug, title: s.title, icon: s.icon, href: sectionHref(s), key: sectionKey(s), area: s.area ?? null }));
+  const groups = navTree(navSecs);
+  const cur = groupOf(groups, active);
   return (
     <div className="shell">
       <aside className="side">
@@ -32,25 +36,22 @@ export default async function Shell({ active, children }: { active?: string; chi
           </div>
         </div>
         <nav className="nav">
-          <Link href="/" className={active === "home" ? "active" : ""}>🏠 Bosh sahifa</Link>
-          <Link href="/analitika" className={active === "analitika" ? "active" : ""}>📊 Analitika</Link>
-          <Link href="/offline" className={active === "offline" ? "active" : ""}>🏪 Do&apos;konlar</Link>
-          <Link href="/moliya" className={active === "moliya" ? "active" : ""}>💰 Shaxsiy moliya</Link>
-          <Link href="/kitoblar" className={active === "kitoblar" ? "active" : ""}>📖 Kitoblar haqida</Link>
-          <div className="sep" />
-          {sections.map((s) => (
-            <Link key={s.id} href={sectionHref(s)} className={active === sectionKey(s) ? "active" : ""}>
-              <span>{s.icon}</span> {s.title}
-            </Link>
+          {groups.map((g, gi) => (
+            <div key={g.key} className={`ngrp${g.key === cur ? " cur" : ""}`}>
+              {gi > 0 ? <div className="sep" /> : null}
+              {g.links.map((l) => (
+                <Link key={`${l.key}-${l.href}`} href={l.href} className={`d${l.depth}${active === l.key ? " active" : ""}`}>
+                  <span>{l.icon}</span> {l.label}
+                </Link>
+              ))}
+            </div>
           ))}
-          <div className="sep" />
-          <Link href="/sozlamalar" className={active === "settings" ? "active" : ""}>⚙️ Sozlamalar</Link>
           <form action={logout}>
             <button className="ghost" style={{ border: 0, padding: "8px 10px", fontWeight: 400 }}>↩︎ Chiqish</button>
           </form>
         </nav>
       </aside>
-      <MobileNav active={active} sections={sections.map((s) => ({ id: s.id, slug: s.slug, title: s.title, icon: s.icon, href: sectionHref(s), key: sectionKey(s) }))} />
+      <MobileNav active={active} sections={navSecs} />
       <main className="main">
         {dbError ? <div className="notice small" style={{ marginBottom: 18 }}>⚠️ {dbError}</div> : null}
         {children}
