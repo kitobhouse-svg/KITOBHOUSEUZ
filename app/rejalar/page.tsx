@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Pla
       path="/rejalar"
       active="rejalar"
       title="🗓 Rejalar"
-      sub="Uch yo'nalish rejalari bir joyda: yillik maqsad, oylik reja va haftalik ish. Qaysi yo'nalish orqada qolayotgani shu yerda ko'rinadi."
+      sub="Uch yo'nalish rejalari bir joyda. Reja qo'shing, bajarilganini ✓ bilan belgilang."
     />
   );
 }

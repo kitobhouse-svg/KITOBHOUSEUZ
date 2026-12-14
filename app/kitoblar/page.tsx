@@ -1,15 +1,28 @@
+import Link from "next/link";
 import Shell from "@/components/Shell";
-import SummaryBox from "@/components/SummaryBox";
 import SubmitButton from "@/components/SubmitButton";
 import { getBooks, getSummaries, humanDate, todayTashkent, type AiSummary, type BookNote } from "@/lib/personal";
-import { addBookNote, deleteBookNote, summarizeBooks, updateBookNote } from "@/app/personal-actions";
+import { deleteBookNote, updateBookNote } from "@/app/personal-actions";
+import { quickAddBook } from "./actions";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 120;
 
-type SP = { ok?: string; saqlandi?: string; xato?: string; xulosa?: string; aixato?: string; tg?: string };
+// Kitoblar: sodda ko'rinish. Tepada tez qo'shish, keyin uchta raqam, keyin kitoblar ro'yxati.
+// Janr va iqtiboslar jadvalda qoladi; ular faqat kitobni tahrirlashda ko'rinadi.
+
+type SP = { ok?: string; saqlandi?: string; h?: string };
 
 const stars = (n: number | null) => (n ? "★".repeat(n) + "☆".repeat(5 - n) : "");
+const ST: Record<BookNote["status"], { label: string; cls: string }> = {
+  "o'qilmoqda": { label: "O'qilmoqda", cls: "warn" },
+  "o'qildi": { label: "O'qildi", cls: "ok" },
+  tashlandi: { label: "Tashlandi", cls: "err" },
+};
+const FILTERS: { key: string; label: string; st?: BookNote["status"] }[] = [
+  { key: "", label: "Hammasi" },
+  { key: "oqilmoqda", label: "O'qilmoqda", st: "o'qilmoqda" },
+  { key: "oqildi", label: "O'qildi", st: "o'qildi" },
+];
 
 export default async function KitoblarPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -21,138 +34,154 @@ export default async function KitoblarPage({ searchParams }: { searchParams: Pro
   } catch (e) {
     err = (e as Error).message;
   }
-  const read = books.filter((b) => b.status === "o'qildi");
-  const rated = books.filter((b) => b.rating);
-  const avg = rated.length ? (rated.reduce((a, b) => a + (b.rating ?? 0), 0) / rated.length).toFixed(1) : "—";
   const year = todayTashkent().slice(0, 4);
+  const read = books.filter((b) => b.status === "o'qildi");
   const thisYear = read.filter((b) => b.finished_on?.startsWith(year)).length;
-  const genres = Object.entries(
-    books.reduce<Record<string, number>>((a, b) => {
-      if (b.genre) a[b.genre] = (a[b.genre] ?? 0) + 1;
-      return a;
-    }, {}),
-  ).sort((a, b) => b[1] - a[1]);
+  const reading = books.filter((b) => b.status === "o'qilmoqda");
+  const f = FILTERS.find((x) => x.key === sp.h) ?? FILTERS[0];
+  // O'qilayotganlar tepada, keyin qolganlari (eng yangisi birinchi).
+  const shown = (f.st ? books.filter((b) => b.status === f.st) : books).sort(
+    (a, b) => Number(b.status === "o'qilmoqda") - Number(a.status === "o'qilmoqda"),
+  );
+  const last = summaries[0];
 
   return (
     <Shell active="kitoblar">
-      <h1>📖 Kitoblar haqida</h1>
-      <p className="sub">O&apos;qigan kitoblaringiz va ular haqidagi fikrlaringiz. Vaqti kelganda Claude hammasini jamlab beradi.</p>
+      <h1>📖 Kitoblar</h1>
+      <p className="sub">O&apos;qigan kitobingiz va u haqidagi fikringizni yozing.</p>
+      {sp.ok ? <div className="flash ok">Kitob qo&apos;shildi ✅</div> : null}
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
 
-      <div className="kpis">
-        <div className="card"><div className="muted small">O&apos;qilgan</div><div className="kv">{read.length}</div><div className="small muted">jami yozuv: {books.length}</div></div>
-        <div className="card"><div className="muted small">{year}-yilda</div><div className="kv">{thisYear}</div><div className="small muted">tugatilgan kitob</div></div>
-        <div className="card"><div className="muted small">O&apos;rtacha baho</div><div className="kv">{avg}</div><div className="small muted">5 balldan</div></div>
-        <div className="card"><div className="muted small">Ko&apos;p o&apos;qilgan janr</div><div className="kv" style={{ fontSize: 17 }}>{genres[0]?.[0] ?? "—"}</div><div className="small muted">{genres.slice(1, 3).map((g) => g[0]).join(", ")}</div></div>
+      {/* 1. Tez qo'shish */}
+      <form action={quickAddBook} className="card stack">
+        <h2 style={{ margin: 0 }}>＋ Yangi kitob</h2>
+        <div className="fields">
+          <div>
+            <label>Kitob nomi</label>
+            <input name="title" required maxLength={200} autoComplete="off" />
+          </div>
+          <div>
+            <label>Muallif</label>
+            <input name="author" maxLength={200} autoComplete="off" />
+          </div>
+          <div>
+            <label>Holati</label>
+            <select name="status" defaultValue="o'qildi">
+              <option value="o'qildi">O&apos;qildi</option>
+              <option value="o'qilmoqda">O&apos;qilmoqda</option>
+              <option value="tashlandi">Tashlandi</option>
+            </select>
+          </div>
+          <div>
+            <label>Baho</label>
+            <select name="rating" defaultValue="">
+              <option value="">—</option>
+              {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{stars(n)}</option>)}
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Fikrim</label>
+          <textarea name="thoughts" rows={3} style={{ minHeight: 80 }} placeholder="Nima yoqdi, nima o'rgandim" />
+        </div>
+        <div><SubmitButton pending="Saqlanmoqda…">Saqlash</SubmitButton></div>
+      </form>
+
+      {/* 2. Qisqa holat */}
+      <div className="kpis" style={{ marginTop: 14, gridTemplateColumns: "repeat(3, 1fr)" }}>
+        <div className="card"><div className="muted small">{year}-yilda o&apos;qildi</div><div className="kv">{thisYear}</div></div>
+        <div className="card"><div className="muted small">Hozir o&apos;qilmoqda</div><div className="kv">{reading.length}</div></div>
+        <div className="card"><div className="muted small">Jami o&apos;qilgan</div><div className="kv">{read.length}</div></div>
       </div>
 
-      <details className="card" style={{ marginTop: 14 }} open={books.length === 0}>
-        <summary>＋ Yangi kitob haqida yozish</summary>
-        <div style={{ marginTop: 14 }}>
-          <BookForm action={addBookNote} submit="Saqlash" />
-        </div>
-      </details>
-      {sp.ok ? <div className="small muted" style={{ marginTop: 8 }}>Kitob qo&apos;shildi ✅</div> : null}
-
-      <SummaryBox summaries={summaries} openId={Number(sp.xulosa) || undefined} backUrl="/kitoblar" tg={sp.tg} aiError={sp.aixato}>
-        <form action={summarizeBooks}>
-          <SubmitButton pending="Claude o'qimoqda… (30–60 soniya)">✨ Hammasini jamlab, fikr bildir</SubmitButton>
-        </form>
-      </SummaryBox>
-      {sp.xato === "bosh" ? <div className="notice small" style={{ marginTop: 10 }}>Avval kamida bitta kitob haqida yozing.</div> : null}
-
-      <h2 style={{ marginTop: 26 }}>Kitoblarim</h2>
-      <div className="stack">
-        {books.length === 0 ? <div className="card muted">Hali kitob yo&apos;q.</div> : null}
-        {books.map((b) => (
-          <div key={b.id} id={`k${b.id}`} className="card book">
-            <div className="spread">
-              <div>
-                <div className="title" style={{ fontWeight: 700, fontSize: 16 }}>{b.title}</div>
-                <div className="small muted">
-                  {[b.author, b.genre, b.finished_on ? humanDate(b.finished_on) + " " + b.finished_on.slice(0, 4) : null].filter(Boolean).join(" · ")}
+      {/* 3. Ro'yxat */}
+      <div className="spread" style={{ marginTop: 22, alignItems: "center" }}>
+        <h2 style={{ margin: 0 }}>Kitoblarim</h2>
+        <nav className="seg links">
+          {FILTERS.map((x) => (
+            <Link key={x.key} href={x.key ? `/kitoblar?h=${x.key}` : "/kitoblar"} className={x.key === f.key ? "on" : ""} scroll={false}>{x.label}</Link>
+          ))}
+        </nav>
+      </div>
+      <div className="card" style={{ padding: 0, marginTop: 10 }}>
+        {shown.length === 0 ? <div className="small muted" style={{ padding: 16 }}>Hali kitob yo&apos;q.</div> : null}
+        {shown.map((b) => (
+          <details key={b.id} id={`k${b.id}`} className="prow book" open={sp.saqlandi === String(b.id)}>
+            <summary>
+              <div className="spread" style={{ alignItems: "center" }}>
+                <div style={{ minWidth: 0 }}>
+                  <b>{b.title}</b>
+                  <div className="small muted">
+                    {[b.author, b.finished_on ? `${humanDate(b.finished_on)} ${b.finished_on.slice(0, 4)}` : null].filter(Boolean).join(" · ")}
+                  </div>
+                </div>
+                <div className="row small" style={{ gap: 6 }}>
+                  {b.rating ? <span className="stars">{stars(b.rating)}</span> : null}
+                  <span className={`badge ${ST[b.status].cls}`}>{ST[b.status].label}</span>
                 </div>
               </div>
-              <div className="row small">
-                {b.rating ? <span className="stars">{stars(b.rating)}</span> : null}
-                <span className={`badge ${b.status === "o'qildi" ? "ok" : b.status === "tashlandi" ? "err" : "warn"}`}>{b.status}</span>
-              </div>
+            </summary>
+            <div style={{ marginTop: 10 }}>
+              {sp.saqlandi === String(b.id) ? <div className="small muted">Saqlandi ✅</div> : null}
+              {b.thoughts ? <div className="thoughts">{b.thoughts}</div> : <div className="small muted">Fikr hali yozilmagan.</div>}
+              {b.quotes ? <blockquote className="quotes">{b.quotes}</blockquote> : null}
+              <details style={{ marginTop: 10 }}>
+                <summary className="small">✎ Tahrirlash</summary>
+                <div style={{ marginTop: 12 }}>
+                  <EditForm book={b} />
+                  <form action={deleteBookNote} style={{ marginTop: 10 }}>
+                    <input type="hidden" name="id" value={b.id} />
+                    <button className="danger" type="submit">Kitobni o&apos;chirish</button>
+                  </form>
+                </div>
+              </details>
             </div>
-            {b.thoughts ? <div className="thoughts">{b.thoughts}</div> : <div className="small muted" style={{ marginTop: 8 }}>Fikr hali yozilmagan.</div>}
-            {b.quotes ? <blockquote className="quotes">{b.quotes}</blockquote> : null}
-            {sp.saqlandi === String(b.id) ? <div className="small muted">Saqlandi ✅</div> : null}
-            <details style={{ marginTop: 10 }}>
-              <summary className="small">✎ Tahrirlash</summary>
-              <div style={{ marginTop: 12 }}>
-                <BookForm action={updateBookNote} submit="O'zgarishlarni saqlash" book={b} />
-                <form action={deleteBookNote} style={{ marginTop: 10 }}>
-                  <input type="hidden" name="id" value={b.id} />
-                  <button className="danger" type="submit">Kitobni o&apos;chirish</button>
-                </form>
-              </div>
-            </details>
-          </div>
+          </details>
         ))}
       </div>
+
+      {/* 4. Oxirgi xulosa (chatda "kitoblar xulosasi" deb so'ralganda yoziladi) */}
+      {last ? (
+        <details className="card" style={{ marginTop: 18 }}>
+          <summary><b>🧠 Claude xulosasi</b> <span className="small muted">· {last.period}</span></summary>
+          <div className="sumbody" style={{ marginTop: 10 }}>{last.body}</div>
+        </details>
+      ) : null}
+      <p className="small muted" style={{ marginTop: 10 }}>Umumiy xulosa kerak bo&apos;lsa, Claude&apos;ga chatda &quot;kitoblar xulosasi&quot; deb yozing.</p>
     </Shell>
   );
 }
 
-function BookForm({ action, submit, book }: { action: (fd: FormData) => Promise<void>; submit: string; book?: BookNote }) {
+function EditForm({ book }: { book: BookNote }) {
   return (
-    <form action={action} className="stack">
-      {book ? <input type="hidden" name="id" value={book.id} /> : null}
+    <form action={updateBookNote} className="stack">
+      <input type="hidden" name="id" value={book.id} />
       <div className="fields">
-        <div>
-          <label>Kitob nomi</label>
-          <input name="title" required defaultValue={book?.title ?? ""} />
-        </div>
-        <div>
-          <label>Muallif</label>
-          <input name="author" defaultValue={book?.author ?? ""} />
-        </div>
-        <div>
-          <label>Janr</label>
-          <input name="genre" list="genres" defaultValue={book?.genre ?? ""} placeholder="Biznes, roman, psixologiya…" />
-          <datalist id="genres">
-            {["Biznes", "Marketing", "Psixologiya", "Shaxsiy rivojlanish", "Moliya", "Roman", "Tarix", "Falsafa", "Din", "Ilmiy-ommabop", "Bolalar", "She'riyat"].map((g) => (
-              <option key={g} value={g} />
-            ))}
-          </datalist>
-        </div>
+        <div><label>Kitob nomi</label><input name="title" required defaultValue={book.title} /></div>
+        <div><label>Muallif</label><input name="author" defaultValue={book.author} /></div>
+        <div><label>Janr</label><input name="genre" defaultValue={book.genre} /></div>
       </div>
       <div className="fields">
         <div>
           <label>Holati</label>
-          <select name="status" defaultValue={book?.status ?? "o'qildi"}>
-            <option value="o'qildi">o&apos;qildi</option>
-            <option value="o'qilmoqda">o&apos;qilmoqda</option>
-            <option value="tashlandi">tashlandi</option>
+          <select name="status" defaultValue={book.status}>
+            <option value="o'qildi">O&apos;qildi</option>
+            <option value="o'qilmoqda">O&apos;qilmoqda</option>
+            <option value="tashlandi">Tashlandi</option>
           </select>
         </div>
         <div>
-          <label>Bahoyingiz</label>
-          <select name="rating" defaultValue={book?.rating ? String(book.rating) : ""}>
+          <label>Baho</label>
+          <select name="rating" defaultValue={book.rating ? String(book.rating) : ""}>
             <option value="">—</option>
-            {[5, 4, 3, 2, 1].map((n) => (
-              <option key={n} value={n}>{stars(n)} ({n})</option>
-            ))}
+            {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{stars(n)}</option>)}
           </select>
         </div>
-        <div>
-          <label>Tugatgan sana</label>
-          <input name="finished_on" type="date" defaultValue={book?.finished_on ?? ""} />
-        </div>
+        <div><label>Tugatgan sana</label><input name="finished_on" type="date" defaultValue={book.finished_on ?? ""} /></div>
       </div>
-      <div>
-        <label>Fikrlarim (nima yoqdi, nima o&apos;rgandim, nimaga qo&apos;shilmayman)</label>
-        <textarea name="thoughts" rows={8} defaultValue={book?.thoughts ?? ""} />
-      </div>
-      <div>
-        <label>Yoqqan iqtiboslar (ixtiyoriy)</label>
-        <textarea name="quotes" rows={3} style={{ minHeight: 70 }} defaultValue={book?.quotes ?? ""} />
-      </div>
-      <div><SubmitButton pending="Saqlanmoqda…">{submit}</SubmitButton></div>
+      <div><label>Fikrim</label><textarea name="thoughts" rows={6} defaultValue={book.thoughts} /></div>
+      <div><label>Iqtiboslar</label><textarea name="quotes" rows={3} style={{ minHeight: 70 }} defaultValue={book.quotes} /></div>
+      <div><SubmitButton pending="Saqlanmoqda…">Saqlash</SubmitButton></div>
     </form>
   );
 }
