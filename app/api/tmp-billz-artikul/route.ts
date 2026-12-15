@@ -2,14 +2,12 @@
 // Ish tugagach bu fayl va middleware'dagi istisno olib tashlanadi.
 // Faqat artikul (sku) o'zgaradi: narx, qoldiq va boshqa maydonlarga tegilmaydi.
 import { NextResponse } from "next/server";
-import { createHash, timingSafeEqual } from "node:crypto";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const BASE = "https://api-admin.billz.ai";
 const PLATFORM_ID = "7d4a4c38-dd84-4902-b744-0488b80a4c01";
-const KEY_HASH = "a92cbe0db46f83121ddc6565bfe70e7ef68b87e16d4401b08135df7cf3e83af1";
 const NEW_SKU = "Kitob";
 
 // Ilhom tasdiqlagan aniq artikullar (Billz'dagi yozilishi bilan) va 8 ta yozilishi boshqacha variant.
@@ -26,11 +24,10 @@ const TARGETS = new Set([
 const norm = (s: string) => s.replace(/[‘’ʻʼ`ʼ]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 const NEAR = new Set([...TARGETS].map(norm));
 
-function okKey(k: string | null) {
-  if (!k) return false;
-  const a = Buffer.from(createHash("sha256").update(k).digest("hex"));
-  const b = Buffer.from(KEY_HASH);
-  return a.length === b.length && timingSafeEqual(a, b);
+// Faqat Vercel Authentication bilan himoyalangan *.vercel.app manzillarida ishlaydi (loyihada SSO himoyasi yoqilgan).
+function okHost(req: Request) {
+  const host = (req.headers.get("x-forwarded-host") ?? new URL(req.url).host).toLowerCase();
+  return host.endsWith("-ilhom4.vercel.app") && host.startsWith("kitobhouse-");
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -83,7 +80,7 @@ async function allProducts(token: string) {
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  if (!okKey(url.searchParams.get("key"))) return new NextResponse("Not found", { status: 404 });
+  if (!okHost(req)) return new NextResponse("Not found", { status: 404 });
   const mode = url.searchParams.get("mode") ?? "dry";
   const started = Date.now();
   try {
