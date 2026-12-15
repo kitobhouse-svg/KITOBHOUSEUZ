@@ -1,11 +1,9 @@
 import Link from "next/link";
 
-// Soddalashtirilgan menyu. Qolgan sahifalar (byudjet, doimiy to'lovlar, hisobot, sozlash, qo'llanma)
+// Soddalashtirilgan menyu. Qolgan sahifalar (yozuvlar, hisoblar, byudjet, doimiy to'lovlar, hisobot, sozlash, qo'llanma)
 // o'chirilmagan, faqat menyudan yashirilgan.
 const TABS = [
   { key: "umumiy", href: "/moliya", label: "🏠 Asosiy" },
-  { key: "yozuvlar", href: "/moliya/yozuvlar", label: "📝 Yozuvlar" },
-  { key: "hisoblar", href: "/moliya/hisoblar", label: "💳 Hisoblar" },
   { key: "jamgarmalar", href: "/moliya/jamgarmalar", label: "🏦 Jamg'armalar" },
   { key: "qarzlar", href: "/moliya/qarzlar", label: "🤝 Qarzlar" },
 ];
