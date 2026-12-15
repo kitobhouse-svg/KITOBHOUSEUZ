@@ -17,7 +17,7 @@ export const ACCOUNT_KINDS: { key: AccountKind; label: string; icon: string }[] 
   { key: "karta", label: "Plastik karta", icon: "💳" },
   { key: "bank", label: "Bank hisobi / omonat", icon: "🏦" },
   { key: "elektron", label: "Elektron hamyon", icon: "📱" },
-  { key: "jamgarma", label: "Jamg'arma", icon: "🐖" },
+  { key: "jamgarma", label: "Jamg'arma", icon: "🏦" },
   { key: "boshqa", label: "Boshqa", icon: "📦" },
 ];
 

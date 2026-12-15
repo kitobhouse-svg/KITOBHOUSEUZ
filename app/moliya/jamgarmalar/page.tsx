@@ -36,7 +36,7 @@ export default async function JamgarmalarPage({ searchParams }: { searchParams: 
 
   return (
     <Shell active="moliya">
-      <h1>🐖 Jamg&apos;armalar</h1>
+      <h1>🏦 Jamg&apos;armalar</h1>
       <p className="sub">Kelajakda nima uchun pul yig&apos;ayotganingiz.</p>
       <MoliyaTabs active="jamgarmalar" ok={sp.ok} xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
@@ -117,7 +117,7 @@ export default async function JamgarmalarPage({ searchParams }: { searchParams: 
         <summary><b>＋ Jamg&apos;arma qo&apos;shish</b></summary>
         <form action={addGoal} className="stack" style={{ marginTop: 12 }}>
           <input type="hidden" name="back" value={BACK} />
-          <input type="hidden" name="icon" value="🐖" />
+          <input type="hidden" name="icon" value="🏦" />
           <div className="fields">
             <div><label>Maqsad</label><input name="name" required placeholder="masalan Mashina" autoComplete="off" /></div>
             <div><label>Summasi</label><input name="target_amount" inputMode="decimal" required placeholder="masalan 50 mln" autoComplete="off" /></div>

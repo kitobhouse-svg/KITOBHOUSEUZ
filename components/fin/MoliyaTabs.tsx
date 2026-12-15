@@ -6,7 +6,7 @@ const TABS = [
   { key: "umumiy", href: "/moliya", label: "🏠 Asosiy" },
   { key: "yozuvlar", href: "/moliya/yozuvlar", label: "📝 Yozuvlar" },
   { key: "hisoblar", href: "/moliya/hisoblar", label: "💳 Hisoblar" },
-  { key: "jamgarmalar", href: "/moliya/jamgarmalar", label: "🐖 Jamg'armalar" },
+  { key: "jamgarmalar", href: "/moliya/jamgarmalar", label: "🏦 Jamg'armalar" },
   { key: "qarzlar", href: "/moliya/qarzlar", label: "🤝 Qarzlar" },
 ];
 
