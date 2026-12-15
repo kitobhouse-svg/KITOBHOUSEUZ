@@ -266,12 +266,13 @@ export async function suggestBudgets(fd: FormData) {
 
 export async function addGoal(fd: FormData) {
   await requireOwner();
-  const to = back(fd, "/moliya/maqsadlar");
+  const to = back(fd, "/moliya/jamgarmalar");
   const name = str(fd, "name", 80);
   const target = parseAmount(fd.get("target_amount"));
-  if (!name || !target || target <= 0) fail(to, "Maqsad nomi va summasini yozing");
+  if (!name || !target || target <= 0) fail(to, "Nima uchun va qancha kerakligini yozing");
   const pr = Number(fd.get("priority"));
-  await insertRow("fin_goals", {
+  const saved = parseAmount(fd.get("saved"));
+  const row = await insertRow("fin_goals", {
     name,
     icon: str(fd, "icon", 8) || "🎯",
     target_amount: target,
@@ -280,23 +281,26 @@ export async function addGoal(fd: FormData) {
     priority: pr >= 1 && pr <= 3 ? pr : 2,
     note: str(fd, "note", 300),
   });
-  done("/moliya", to, "Maqsad qo'shildi");
+  if (saved && saved > 0 && isFinite(saved)) {
+    await insertRow("fin_goal_contributions", { goal_id: row.id, amount: saved, contrib_date: todayTashkent(), note: "Boshlang'ich" });
+  }
+  done("/moliya", to, "Jamg'arma qo'shildi");
 }
 
 export async function contributeGoal(fd: FormData) {
   await requireOwner();
-  const to = back(fd, "/moliya/maqsadlar");
+  const to = back(fd, "/moliya/jamgarmalar");
   const goal_id = idOf(fd, "goal_id");
   let amount = parseAmount(fd.get("amount"));
   if (!goal_id || !amount || !isFinite(amount)) fail(to, "Summani kiriting");
   if (str(fd, "dir") === "olish") amount = -Math.abs(amount);
   await insertRow("fin_goal_contributions", { goal_id, amount, contrib_date: date(fd, "contrib_date"), note: str(fd, "note", 300) });
-  done("/moliya", to, amount > 0 ? "Maqsadga ajratildi" : "Maqsaddan olindi");
+  done("/moliya", to, amount > 0 ? "Jamg'armaga qo'shildi" : "Jamg'armadan olindi");
 }
 
 export async function setGoalStatus(fd: FormData) {
   await requireOwner();
-  const to = back(fd, "/moliya/maqsadlar");
+  const to = back(fd, "/moliya/jamgarmalar");
   const id = idOf(fd);
   const st = str(fd, "status");
   if (id && ["faol", "bajarildi", "toxtatildi"].includes(st)) await updateRow("fin_goals", id, { status: st });
@@ -305,7 +309,7 @@ export async function setGoalStatus(fd: FormData) {
 
 export async function removeGoal(fd: FormData) {
   await requireOwner();
-  const to = back(fd, "/moliya/maqsadlar");
+  const to = back(fd, "/moliya/jamgarmalar");
   const id = idOf(fd);
   if (id) await deleteRow("fin_goals", id);
   done("/moliya", to, "Maqsad o'chirildi");
@@ -356,7 +360,7 @@ export async function setDebtClosed(fd: FormData) {
   const to = back(fd, "/moliya/qarzlar");
   const id = idOf(fd);
   if (id) await updateRow("fin_debts", id, { closed_at: fd.get("open") === "1" ? null : todayTashkent() });
-  done("/moliya", to, "Qarz holati o'zgardi");
+  done("/moliya", to, fd.get("open") === "1" ? "Qarz qayta ochildi" : "Qarz to'liq qaytarildi deb belgilandi");
 }
 
 export async function removeDebt(fd: FormData) {

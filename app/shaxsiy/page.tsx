@@ -17,7 +17,7 @@ export default async function Page() {
       <h1>👤 Shaxsiy hayot</h1>
       <p className="sub">Shaxsiy pul, rejalar va kitoblar. Biznes puli bu yerga aralashmaydi.</p>
       <div className="grid">
-        <Link href="/moliya" className="card sec-card"><div className="ic">💰</div><div className="t">Moliya</div><div className="c">Kirim-chiqim, oy holati, xarajatlar grafigi</div></Link>
+        <Link href="/moliya" className="card sec-card"><div className="ic">💰</div><div className="t">Moliya</div><div className="c">Kirim-chiqim, jamg'armalar, qarzlar</div></Link>
         <Link href="/shaxsiy/rejalar" className="card sec-card"><div className="ic">🗓</div><div className="t">Rejalar</div><div className="c">Yillik, oylik va haftalik shaxsiy rejalar</div></Link>
         <Link href="/kitoblar" className="card sec-card"><div className="ic">📖</div><div className="t">Kitoblar</div><div className="c">O&apos;qilgan kitoblar va fikrlar</div></Link>
       </div>
