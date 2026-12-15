@@ -38,7 +38,6 @@ export async function middleware(req: NextRequest) {
   if (
     pathname.startsWith("/login") ||
     pathname.startsWith("/api/telegram/") ||
-    pathname === "/api/tmp-chegirma" || // VAQTINCHALIK, faqat Vercel himoyasidagi manzilda ishlaydi, faqat o'qiydi
     pathname.startsWith("/_next") ||
     pathname === "/favicon.ico" ||
     PUBLIC_FILES.test(pathname)
