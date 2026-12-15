@@ -38,6 +38,7 @@ export async function middleware(req: NextRequest) {
   if (
     pathname.startsWith("/login") ||
     pathname.startsWith("/api/telegram/") ||
+    pathname === "/api/tmp-billz-artikul" || // VAQTINCHALIK, o'z kaliti bilan himoyalangan
     pathname.startsWith("/_next") ||
     pathname === "/favicon.ico" ||
     PUBLIC_FILES.test(pathname)
