@@ -50,6 +50,13 @@ const pct = (n: number) => `${n.toFixed(1).replace(/\.0$/, "")}%`;
 export default function Calculator({ kind }: { kind: Kind }) {
   const cats: Cat[] = kind === "kitob" ? BOOK_CATS : PAPER_CATS;
   const storeKey = `uzum-kalk-${kind}-v2`;
+  const rateOf = (c: Cat) => c.fbo ?? c.fbs;
+  const groups = useMemo(() => {
+    const m = new Map<number, Cat[]>();
+    for (const c of cats) m.set(rateOf(c), [...(m.get(rateOf(c)) ?? []), c]);
+    return [...m.entries()].sort((a, b) => a[0] - b[0]).map(([r, l]) => [r, l.sort((x, y) => x.name.localeCompare(y.name))] as [number, Cat[]]);
+  }, [cats]);
+  const minRate = groups[0]?.[0];
   const [s, setS] = useState<State>(DEFAULTS[kind]);
   const [loaded, setLoaded] = useState(false);
 
@@ -128,10 +135,14 @@ export default function Calculator({ kind }: { kind: Kind }) {
             <label>Uzum toifasi</label>
             <select value={s.cat} onChange={(e) => pickCat(e.target.value)}>
               <option value="custom">{kind === "kitob" ? "Umumiy kitob — asosiy stavka 20%" : "Bloknotlar — 20,5% (Uzum kabinetidan)"}</option>
-              {cats.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} — {c.fbo === null ? `FBS ${c.fbs}%` : `${c.fbo}%`}
-                </option>
+              {groups.map(([rate, list]) => (
+                <optgroup key={rate} label={`${rate}%${rate === minRate ? " — eng arzon" : ""}`}>
+                  {list.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {rate === minRate ? "★ " : ""}{c.name} — {c.fbo === null ? `faqat FBS ${c.fbs}%` : `${c.fbo}%`}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
@@ -253,6 +264,30 @@ export default function Calculator({ kind }: { kind: Kind }) {
           Qanday hisoblanadi: komissiya aksiyadagi (chegirmali) narxdan olinadi, logistika va saqlash esa narxga bog&apos;liq emas. Shuning uchun avval aksiya narxi topiladi: (kelish narxi + logistika + saqlash + qo&apos;shimcha + maqsad foyda) ÷ (1 − komissiya − soliq). Keyin uni chegirmaga bo&apos;lib, kartochka narxi chiqadi va 1000 so&apos;mga yuqoriga yaxlitlanadi. Shu narx qo&apos;yilsa, {pct(num(s.discount))} aksiyada ham kamida maqsad foyda qoladi.
         </p>
       </div>
+
+      {kind === "kitob" ? (
+        <details className="card">
+          <summary style={{ cursor: "pointer", fontWeight: 600 }}>Kitob toifalari va komissiya foizi (arzonidan boshlab)</summary>
+          <p className="small muted">Komissiya kartochka qaysi toifaga qo&apos;yilganiga qarab olinadi. Kitob mazmuniga mos keladigan eng arzon toifani tanlang: umuman mos kelmasa, Uzum kartochkani boshqa toifaga ko&apos;chirishi mumkin. Qatorni bossangiz, kalkulyator shu toifa bilan hisoblaydi.</p>
+          <table className="tbl">
+            <thead><tr><th>Toifa</th><th style={{ textAlign: "right" }}>Komissiya</th></tr></thead>
+            <tbody>
+              {groups.flatMap(([rate, list]) =>
+                list.map((c) => (
+                  <tr key={c.id} onClick={() => pickCat(String(c.id))} style={{ cursor: "pointer", fontWeight: s.cat === String(c.id) ? 700 : 400 }}>
+                    <td>{c.name}{c.fbo === null ? " (faqat FBS)" : ""}</td>
+                    <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+                      {rate === minRate ? <span className="badge ok" style={{ marginRight: 6 }}>eng arzon</span> : null}
+                      {rate}%
+                    </td>
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </table>
+          <p className="small muted" style={{ marginBottom: 0 }}>Bu ro&apos;yxatda Uzum faylining menga kelgan nusxasidagi {cats.length} ta kitob toifasi bor: faylning qolgan qismi kesilgan. Toifangiz bu yerda bo&apos;lmasa, foizini Uzum kabinetidan ko&apos;rib, komissiya maydoniga yozing.</p>
+        </details>
+      ) : null}
 
       <details className="card">
         <summary style={{ cursor: "pointer", fontWeight: 600 }}>Uzum tariflari (fayldan)</summary>
