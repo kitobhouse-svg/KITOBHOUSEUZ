@@ -15,6 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
       <h1>🛒 Uzum</h1>
       <p className="sub">Uzum Market do'koni: kirim-chiqim, analitika va e'lonlar. · {p.label}</p>
       <nav className="ftabs" aria-label="Uzum">
+        <Link href="/biznes/uzum/kalkulyator">🧮 Narx kalkulyatori</Link>
         <Link href="/analitika">📈 Uzum analitika</Link>
         <Link href="/s/uzum">🛒 Uzum e'lonlari</Link>
         <Link href="/biznes/moliya">📊 Biznes moliyasi</Link>
