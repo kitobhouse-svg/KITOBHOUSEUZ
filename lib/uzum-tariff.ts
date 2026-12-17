@@ -53,7 +53,10 @@ export const BOOK_CATS: Cat[] = [
   { id: 12335, name: "Nobadiiy adabiyot / Yuridik adabiyot / Huquq", fbo: 18.0, fbs: 18.0 },
   { id: 11571, name: "Oʻquv adabiyoti / YaDI", fbo: 20.0, fbs: 20.0 },];
 
-/** Kanselyariya > Qog'oz mahsulotlari toifalari (faylda ko'ringanlari). "Bloknotlar" qatori faylning kesilgan qismida qolgan. */
+/** Bloknotlar komissiyasi: Ilhom Uzum kabinetidan aytgan (2026-12-17); fayl nusxasida bu qator yo'q. */
+export const NOTEBOOK_COMMISSION = 20.5;
+
+/** Kanselyariya > Qog'oz mahsulotlari toifalari (faylda ko'ringanlari). */
 export const PAPER_CATS: Cat[] = [
   { id: 12186, name: "Qogʻoz mahsulotlari / Chizish uchun albomlar", fbo: 11.0, fbs: 11.0 },
   { id: 11945, name: "Qogʻoz mahsulotlari / Faks uchun qogʻoz", fbo: 11.0, fbs: 11.0 },

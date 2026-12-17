@@ -7,6 +7,7 @@ import {
   LOG_BASE,
   LOG_MAX,
   LOG_PER_L,
+  NOTEBOOK_COMMISSION,
   PAPER_CATS,
   STORAGE_MAX_DAY,
   calc,
@@ -36,7 +37,7 @@ type State = {
 
 const DEFAULTS: Record<Kind, State> = {
   kitob: { cat: "custom", commission: "20", scheme: "FBO", cost: "", price: "", l: "210", w: "140", h: "25", days: "60", extra: "0", tax: "0", discount: "20", targetMode: "pct", target: "25" },
-  bloknot: { cat: "custom", commission: "20", scheme: "FBO", cost: "", price: "", l: "210", w: "148", h: "15", days: "60", extra: "0", tax: "0", discount: "20", targetMode: "pct", target: "30" },
+  bloknot: { cat: "custom", commission: String(NOTEBOOK_COMMISSION), scheme: "FBO", cost: "", price: "", l: "210", w: "148", h: "15", days: "60", extra: "0", tax: "0", discount: "20", targetMode: "pct", target: "30" },
 };
 
 const som = (n: number) => (Number.isFinite(n) ? Math.round(n).toLocaleString("ru-RU").replace(/\u00a0/g, " ") : "—") + " so'm";
@@ -48,7 +49,7 @@ const pct = (n: number) => `${n.toFixed(1).replace(/\.0$/, "")}%`;
 
 export default function Calculator({ kind }: { kind: Kind }) {
   const cats: Cat[] = kind === "kitob" ? BOOK_CATS : PAPER_CATS;
-  const storeKey = `uzum-kalk-${kind}`;
+  const storeKey = `uzum-kalk-${kind}-v2`;
   const [s, setS] = useState<State>(DEFAULTS[kind]);
   const [loaded, setLoaded] = useState(false);
 
@@ -126,7 +127,7 @@ export default function Calculator({ kind }: { kind: Kind }) {
           <div style={{ gridColumn: "span 2" }}>
             <label>Uzum toifasi</label>
             <select value={s.cat} onChange={(e) => pickCat(e.target.value)}>
-              <option value="custom">{kind === "kitob" ? "Umumiy kitob — asosiy stavka 20%" : "Bloknotlar — 20% (taxminiy, pastdagi izohni o'qing)"}</option>
+              <option value="custom">{kind === "kitob" ? "Umumiy kitob — asosiy stavka 20%" : "Bloknotlar — 20,5% (Uzum kabinetidan)"}</option>
               {cats.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} — {c.fbo === null ? `FBS ${c.fbs}%` : `${c.fbo}%`}
@@ -261,7 +262,7 @@ export default function Calculator({ kind }: { kind: Kind }) {
           <li><b>Saqlash</b> faqat FBO&apos;da: aylanma 0–60 kun bepul, 61–180 kun 12, 181–360 kun 18, 361+ kun 24 so&apos;m har litr uchun kuniga; 1 dona uchun kuniga eng ko&apos;pi {som(STORAGE_MAX_DAY)}. Kitob va kanselyariyaning yangi stoki {FREE_NEW_STOCK_DAYS} kun bepul. Hozir: {rate.label}.</li>
           <li>Kalkulyator saqlashni taxminan hisoblaydi: kunlik haq × (omborda turgan kun − {FREE_NEW_STOCK_DAYS}).</li>
           {kind === "bloknot" ? (
-            <li><b>Bloknot komissiyasi:</b> yuborilgan fayl nusxasi 1000 qatorda kesilgan, &quot;Bloknotlar&quot; qatori shu kesilgan qismda qolgan. Shuning uchun 20% (asosiy stavka) qo&apos;yildi. Qog&apos;oz mahsulotlarining ko&apos;pida hozir chegirma bilan 11%. Aniq foizni Uzum kabinetida bilsangiz, komissiya maydoniga yozing.</li>
+            <li><b>Bloknot komissiyasi 20,5%:</b> Uzum kabinetidagi Bloknotlar toifasi foizi (17-dekabr). Yuborilgan fayl nusxasida bu qator yo&apos;q edi. Toifa ro&apos;yxatida boshqa qog&apos;oz mahsulotlari ham bor.</li>
           ) : (
             <li>Ro&apos;yxatda kitobingiz toifasi bo&apos;lmasa (fayl nusxasi kesilgan), &quot;Umumiy kitob — 20%&quot; qoldiring yoki aniq foizni yozing.</li>
           )}
