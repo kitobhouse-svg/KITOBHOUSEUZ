@@ -307,11 +307,15 @@ button.btn-out { background: var(--btn-err); border-color: var(--btn-err); color
   --btn-ok: #15803d; --btn-err: #d42a43;
   --c-orange: #f7931e; --c-red: #e8344e; --c-violet: #8b2cf5; --c-indigo: #5b4cf0; --c-cyan: #1fb6ef; --c-pink: #e94a9b;
   --up: #e8344e; --down: #f7931e;
-  --shadow: 0 1px 2px rgba(30, 30, 58, 0.04);
-  --shadow-lg: 0 6px 18px rgba(30, 30, 58, 0.08);
+  --shadow: 0 1px 2px rgba(30, 30, 58, 0.04), 0 6px 20px rgba(30, 30, 58, 0.05);
+  --shadow-lg: 0 2px 6px rgba(30, 30, 58, 0.06), 0 14px 34px rgba(30, 30, 58, 0.09);
   --gold: #f7931e;
   --on-gold: #1e1e3a;
-  --radius: 10px;
+  /* Yumshoq burchaklar (Apple uslubi) */
+  --radius: 18px;   /* kartochkalar */
+  --r-ctl: 12px;    /* tugma, maydon, tab */
+  --r-chip: 8px;    /* belgi, kichik tanlagich */
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -332,8 +336,8 @@ button.btn-out { background: var(--btn-err); border-color: var(--btn-err); color
   --warn: #fbbf24; --warn-soft: #3d3220;
   --err: #f36b7e; --err-strong: #f36b7e; --err-soft: #43233c; --err-line: #66304b;
   --btn-ok: #15803d; --btn-err: #d42a43;
-  --shadow: none;
-  --shadow-lg: none;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 html, body { background: var(--bg); }
@@ -574,3 +578,35 @@ button.ev-violet:hover, button.ev-blue:hover, button.ev-amber:hover, button.ev-p
 .mrow2-t { height: 3px; margin-top: 6px; border-radius: 3px; background: transparent; }
 .mrow2-t > div { height: 100%; border-radius: 3px; background: var(--accent); }
 h1 .ico, h1.ptitle .ico { display: none; }
+
+/* ───────── Yumshoq burchaklar va silliq o'tishlar ───────── */
+.card { border-radius: var(--radius); transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease); }
+a.card:hover { box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+button, .btn { border-radius: var(--r-ctl); transition: background 0.2s var(--ease), transform 0.12s var(--ease), box-shadow 0.2s var(--ease); }
+button:active, .btn:active { transform: scale(0.98); }
+input, textarea, select { border-radius: var(--r-ctl); transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease); }
+.badge { border-radius: var(--r-chip); }
+.notice, .flash { border-radius: var(--r-ctl); }
+.nav a, .nhead { border-radius: var(--r-ctl); transition: background 0.18s var(--ease), color 0.18s var(--ease); }
+.nav a.active { box-shadow: 0 6px 16px rgba(139, 44, 245, 0.28); }
+.ftabs a { border-radius: var(--r-ctl); transition: background 0.18s var(--ease), color 0.18s var(--ease); }
+.seg { border-radius: var(--r-ctl); }
+.seg label span, .seg.links a { border-radius: 9px; transition: background 0.18s var(--ease), color 0.18s var(--ease); }
+.card > .tbl:first-child thead th:first-child { border-top-left-radius: var(--radius); }
+.card > .tbl:first-child thead th:last-child { border-top-right-radius: var(--radius); }
+.b2t { border-radius: 999px; }
+.b2f { border-radius: 999px; transition: height 0.4s var(--ease); }
+.htrack, .hfill, .mrow2-t, .mrow2-t > div, .stackbar { border-radius: 999px; }
+.wday { border-radius: 16px; }
+.ev, button.ev { border-radius: 12px; transition: filter 0.18s var(--ease), transform 0.12s var(--ease); }
+.mcell { border-radius: 12px; }
+.mdot { border-radius: 6px; }
+.tip { border-radius: 10px; box-shadow: var(--shadow-lg); }
+.chk .box { border-radius: 6px; }
+.thumbs img { border-radius: var(--r-ctl); }
+code { border-radius: 6px; }
+.msheet { border-radius: 24px 24px 0 0; }
+.mplus { border-radius: 50%; }
+.themebar .tsw { transition: background 0.2s var(--ease); }
+.themebar .tsw::after { transition: left 0.25s var(--ease); }
+details > summary { border-radius: var(--r-ctl); }
