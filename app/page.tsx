@@ -43,7 +43,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
         <form action={sendShopReportNow} className="row" style={{ marginBottom: 18, gap: 10, alignItems: "center" }}>
           <button className="btn" type="submit">📊 Do&apos;konlar holatini Telegramga yuborish</button>
           {sp.holat === "ok" ? <span className="small muted">Yuborildi ✅</span> : null}
-          {sp.holat === "fail" ? <span className="small" style={{ color: "#b42318" }}>Yuborib bo&apos;lmadi, birozdan keyin qayta urinib ko&apos;ring.</span> : null}
+          {sp.holat === "fail" ? <span className="small" style={{ color: "var(--err)" }}>Yuborib bo&apos;lmadi, birozdan keyin qayta urinib ko&apos;ring.</span> : null}
         </form>
       )}
       {sp.holat === "noowner" ? <div className="notice small" style={{ marginBottom: 18 }}>Avval Telegramni ulang.</div> : null}
