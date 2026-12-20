@@ -580,3 +580,30 @@ button.ev { width: 100%; text-align: left; border: 0; font-weight: 500; display:
 .dirring .ring span { font-size: 14px !important; }
 .ftabs a { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px 6px 7px; }
 .ftabs a.on .ico { background: rgba(255, 255, 255, 0.22); color: #fff; }
+/* ═════════ Yorqin orqa fon (2026-12-20): to'q ko'k-binafsha gradient ramka, ichida och panel ═════════ */
+:root {
+  --page: radial-gradient(900px 520px at 8% 0%, rgba(56, 189, 248, 0.55) 0%, rgba(56, 189, 248, 0) 60%),
+    radial-gradient(900px 600px at 100% 100%, rgba(236, 72, 153, 0.35) 0%, rgba(236, 72, 153, 0) 60%),
+    linear-gradient(135deg, #2563eb 0%, #4f46e5 45%, #7c3aed 100%);
+  --panel: #f4f7ff;
+  --glass: rgba(255, 255, 255, 0.96);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: radial-gradient(900px 520px at 8% 0%, rgba(14, 165, 233, 0.35) 0%, rgba(14, 165, 233, 0) 60%),
+      radial-gradient(900px 600px at 100% 100%, rgba(236, 72, 153, 0.25) 0%, rgba(236, 72, 153, 0) 60%),
+      linear-gradient(135deg, #1e3a8a 0%, #312e81 50%, #4c1d95 100%);
+    --panel: #0d1424;
+    --glass: rgba(20, 29, 50, 0.96);
+  }
+}
+html { background: #4f46e5; }
+@media (prefers-color-scheme: dark) { html { background: #312e81; } }
+.main { margin: 14px; width: auto; max-width: none; min-width: 0; background: var(--panel); border-radius: 28px; box-shadow: 0 24px 60px rgba(30, 27, 75, 0.35); min-height: calc(100vh - 28px); }
+.side { box-shadow: 0 24px 60px rgba(30, 27, 75, 0.3); }
+@media (max-width: 800px) {
+  .main { margin: 8px 8px 0; border-radius: 22px; min-height: calc(100vh - 80px); }
+  .mtop { background: linear-gradient(135deg, #2563eb, #4f46e5); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .mtop .mbrand { color: #fff; }
+}
+@media (max-width: 800px) and (prefers-color-scheme: dark) { .mtop { background: linear-gradient(135deg, #1e3a8a, #312e81); } }
