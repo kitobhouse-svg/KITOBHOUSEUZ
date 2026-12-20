@@ -118,7 +118,7 @@ export function AreaChart({ series, labels, height = 210, unit = "so'm", highlig
       </div>
       <div className="xax">
         {labels.map((l, i) => (
-          <span key={i} style={{ left: `${pctX(i)}%` }} className={i % step === 0 || i === n - 1 ? "" : "hid"}>{l}</span>
+          <span key={i} style={{ left: `${pctX(i)}%` }} className={(i % step === 0 && n - 1 - i >= step / 2) || i === n - 1 ? "" : "hid"}>{l}</span>
         ))}
       </div>
     </div>
@@ -192,8 +192,11 @@ export function Ring({ value, color = C.violet, size = 64, label, thick = 4.5 }:
 /** Kichik egri chiziq (KPI kartalar uchun), ostida rangli gradient. */
 export function Spark({ values, color = C.orange, height = 44 }: { values: number[]; color?: string; height?: number }) {
   if (values.length < 2) return null;
-  const max = Math.max(1, ...values);
-  const min = Math.min(0, ...values);
+  const hiV = Math.max(...values);
+  const loV = Math.min(...values);
+  const pad = (hiV - loV) * 0.15 || 1;
+  const max = hiV + pad;
+  const min = Math.max(0, loV - pad * 2);
   const H = 40;
   const pts = values.map((v, i) => [(i / (values.length - 1)) * W, H - ((v - min) / (max - min || 1)) * (H - 4) - 2] as [number, number]);
   const line = smooth(pts);
