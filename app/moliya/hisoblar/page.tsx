@@ -49,7 +49,7 @@ export default async function HisoblarPage({ searchParams }: { searchParams: Pro
       <h1 className="ptitle"><Ico e="💳" size={44} /> Hisoblar</h1>
       <p className="sub">Naqd pul, kartalar va valyuta. Qoldiq = boshlang&apos;ich qoldiq + kirim − chiqim ± o&apos;tkazmalar ± qarzlar.</p>
       <MoliyaTabs active="hisoblar" ok={sp.ok} xato={sp.xato} />
-      {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 14 }}>{err}</div> : null}
 
       <div className="card">
         <div className="spread" style={{ alignItems: "baseline" }}>
@@ -60,7 +60,7 @@ export default async function HisoblarPage({ searchParams }: { searchParams: Pro
           <details key={a.id} className="accrow">
             <summary>
               <span className="spread" style={{ display: "inline-flex", width: "calc(100% - 20px)" }}>
-                <span>{a.icon} {a.name} <span className="small muted">· {ACCOUNT_KINDS.find((k) => k.key === a.kind)?.label}</span></span>
+                <span>{a.name} <span className="small muted">· {ACCOUNT_KINDS.find((k) => k.key === a.kind)?.label}</span></span>
                 <b style={{ color: a.balance < 0 ? "var(--err)" : undefined }}>{money(a.balance, a.currency)}</b>
               </span>
             </summary>
@@ -76,7 +76,7 @@ export default async function HisoblarPage({ searchParams }: { searchParams: Pro
             <summary className="small muted">Arxivdagi hisoblar ({archived.length})</summary>
             {archived.map((a) => (
               <details key={a.id} className="accrow">
-                <summary>{a.icon} {a.name} · {money(a.balance, a.currency)}</summary>
+                <summary>{a.name} · {money(a.balance, a.currency)}</summary>
                 <AccountForm a={a} />
               </details>
             ))}
@@ -87,7 +87,7 @@ export default async function HisoblarPage({ searchParams }: { searchParams: Pro
       <div className="two" style={{ marginTop: 14 }}>
         <form action={checkBalance} className="card stack" id="tekshiruv">
           <input type="hidden" name="back" value={BACK} />
-          <h2 style={{ margin: 0 }}>🔎 Qoldiqni tekshirish</h2>
+          <h2 style={{ margin: 0 }}>Qoldiqni tekshirish</h2>
           <p className="small muted" style={{ margin: 0 }}>
             Haftada bir marta: hamyondagi naqd va karta ilovasidagi qoldiqni yozing. Tizim hisob-kitob bilan solishtiradi, unutilgan xarajatlar shu yerda chiqadi.
           </p>
@@ -119,13 +119,13 @@ export default async function HisoblarPage({ searchParams }: { searchParams: Pro
             <div>
               <label>Qayerdan</label>
               <select name="from_account_id" defaultValue={String(active.find((a) => a.kind === "karta")?.id ?? active[0]?.id ?? "")}>
-                {active.map((a) => <option key={a.id} value={a.id}>{a.icon} {a.name}</option>)}
+                {active.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
             </div>
             <div>
               <label>Qayerga</label>
               <select name="to_account_id" defaultValue={String(active.find((a) => a.kind === "naqd")?.id ?? active[1]?.id ?? "")}>
-                {active.map((a) => <option key={a.id} value={a.id}>{a.icon} {a.name}</option>)}
+                {active.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
             </div>
             <div>
@@ -189,7 +189,7 @@ export default async function HisoblarPage({ searchParams }: { searchParams: Pro
             return (
               <div key={c.id} className="spread entry small">
                 <span>{humanDate(c.checked_on)} · {a?.name}: haqiqiy {money(c.actual_balance, a?.currency)}</span>
-                <span style={{ color: diff === 0 ? "var(--ok)" : "var(--warn)" }}>{diff === 0 ? "to'g'ri ✅" : `farq ${diff > 0 ? "+" : "−"}${fmt(Math.abs(diff))}`}</span>
+                <span style={{ color: diff === 0 ? "var(--ok)" : "var(--warn)" }}>{diff === 0 ? "to'g'ri " : `farq ${diff > 0 ? "+" : "−"}${fmt(Math.abs(diff))}`}</span>
               </div>
             );
           })}
@@ -212,7 +212,7 @@ function AccountForm({ a }: { a?: Account }) {
         <div>
           <label>Turi</label>
           <select name="kind" defaultValue={a?.kind ?? "karta"}>
-            {ACCOUNT_KINDS.map((k) => <option key={k.key} value={k.key}>{k.icon} {k.label}</option>)}
+            {ACCOUNT_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
           </select>
         </div>
         <div>

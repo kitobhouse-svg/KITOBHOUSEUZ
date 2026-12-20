@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
       <h1 className="ptitle"><Ico e="📦" size={44} /> Ulgurji savdo</h1>
       <p className="sub">Ulgurji savdo: kirim-chiqim va foyda. Kitob House va Uzum'dan alohida hisoblanadi. · {p.label}</p>
       <nav className="ftabs" aria-label="Ulgurji">
-        <Link href="/biznes/moliya"><IcoText text="📊 Biznes moliyasi" /></Link>
+        <Link href="/biznes/moliya"><IcoText text="Biznes moliyasi" /></Link>
       </nav>
       <Flash sp={sp} />
       <PeriodBar path={PATH} p={p} />

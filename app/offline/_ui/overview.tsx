@@ -69,7 +69,7 @@ export async function OverviewBlock({ c, o }: { c: Ctx; o: Offline }) {
       </div>
       {!gen.ok ? <ErrorBox e={gen.e} /> : null}
       {!stock.ok ? <ErrorBox e={stock.e} /> : null}
-      {!sups.ok ? <div className="notice small" style={{ marginTop: 10 }}>⚠️ Yetkazib beruvchilarni o&apos;qib bo&apos;lmadi: {(sups.e as Error).message}</div> : null}
+      {!sups.ok ? <div className="notice small" style={{ marginTop: 10 }}>Yetkazib beruvchilarni o&apos;qib bo&apos;lmadi: {(sups.e as Error).message}</div> : null}
       {noCost ? (
         <div className="small muted" style={{ marginTop: 6 }}>
           {noCost} ta kitob turida Billz&apos;da tannarx kiritilmagan, ular qoldiq tannarxiga 0 bo&apos;lib qo&apos;shildi.

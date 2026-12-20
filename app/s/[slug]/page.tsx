@@ -26,7 +26,7 @@ export default async function SectionPage({ params }: { params: Promise<{ slug: 
 
   return (
     <Shell active={section.slug}>
-      <h1>{section.icon} {section.title}</h1>
+      <h1>{section.title}</h1>
       <p className="sub">{section.description}</p>
 
       {section.kind === "sales" ? (
@@ -57,8 +57,8 @@ export default async function SectionPage({ params }: { params: Promise<{ slug: 
             {i.body ? <div className="preview">{i.body}</div> : null}
             <div className="small muted row" style={{ marginTop: 4 }}>
               {i.amount ? <span>{fmtMoney(i.amount)}</span> : null}
-              {i.due_date ? <span>📅 {i.due_date}</span> : null}
-              {i.image_urls.length ? <span>🖼 {i.image_urls.length}</span> : null}
+              {i.due_date ? <span>{i.due_date}</span> : null}
+              {i.image_urls.length ? <span>{i.image_urls.length}</span> : null}
               <span>{fmtDate(i.created_at)}</span>
             </div>
           </Link>

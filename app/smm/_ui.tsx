@@ -2,23 +2,23 @@ import Link from "next/link";
 import Ico, { IcoText } from "@/components/Ico";
 
 export const SMM_TABS = [
-  { key: "umumiy", path: "/smm", label: "🏠 Umumiy" },
-  { key: "start", path: "/smm/start", label: "✅ Start" },
-  { key: "vazifalar", path: "/smm/vazifalar", label: "📋 Vazifalar" },
-  { key: "haftalik", path: "/smm/haftalik", label: "🗓 Haftalik" },
-  { key: "kontent", path: "/smm/kontent", label: "🎬 Kontent" },
-  { key: "etirozlar", path: "/smm/etirozlar", label: "💬 E'tirozlar" },
-  { key: "postlar", path: "/smm/postlar", label: "📸 Instagram postlar" },
+  { key: "umumiy", path: "/smm", label: "Umumiy" },
+  { key: "start", path: "/smm/start", label: "Start" },
+  { key: "vazifalar", path: "/smm/vazifalar", label: "Vazifalar" },
+  { key: "haftalik", path: "/smm/haftalik", label: "Haftalik" },
+  { key: "kontent", path: "/smm/kontent", label: "Kontent" },
+  { key: "etirozlar", path: "/smm/etirozlar", label: "E'tirozlar" },
+  { key: "postlar", path: "/smm/postlar", label: "Instagram postlar" },
 ] as const;
 export type SmmTab = (typeof SMM_TABS)[number]["key"];
 
 export type SmmSearch = { ok?: string; xato?: string; tahrir?: string; f?: string; holat?: string; soha?: string };
 
 const OK: Record<string, string> = {
-  loyiha: "Loyiha saqlandi ✅",
-  korsatkich: "Ko'rsatkichlar saqlandi ✅",
-  qoshildi: "Qo'shildi ✅",
-  saqlandi: "Saqlandi ✅",
+  loyiha: "Loyiha saqlandi ",
+  korsatkich: "Ko'rsatkichlar saqlandi ",
+  qoshildi: "Qo'shildi ",
+  saqlandi: "Saqlandi ",
   ochirildi: "O'chirildi",
 };
 const XATO: Record<string, string> = {

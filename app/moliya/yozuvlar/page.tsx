@@ -121,7 +121,7 @@ export default async function YozuvlarPage({ searchParams }: { searchParams: Pro
       <h1 className="ptitle"><Ico e="📝" size={44} /> Yozuvlar</h1>
       <p className="sub">Barcha kirim, chiqim va o&apos;tkazmalar. Davr, hisob yoki toifa bo&apos;yicha saralang.</p>
       <MoliyaTabs active="yozuvlar" ok={sp.ok} xato={sp.xato} />
-      {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 14 }}>{err}</div> : null}
 
       {editing ? (
         <>
@@ -151,7 +151,7 @@ export default async function YozuvlarPage({ searchParams }: { searchParams: Pro
         <input type="hidden" name="sana" value={sana} />
         <select name="hisob" defaultValue={hisob ? String(hisob) : ""}>
           <option value="">Barcha hisoblar</option>
-          {accounts.map((a) => <option key={a.id} value={a.id}>{a.icon} {a.name}</option>)}
+          {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
         <select name="tur" defaultValue={tur ?? ""}>
           <option value="">Kirim va chiqim</option>
@@ -160,7 +160,7 @@ export default async function YozuvlarPage({ searchParams }: { searchParams: Pro
         </select>
         <select name="toifa" defaultValue={toifa ?? ""}>
           <option value="">Barcha toifalar</option>
-          {cats.filter((c) => !c.parent_id).map((g) => <option key={g.id} value={g.name}>{g.type === "kirim" ? "➕ " : ""}{g.name}</option>)}
+          {cats.filter((c) => !c.parent_id).map((g) => <option key={g.id} value={g.name}>{g.type === "kirim" ? "" : ""}{g.name}</option>)}
         </select>
         <button className="ghost" type="submit">Saralash</button>
         {hisob || tur || toifa ? <Link className="small muted" href={`/moliya/yozuvlar?davr=${davr}&sana=${sana}`}>tozalash</Link> : null}

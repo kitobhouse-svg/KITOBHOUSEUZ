@@ -37,7 +37,7 @@ export default function EntryForm({
           <select name="category" defaultValue={def}>
             {!known ? <option value={def}>{entry?.category}</option> : null}
             {exp.map(({ group, children }) => (
-              <optgroup key={group.id} label={`➖ ${group.icon} ${group.name}`}>
+              <optgroup key={group.id} label={`$${group.name}`}>
                 {children.map((c) => (
                   <option key={c.id} value={`chiqim|${c.name}`}>{c.name}</option>
                 ))}
@@ -45,7 +45,7 @@ export default function EntryForm({
               </optgroup>
             ))}
             {inc.map(({ group, children }) => (
-              <optgroup key={group.id} label={`➕ KIRIM · ${group.name}`}>
+              <optgroup key={group.id} label={`KIRIM · ${group.name}`}>
                 {children.map((c) => (
                   <option key={c.id} value={`kirim|${c.name}`}>{c.name}</option>
                 ))}
@@ -58,7 +58,7 @@ export default function EntryForm({
           <label>Hisob</label>
           <select name="account_id" defaultValue={entry ? String(entry.account_id ?? "") : String(accounts[0]?.id ?? "")}>
             {accounts.map((a) => (
-              <option key={a.id} value={a.id}>{a.icon} {a.name}{a.currency === "USD" ? " ($)" : ""}</option>
+              <option key={a.id} value={a.id}>{a.name}{a.currency === "USD" ? " ($)" : ""}</option>
             ))}
             <option value="">— hisobsiz</option>
           </select>

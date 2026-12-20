@@ -1,5 +1,11 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
+import { Rubik } from "next/font/google";
+
+const font = Rubik({ subsets: ["latin", "latin-ext", "cyrillic"], weight: ["400", "500", "700"], display: "swap", variable: "--font-main" });
+
+// Sahifa chizilishidan oldin mavzuni qo'yadi (miltillamasligi uchun). Tanlov bo'lmasa, qurilma sozlamasi olinadi.
+const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light")t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme="light";}})();`;
 
 export const metadata: Metadata = {
   title: "Ilhom Sharif — boshqaruv platformasi",
@@ -21,14 +27,17 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#3b5bdb" },
-    { media: "(prefers-color-scheme: dark)", color: "#1e3a8a" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f3fa" },
+    { media: "(prefers-color-scheme: dark)", color: "#20203f" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="uz">
+    <html lang="uz" className={font.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

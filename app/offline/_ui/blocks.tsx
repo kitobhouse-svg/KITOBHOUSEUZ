@@ -171,7 +171,7 @@ export function Loading({ title, h = 120 }: { title?: string; h?: number }) {
 }
 
 export function ErrorBox({ e }: { e: unknown }) {
-  return <div className="notice small" style={{ marginTop: 12 }}>⚠️ {errMessage(e)}</div>;
+  return <div className="notice small" style={{ marginTop: 12 }}>{errMessage(e)}</div>;
 }
 
 export async function attempt<T>(fn: () => Promise<T>): Promise<{ ok: true; v: T } | { ok: false; e: unknown }> {
@@ -338,8 +338,8 @@ export async function ExpenseBlock({ c, shopName, ok, err, back, showAll }: ExpC
   return (
     <>
       {title}
-      {ok ? <div className="notice small" style={{ marginBottom: 10 }}>✅ {ok === "o" ? "Xarajat o'chirildi." : "Xarajat yozildi."}</div> : null}
-      {err ? <div className="notice small" style={{ marginBottom: 10 }}>⚠️ {err === "izoh" ? "Xarajat nima uchun ekanini yozing." : err === "ruxsat" ? "Faqat o'zingiz yozgan xarajatni o'chira olasiz." : "Summani to'g'ri kiriting, masalan 150000."}</div> : null}
+      {ok ? <div className="notice small" style={{ marginBottom: 10 }}>{ok === "o" ? "Xarajat o'chirildi." : "Xarajat yozildi."}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 10 }}>{err === "izoh" ? "Xarajat nima uchun ekanini yozing." : err === "ruxsat" ? "Faqat o'zingiz yozgan xarajatni o'chira olasiz." : "Summani to'g'ri kiriting, masalan 150000."}</div> : null}
 
       <details className="card" open={exps.length === 0 || Boolean(err)}>
         <summary>＋ Xarajat yozish</summary>
@@ -380,7 +380,7 @@ export async function ExpenseBlock({ c, shopName, ok, err, back, showAll }: ExpC
       </div>
       {noCost.length ? (
         <div className="notice small" style={{ marginTop: 10 }}>
-          ⚠️ Bu davrda sotilgan {noCost.length} ta mahsulotning tannarxi Billz&apos;da kiritilmagan ({som(noCostSum)} savdo). Ularning butun narxi foyda bo&apos;lib ko&apos;rinadi, shuning uchun yalpi va sof foyda haqiqatdan biroz ko&apos;p chiqishi mumkin.
+          Bu davrda sotilgan {noCost.length} ta mahsulotning tannarxi Billz&apos;da kiritilmagan ({som(noCostSum)} savdo). Ularning butun narxi foyda bo&apos;lib ko&apos;rinadi, shuning uchun yalpi va sof foyda haqiqatdan biroz ko&apos;p chiqishi mumkin.
           {" "}{noCost.slice(0, 5).map((p) => p.name).join(", ")}{noCost.length > 5 ? "…" : ""}
         </div>
       ) : null}
@@ -481,7 +481,7 @@ export async function TrendBlock({ c }: { c: Ctx }) {
       <h2 style={{ marginTop: 26 }}>{title}</h2>
       <div className="card chart-card">
         {chart.length ? (
-          <AreaChart labels={chart.map((x) => x.label)} series={[{ name: "Sof tushum", color: C.blue, values: series.map((x) => x.net) }, { name: "Yalpi foyda", color: C.teal, values: series.map((x) => x.profit) }]} />
+          <AreaChart labels={chart.map((x) => x.label)} series={[{ name: "Sof tushum", color: C.violet, values: series.map((x) => x.net) }, { name: "Yalpi foyda", color: C.cyan, values: series.map((x) => x.profit) }]} />
         ) : <Empty />}
       </div>
       {c.detal === "day" && c.days >= 7 ? (
@@ -505,7 +505,7 @@ export async function MonthsBlock({ c }: { c: Ctx }) {
         {r.v.length ? (
           <div className="card chart-card" style={{ marginBottom: 14 }}>
             <BarChart labels={r.v.map((m) => `${OY[Number(m.date.slice(5, 7)) - 1] ?? m.date}`.slice(0, 3))} height={190} highlight={r.v.length - 1}
-              series={[{ name: "Sof tushum", color: C.blue, values: r.v.map((m) => m.net) }, { name: "Foyda", color: C.teal, values: r.v.map((m) => m.profit) }]} />
+              series={[{ name: "Sof tushum", color: C.violet, values: r.v.map((m) => m.net) }, { name: "Foyda", color: C.cyan, values: r.v.map((m) => m.profit) }]} />
           </div>
         ) : null}
         <div className="card" style={{ padding: 0, overflowX: "auto" }}>

@@ -50,8 +50,8 @@ export default async function KitoblarPage({ searchParams }: { searchParams: Pro
     <Shell active="kitoblar">
       <h1 className="ptitle"><Ico e="📖" size={44} /> Kitoblar</h1>
       <p className="sub">O&apos;qigan kitobingiz va u haqidagi fikringizni yozing.</p>
-      {sp.ok ? <div className="flash ok">Kitob qo&apos;shildi ✅</div> : null}
-      {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
+      {sp.ok ? <div className="flash ok">Kitob qo&apos;shildi </div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 14 }}>{err}</div> : null}
 
       {/* 1. Tez qo'shish */}
       <form action={quickAddBook} className="card stack">
@@ -123,7 +123,7 @@ export default async function KitoblarPage({ searchParams }: { searchParams: Pro
               </div>
             </summary>
             <div style={{ marginTop: 10 }}>
-              {sp.saqlandi === String(b.id) ? <div className="small muted">Saqlandi ✅</div> : null}
+              {sp.saqlandi === String(b.id) ? <div className="small muted">Saqlandi </div> : null}
               {b.thoughts ? <div className="thoughts">{b.thoughts}</div> : <div className="small muted">Fikr hali yozilmagan.</div>}
               {b.quotes ? <blockquote className="quotes">{b.quotes}</blockquote> : null}
               <details style={{ marginTop: 10 }}>
@@ -144,7 +144,7 @@ export default async function KitoblarPage({ searchParams }: { searchParams: Pro
       {/* 4. Oxirgi xulosa (chatda "kitoblar xulosasi" deb so'ralganda yoziladi) */}
       {last ? (
         <details className="card" style={{ marginTop: 18 }}>
-          <summary><b>🧠 Claude xulosasi</b> <span className="small muted">· {last.period}</span></summary>
+          <summary><b>Claude xulosasi</b> <span className="small muted">· {last.period}</span></summary>
           <div className="sumbody" style={{ marginTop: 10 }}>{last.body}</div>
         </details>
       ) : null}

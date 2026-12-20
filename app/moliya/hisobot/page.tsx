@@ -122,7 +122,7 @@ export default async function HisobotPage({ searchParams }: { searchParams: Prom
       <h1 className="ptitle"><Ico e="📈" size={44} /> Oylik hisobot</h1>
       <p className="sub">Oy yakuni: qancha topildi, qayerga ketdi, o&apos;tgan oy va o&apos;rtachaga nisbatan qanday.</p>
       <MoliyaTabs active="hisobot" xato={sp.xato} />
-      {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 14 }}>{err}</div> : null}
 
       <div className="spread" style={{ marginBottom: 12, alignItems: "center" }}>
         <div className="row">
@@ -188,7 +188,7 @@ export default async function HisobotPage({ searchParams }: { searchParams: Prom
               return (
                 <tr key={g.name}>
                   <td>
-                    {g.icon} {g.name}
+                    {g.name}
                     {g.kids.length ? <div className="small muted">{g.kids.slice(0, 4).map((k) => `${k.name} ${fmt(k.v)}`).join(" · ")}</div> : null}
                   </td>
                   <td>
@@ -235,7 +235,7 @@ export default async function HisobotPage({ searchParams }: { searchParams: Prom
           <input type="hidden" name="davr" value="oy" />
           <input type="hidden" name="sana" value={month} />
           <input type="hidden" name="back" value={self} />
-          <SubmitButton pending="Claude tahlil qilmoqda… (20–40 soniya)">✨ {monthLabel(ym)} uchun xulosa</SubmitButton>
+          <SubmitButton pending="Claude tahlil qilmoqda… (20–40 soniya)">{monthLabel(ym)} uchun xulosa</SubmitButton>
         </form>
       </SummaryBox>
       <p className="small muted">Xulosani chatda ham so&apos;rash mumkin: «moliya xulosasi» deb yozing.</p>

@@ -31,10 +31,10 @@ export default async function SozlashPage({ searchParams }: { searchParams: Prom
       <h1 className="ptitle"><Ico e="⚙️" size={44} /> Sozlash</h1>
       <p className="sub">Dollar kursi va toifalar daraxti. Toifa nomini o&apos;zgartirsangiz, eski yozuvlar ham yangi nomga o&apos;tadi.</p>
       <MoliyaTabs active="sozlash" ok={sp.ok} xato={sp.xato} />
-      {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 14 }}>{err}</div> : null}
 
       <div className="card">
-        <h2>💵 Dollar kursi</h2>
+        <h2>Dollar kursi</h2>
         <p className="small muted" style={{ marginTop: 0 }}>
           Dollar hisoblardagi pul umumiy boylikka shu kurs bilan qo&apos;shiladi.{" "}
           {cbu ? <>Markaziy bank kursi ({cbu.date}): <b>{fmt(cbu.rate)} so&apos;m</b>.</> : "Markaziy bank kursini hozir o'qib bo'lmadi."}
@@ -49,7 +49,7 @@ export default async function SozlashPage({ searchParams }: { searchParams: Prom
 
       {(["chiqim", "kirim"] as const).map((type) => (
         <div className="card" key={type} style={{ marginTop: 14, padding: 0 }}>
-          <h2 style={{ padding: "14px 16px 0" }}>{type === "chiqim" ? "🔻 Chiqim toifalari" : "🔺 Kirim toifalari"}</h2>
+          <h2 style={{ padding: "14px 16px 0" }}>{type === "chiqim" ? "Chiqim toifalari" : "Kirim toifalari"}</h2>
           {type === "chiqim" ? (
             <p className="small muted" style={{ padding: "0 16px", marginTop: 0 }}>
               «Zarur» = yashash uchun shart (uy, ovqat, transport, dori). «Ixtiyoriy» = qisqartirsa bo&apos;ladigan (kafe, dam olish, xaridlar). «Biznes» = Kitob House xarajati, shaxsiy tahlilga kirmaydi.
@@ -58,7 +58,7 @@ export default async function SozlashPage({ searchParams }: { searchParams: Prom
           {catTree(cats, type).map(({ group, children }) => (
             <details key={group.id} className="brow">
               <summary>
-                <b>{group.icon} {group.name}</b>
+                <b>{group.name}</b>
                 {group.need ? <span className="badge" style={{ marginLeft: 6 }}>{NEED_LABEL[group.need]}</span> : null}
                 {group.is_archived ? <span className="badge warn" style={{ marginLeft: 6 }}>yashirilgan</span> : null}
                 <span className="small muted"> · {children.length} ta ichki</span>

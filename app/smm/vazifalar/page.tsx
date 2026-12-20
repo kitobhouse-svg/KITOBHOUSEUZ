@@ -92,7 +92,7 @@ function TaskRow({ t, today, back }: { t: Task; today: string; back: string }) {
           <div style={{ flex: "1 1 220px", minWidth: 0 }}>
             <div style={{ fontWeight: 600, ...(t.status === "done" ? { textDecoration: "line-through", color: "var(--muted)" } : {}) }}>{t.title}</div>
             <div className="small muted">
-              {t.task_date ? <span style={late ? { color: "var(--err)" } : undefined}>📅 {sana(t.task_date)} {hafta(t.task_date)}{late ? " · kechikdi" : ""}</span> : "Sanasiz"} · {t.area}
+              {t.task_date ? <span style={late ? { color: "var(--err)" } : undefined}>{sana(t.task_date)} {hafta(t.task_date)}{late ? " · kechikdi" : ""}</span> : "Sanasiz"} · {t.area}
             </div>
             {t.note ? <div className="small muted" style={{ whiteSpace: "pre-wrap" }}>{t.note}</div> : null}
           </div>

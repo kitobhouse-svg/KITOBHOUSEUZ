@@ -10,12 +10,12 @@ import Ico, { IcoText } from "@/components/Ico";
 
 // Offline do'kon ichki bo'limlari. Har bir bo'lim o'z sahifasida, do'kon va davr tanlovi saqlanib qoladi.
 export const TABS = [
-  { key: "umumiy", path: "/offline", label: "🏠 Umumiy" },
-  { key: "savdo", path: "/offline/savdo", label: "📈 Savdo" },
-  { key: "kitoblar", path: "/offline/kitoblar", label: "📚 Kitoblar" },
-  { key: "qoldiq", path: "/offline/qoldiq", label: "📦 Tovar qoldig'i" },
-  { key: "xarajatlar", path: "/offline/xarajatlar", label: "💸 Xarajatlar va sof foyda" },
-  { key: "yetkazib", path: "/offline/yetkazib-beruvchilar", label: "🚚 Yetkazib beruvchilar" },
+  { key: "umumiy", path: "/offline", label: "Umumiy" },
+  { key: "savdo", path: "/offline/savdo", label: "Savdo" },
+  { key: "kitoblar", path: "/offline/kitoblar", label: "Kitoblar" },
+  { key: "qoldiq", path: "/offline/qoldiq", label: "Tovar qoldig'i" },
+  { key: "xarajatlar", path: "/offline/xarajatlar", label: "Xarajatlar va sof foyda" },
+  { key: "yetkazib", path: "/offline/yetkazib-beruvchilar", label: "Yetkazib beruvchilar" },
 ] as const;
 export type TabKey = (typeof TABS)[number]["key"];
 
@@ -132,7 +132,7 @@ export async function OfflineHeader({ o, active, path, withPeriod = true, sub }:
       ) : null}
 
       {o.shopsErr ? <ErrorBox e={o.shopsErr} /> : null}
-      {hasBillz() && !o.shopsErr && !o.shop ? <div className="notice small">⚠️ Kalitga bog&apos;langan do&apos;kon topilmadi.</div> : null}
+      {hasBillz() && !o.shopsErr && !o.shop ? <div className="notice small">Kalitga bog&apos;langan do&apos;kon topilmadi.</div> : null}
     </>
   );
 }

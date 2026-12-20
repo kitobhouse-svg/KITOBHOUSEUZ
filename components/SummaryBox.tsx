@@ -20,15 +20,15 @@ export default function SummaryBox({
   return (
     <div className="card" id="xulosa" style={{ marginTop: 18 }}>
       <div className="spread" style={{ alignItems: "center" }}>
-        <h2 style={{ margin: 0 }}>🧠 Claude xulosasi va professional fikri</h2>
+        <h2 style={{ margin: 0 }}>Claude xulosasi va professional fikri</h2>
         {children}
       </div>
       {aiError ? (
         <div className="notice small" style={{ marginTop: 12 }}>
-          ⚠️ Xulosani tayyorlab bo&apos;lmadi: {aiError}
+          Xulosani tayyorlab bo&apos;lmadi: {aiError}
         </div>
       ) : null}
-      {tg === "ok" ? <div className="small muted" style={{ marginTop: 10 }}>Telegramga yuborildi ✅</div> : null}
+      {tg === "ok" ? <div className="small muted" style={{ marginTop: 10 }}>Telegramga yuborildi </div> : null}
       {tg === "fail" || tg === "noowner" ? (
         <div className="small" style={{ marginTop: 10, color: "var(--err)" }}>Telegramga yuborib bo&apos;lmadi. Bot ulanganini tekshiring.</div>
       ) : null}
@@ -48,7 +48,7 @@ export default function SummaryBox({
                 <form action={sendSummaryToTelegram}>
                   <input type="hidden" name="id" value={s.id} />
                   <input type="hidden" name="back" value={backUrl} />
-                  <button className="ghost" type="submit">📲 Telegramga yuborish</button>
+                  <button className="ghost" type="submit">Telegramga yuborish</button>
                 </form>
                 <form action={removeSummary}>
                   <input type="hidden" name="id" value={s.id} />

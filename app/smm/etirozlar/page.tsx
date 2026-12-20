@@ -39,7 +39,7 @@ export default async function SmmObjections({ searchParams }: { searchParams: Pr
 
       <div className="card" id="forma" style={{ marginBottom: 14 }}>
         <div className="spread">
-          <h2>{editing ? `✏️ Tahrirlash: ${sana(editing.obj_date)}` : "＋ E'tiroz qo'shish"}</h2>
+          <h2>{editing ? `✎ Tahrirlash: ${sana(editing.obj_date)}` : "＋ E'tiroz qo'shish"}</h2>
           {editing ? <Link href="/smm/etirozlar" className="small muted">Bekor qilish</Link> : null}
         </div>
         <ObjectionForm o={editing} />
@@ -55,7 +55,7 @@ export default async function SmmObjections({ searchParams }: { searchParams: Pr
               </div>
               <div className="row small">
                 {o.outcome ? <span className={`badge${OUT_BADGE[o.outcome] ?? ""}`}>{o.outcome}</span> : null}
-                <Link href={`/smm/etirozlar?tahrir=${o.id}#forma`} className="icon" title="Tahrirlash" aria-label="Tahrirlash">✏️</Link>
+                <Link href={`/smm/etirozlar?tahrir=${o.id}#forma`} className="icon" title="Tahrirlash" aria-label="Tahrirlash">✎</Link>
                 <form action={deleteRowAction}>
                   <input type="hidden" name="kind" value="etiroz" />
                   <input type="hidden" name="id" value={o.id} />

@@ -103,7 +103,7 @@ export default async function ByudjetPage({ searchParams }: { searchParams: Prom
       <h1 className="ptitle"><Ico e="📊" size={44} /> Oylik byudjet</h1>
       <p className="sub">Har bir xarajat guruhiga oylik chegara. Oy davomida qancha ishlatilgani avtomatik hisoblanadi.</p>
       <MoliyaTabs active="byudjet" ok={sp.ok} xato={sp.xato} />
-      {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 14 }}>{err}</div> : null}
 
       <div className="row" style={{ marginBottom: 12 }}>
         <Link className="btn ghost" href={`/moliya/byudjet?oy=${addMonths(month, -1).slice(0, 7)}`}>‹</Link>
@@ -133,7 +133,7 @@ export default async function ByudjetPage({ searchParams }: { searchParams: Prom
         {rows.map((r) => (
           <div key={r.name} className="brow">
             <div className="spread small" style={{ alignItems: "center" }}>
-              <b>{r.icon} {r.name}</b>
+              <b>{r.name}</b>
               <span className="muted">o&apos;tgan oy {fmt(r.prev)} · 3 oy o&apos;rtacha {fmt(r.avg)}</span>
             </div>
             <div className="row" style={{ alignItems: "center", marginTop: 6 }}>
@@ -160,7 +160,7 @@ export default async function ByudjetPage({ searchParams }: { searchParams: Prom
         <form action={suggestBudgets}>
           <input type="hidden" name="back" value={back} />
           <input type="hidden" name="month" value={month} />
-          <button className="ghost" type="submit">✨ O&apos;rtacha xarajatdan taklif</button>
+          <button className="ghost" type="submit">O&apos;rtacha xarajatdan taklif</button>
         </form>
         <form action={copyBudgets}>
           <input type="hidden" name="back" value={back} />

@@ -194,7 +194,7 @@ export default async function AnalitikaPage({
       </div>
 
       {errors.map((e) => (
-        <div key={e} className="notice small" style={{ marginBottom: 12 }}>⚠️ {e}</div>
+        <div key={e} className="notice small" style={{ marginBottom: 12 }}>{e}</div>
       ))}
 
       <div className="kpis">

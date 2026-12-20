@@ -38,20 +38,20 @@ export default async function ItemPage({
           <form action={sendItemToTelegram}>
             <input type="hidden" name="id" value={item.id} />
             <input type="hidden" name="slug" value={section.slug} />
-            <button type="submit">📲 Telegramga yuborish</button>
+            <button type="submit">Telegramga yuborish</button>
           </form>
         </div>
       </div>
 
-      {sp.saved ? <div className="notice small" style={{ marginBottom: 14 }}>✅ Saqlandi</div> : null}
-      {sp.tg === "ok" ? <div className="notice small" style={{ marginBottom: 14 }}>✅ Telegramga fayl qilib yuborildi</div> : null}
+      {sp.saved ? <div className="notice small" style={{ marginBottom: 14 }}>Saqlandi</div> : null}
+      {sp.tg === "ok" ? <div className="notice small" style={{ marginBottom: 14 }}>Telegramga fayl qilib yuborildi</div> : null}
       {sp.tg === "noowner" ? (
         <div className="notice small" style={{ marginBottom: 14 }}>
           Telegram hali ulanmagan. <Link href="/sozlamalar"><b>Sozlamalar</b></Link> sahifasida ulang.
         </div>
       ) : null}
       {sp.tg === "fail" || item.telegram_status === "failed" ? (
-        <div className="notice small" style={{ marginBottom: 14 }}>⚠️ Yuborilmadi: {item.telegram_error}</div>
+        <div className="notice small" style={{ marginBottom: 14 }}>Yuborilmadi: {item.telegram_error}</div>
       ) : null}
 
       {item.image_urls.length ? (

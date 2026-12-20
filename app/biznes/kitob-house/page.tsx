@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
         <div className="card"><div className="small muted">Do&apos;kon xarajati</div><div className="kv">{kh.operating === null ? "—" : som(kh.operating)}</div><div className="small muted">{kh.goods ? `+ tovar xaridi ${som(kh.goods)}` : "tovar xaridisiz"}</div></div>
         <div className="card"><div className="small muted">Sof foyda</div><div className="kv" style={{ color: kh.netProfit === null ? undefined : color(kh.netProfit) }}>{kh.netProfit === null ? "—" : som(kh.netProfit)}</div><div className="small muted">biznes moliyasiga shu summa boradi</div></div>
       </div>
-      {kh.errors.length ? <div className="notice small" style={{ marginTop: 10 }}>⚠️ {kh.errors.join(" · ")}</div> : null}
+      {kh.errors.length ? <div className="notice small" style={{ marginTop: 10 }}>{kh.errors.join(" · ")}</div> : null}
 
       <h2 style={{ marginTop: 24 }}>Do&apos;kon (Billz)</h2>
       <div className="grid">

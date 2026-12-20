@@ -31,7 +31,7 @@ export default async function SmmWeekly({ searchParams }: { searchParams: Promis
         const days: string[] = [];
         for (let d = w.start; d <= w.end; d = addDays(d, 1)) days.push(d);
         return (
-          <div key={w.start} id={`w${w.start}`} className="card" style={now ? { borderColor: "var(--accent)", boxShadow: "var(--shadow-lg)" } : undefined}>
+          <div key={w.start} id={`w${w.start}`} className="card" style={now ? { boxShadow: "inset 0 0 0 1px var(--accent)" } : undefined}>
             <div className="spread">
               <h2>{w.n}-hafta · {sana(w.start)} – {sana(w.end)} {now ? <span className="badge ok">shu hafta</span> : null}</h2>
               <span className="small muted">Vazifa {wd}/{wt.length} · Kontent {wc} · E&apos;tiroz {wo}</span>
@@ -67,7 +67,7 @@ export default async function SmmWeekly({ searchParams }: { searchParams: Promis
             </div>
 
             <details style={{ marginTop: 12 }} open={Boolean(note && (note.worked || note.not_worked || note.next_week))}>
-              <summary className="small">📝 Hafta izohlari</summary>
+              <summary className="small">Hafta izohlari</summary>
               <form action={saveWeekAction} style={{ marginTop: 10 }}>
                 <input type="hidden" name="week_start" value={w.start} />
                 <div className="field"><label>Haftaning fokusi</label><input name="focus" defaultValue={note?.focus ?? ""} /></div>

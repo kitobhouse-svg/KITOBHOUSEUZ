@@ -41,8 +41,8 @@ export default async function SmmPosts({ searchParams }: { searchParams: Promise
                 </div>
                 {i.body ? <div className="preview">{i.body}</div> : null}
                 <div className="small muted row" style={{ marginTop: 4 }}>
-                  {i.due_date ? <span>📅 {i.due_date}</span> : null}
-                  {i.image_urls.length ? <span>🖼 {i.image_urls.length}</span> : null}
+                  {i.due_date ? <span>{i.due_date}</span> : null}
+                  {i.image_urls.length ? <span>{i.image_urls.length}</span> : null}
                   <span>{fmtDate(i.created_at)}</span>
                 </div>
               </Link>

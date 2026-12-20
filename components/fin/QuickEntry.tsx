@@ -11,7 +11,7 @@ export default function QuickEntry({ type, accounts, cats, back }: { type: "kiri
   return (
     <form id={isIn ? "kirim" : "yangi"} action={addEntry} className={`card stack qentry ${isIn ? "in" : "out"}`}>
       <input type="hidden" name="back" value={back} />
-      <h2 style={{ margin: 0 }}>{isIn ? "➕ Kirim" : "➖ Chiqim"}</h2>
+      <h2 style={{ margin: 0 }}>{isIn ? "Kirim" : "Chiqim"}</h2>
       <div className="qgrid">
         <div>
           <label>Summa</label>
@@ -22,7 +22,7 @@ export default function QuickEntry({ type, accounts, cats, back }: { type: "kiri
           <select name="account_id" defaultValue={String(accounts[0]?.id ?? "")}>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.icon} {a.name}
+                {a.name}
                 {a.currency === "USD" ? " ($)" : ""}
               </option>
             ))}
@@ -34,7 +34,7 @@ export default function QuickEntry({ type, accounts, cats, back }: { type: "kiri
           <select name="category" defaultValue={list[0] ? `${type}|${list[0].name}` : `${type}|Boshqa`}>
             {list.map((c) => (
               <option key={c.id} value={`${type}|${c.name}`}>
-                {c.icon} {c.name}
+                {c.name}
               </option>
             ))}
             {list.length === 0 ? <option value={`${type}|Boshqa`}>Boshqa</option> : null}

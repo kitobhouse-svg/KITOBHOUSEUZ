@@ -33,17 +33,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
       : `Rejalar vaqtga mos ketyapti${empty.length ? `; ${empty.join(" va ")} uchun hali reja yo'q` : ""}.`;
   return (
     <Shell active="home">
-      <h1>Assalomu alaykum 👋</h1>
+      <h1>Assalomu alaykum </h1>
       <p className="sub">Uch yo&apos;nalish: shaxsiy hayot, biznes va blog. Har birining rejasi va puli shu yerda.</p>
 
       {!hasBot() || !owner ? (
         <div className="notice small" style={{ marginBottom: 18 }}>
-          📲 Telegram bot hali to&apos;liq ulanmagan. <Link href="/sozlamalar"><b>Sozlamalar</b></Link> sahifasida ulang.
+          Telegram bot hali to&apos;liq ulanmagan. <Link href="/sozlamalar"><b>Sozlamalar</b></Link> sahifasida ulang.
         </div>
       ) : (
         <form action={sendShopReportNow} className="row" style={{ marginBottom: 18, gap: 10, alignItems: "center" }}>
-          <button className="btn" type="submit">📊 Do&apos;konlar holatini Telegramga yuborish</button>
-          {sp.holat === "ok" ? <span className="small muted">Yuborildi ✅</span> : null}
+          <button className="btn" type="submit">Do&apos;konlar holatini Telegramga yuborish</button>
+          {sp.holat === "ok" ? <span className="small muted">Yuborildi </span> : null}
           {sp.holat === "fail" ? <span className="small" style={{ color: "var(--err)" }}>Yuborib bo&apos;lmadi, birozdan keyin qayta urinib ko&apos;ring.</span> : null}
         </form>
       )}
@@ -73,7 +73,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
         {recent.map((i) => (
           <Link key={i.id} href={`/s/${i.slug}/${i.id}`} className="item">
             <div className="spread">
-              <span className="title kpi-row" style={{ gap: 8 }}><Ico e={i.icon} size={26} /> {i.title}</span>
+              <span className="title kpi-row" style={{ gap: 8 }}><Ico e=size={26} /> {i.title}</span>
               <span className="row small muted">
                 <TgBadge s={i.telegram_status} /> {fmtDate(i.updated_at)}
               </span>

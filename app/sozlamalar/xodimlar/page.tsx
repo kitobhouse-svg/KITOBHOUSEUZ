@@ -17,7 +17,7 @@ const when = (iso: string | null) =>
 function AreaChecks({ selected }: { selected: string[] }) {
   return (
     <div className="stack" style={{ gap: 6 }}>
-      <div className="small muted">🏪 Do&apos;konlar bo&apos;limidan nimalarni ko&apos;radi:</div>
+      <div className="small muted">Do&apos;konlar bo&apos;limidan nimalarni ko&apos;radi:</div>
       {STAFF_AREAS.map((a) => (
         <label key={a.key} className="row small" style={{ gap: 8 }}>
           <input type="checkbox" name="sections" value={a.key} defaultChecked={selected.includes(a.key)} style={{ width: "auto" }} /> {a.label}
@@ -40,7 +40,7 @@ function StaffCard({ s }: { s: Staff }) {
         </div>
         <form action={toggleStaff}>
           <input type="hidden" name="id" value={s.id} />
-          <button type="submit" className={s.is_active ? "danger" : ""}>{s.is_active ? "⛔ Kirishni o'chirish" : "✅ Qayta yoqish"}</button>
+          <button type="submit" className={s.is_active ? "danger" : ""}>{s.is_active ? "Kirishni o'chirish" : "Qayta yoqish"}</button>
         </form>
       </div>
 
@@ -69,7 +69,7 @@ function StaffCard({ s }: { s: Staff }) {
         <form action={removeStaff} className="stack" style={{ marginTop: 10 }}>
           <input type="hidden" name="id" value={s.id} />
           <div className="small muted">Login o&apos;chadi. U yozgan xarajatlar ro&apos;yxatda ismi bilan qoladi. Vaqtincha to&apos;xtatish uchun yuqoridagi «Kirishni o&apos;chirish» tugmasi yetarli.</div>
-          <div><button type="submit" className="danger">🗑 {s.name}ni o&apos;chirish</button></div>
+          <div><button type="submit" className="danger">✕ {s.name}ni o&apos;chirish</button></div>
         </form>
       </details>
     </div>
@@ -88,8 +88,8 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
         Har bir xodim o&apos;z logini va paroli bilan kiradi va faqat siz belgilagan bo&apos;limlarni ko&apos;radi. Shaxsiy moliya,
         kitoblar, SMM, analitika va sozlamalar xodimlarga yopiq.
       </p>
-      {sp.ok ? <div className="flash ok">✅ {sp.ok}</div> : null}
-      {sp.xato ? <div className="flash err">⚠️ {sp.xato}</div> : null}
+      {sp.ok ? <div className="flash ok">{sp.ok}</div> : null}
+      {sp.xato ? <div className="flash err">{sp.xato}</div> : null}
 
       <details className="card" open={staff.length === 0 || Boolean(sp.xato)} style={{ marginBottom: 16 }}>
         <summary>＋ Xodim qo&apos;shish</summary>

@@ -56,7 +56,7 @@ export default async function DoimiyPage({ searchParams }: { searchParams: Promi
       <h1 className="ptitle"><Ico e="🔁" size={44} /> Doimiy to&apos;lovlar va daromadlar</h1>
       <p className="sub">Ijara, kommunal, internet, obunalar, oylik daromad. Sanasi kelganda «To&apos;landi» / «Tushdi» bosilsa, yozuv o&apos;zi qo&apos;shiladi.</p>
       <MoliyaTabs active="doimiy" ok={sp.ok} xato={sp.xato} />
-      {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 14 }}>{err}</div> : null}
 
       <div className="kpis">
         <div className="card"><div className="muted small">Oylik doimiy daromad</div><div className="kv" style={{ color: "var(--ok)" }}>{fmt(inc)}</div></div>
@@ -76,7 +76,7 @@ export default async function DoimiyPage({ searchParams }: { searchParams: Promi
             <div key={r.id} className="dayblock" style={{ padding: "12px 16px" }}>
               <div className="spread" style={{ alignItems: "center" }}>
                 <span>
-                  {r.type === "kirim" ? "➕" : "➖"} <b>{r.name}</b> · {money(r.amount, curOf(r))}{" "}
+                  {r.type === "kirim" ? "" : ""} <b>{r.name}</b> · {money(r.amount, curOf(r))}{" "}
                   <span className="small muted">· {FREQUENCIES.find((f) => f.key === r.frequency)?.label.toLowerCase()} · {r.category}{r.account_id ? ` · ${accById.get(r.account_id)?.name ?? ""}` : ""}</span>
                 </span>
                 <span className={`badge ${d < 0 ? "err" : d <= 3 ? "warn" : ""}`}>
@@ -132,8 +132,8 @@ export default async function DoimiyPage({ searchParams }: { searchParams: Promi
         <form action={addRecurring} className="stack" style={{ marginTop: 12 }}>
           <input type="hidden" name="back" value={BACK} />
           <div className="seg">
-            <label><input type="radio" name="type" value="chiqim" defaultChecked /> <span>➖ To&apos;lov</span></label>
-            <label><input type="radio" name="type" value="kirim" /> <span>➕ Daromad</span></label>
+            <label><input type="radio" name="type" value="chiqim" defaultChecked /> <span>To&apos;lov</span></label>
+            <label><input type="radio" name="type" value="kirim" /> <span>Daromad</span></label>
           </div>
           <div className="fields">
             <div><label>Nomi</label><input name="name" required placeholder="masalan Kvartira ijarasi" /></div>
@@ -174,7 +174,7 @@ export default async function DoimiyPage({ searchParams }: { searchParams: Promi
 function AccountSelect({ accounts, value }: { accounts: Account[]; value: number | null }) {
   return (
     <select name="account_id" defaultValue={value ? String(value) : ""} style={{ maxWidth: 200 }}>
-      {accounts.map((a) => <option key={a.id} value={a.id}>{a.icon} {a.name}</option>)}
+      {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
       <option value="">— hisobsiz</option>
     </select>
   );
@@ -186,7 +186,7 @@ function CategorySelect({ cats, value, type }: { cats: Category[]; value: string
     <select name="category" defaultValue={value} style={{ maxWidth: 220 }}>
       {types.map((t) =>
         catTree(cats, t).map(({ group, children }) => (
-          <optgroup key={group.id} label={`${t === "kirim" ? "➕ " : ""}${group.name}`}>
+          <optgroup key={group.id} label={`${t === "kirim" ? "" : ""}${group.name}`}>
             {children.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
             <option value={group.name}>{group.name} (umumiy)</option>
           </optgroup>

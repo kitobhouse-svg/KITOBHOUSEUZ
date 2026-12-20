@@ -6,12 +6,12 @@ export type Area = { key: string; label: string; path: string; exact?: boolean }
 
 /** Xodimga ochib berish mumkin bo'lgan joylar. Shaxsiy moliya, kitoblar, SMM va sozlamalar bu yerda yo'q: ular faqat egaga. */
 export const STAFF_AREAS: Area[] = [
-  { key: "offline.umumiy", label: "🏠 Umumiy (bugungi savdo, moliyaviy holat)", path: "/offline", exact: true },
-  { key: "offline.savdo", label: "📈 Savdo", path: "/offline/savdo" },
-  { key: "offline.kitoblar", label: "📚 Kitoblar", path: "/offline/kitoblar" },
-  { key: "offline.qoldiq", label: "📦 Tovar qoldig'i", path: "/offline/qoldiq" },
-  { key: "offline.xarajatlar", label: "💸 Xarajatlar va sof foyda", path: "/offline/xarajatlar" },
-  { key: "offline.yetkazib", label: "🚚 Yetkazib beruvchilar", path: "/offline/yetkazib-beruvchilar" },
+  { key: "offline.umumiy", label: "Umumiy (bugungi savdo, moliyaviy holat)", path: "/offline", exact: true },
+  { key: "offline.savdo", label: "Savdo", path: "/offline/savdo" },
+  { key: "offline.kitoblar", label: "Kitoblar", path: "/offline/kitoblar" },
+  { key: "offline.qoldiq", label: "Tovar qoldig'i", path: "/offline/qoldiq" },
+  { key: "offline.xarajatlar", label: "Xarajatlar va sof foyda", path: "/offline/xarajatlar" },
+  { key: "offline.yetkazib", label: "Yetkazib beruvchilar", path: "/offline/yetkazib-beruvchilar" },
 ];
 
 const KEYS = new Set(STAFF_AREAS.map((a) => a.key));

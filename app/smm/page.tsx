@@ -91,7 +91,7 @@ export default async function SmmHome({ searchParams }: { searchParams: Promise<
       </form>
 
       <details className="card" style={{ marginBottom: 14 }}>
-        <summary>⚙️ Loyiha: nomi, sanalari, maqsadi</summary>
+        <summary>Loyiha: nomi, sanalari, maqsadi</summary>
         <form action={saveProjectAction} style={{ marginTop: 12 }}>
           <div className="fields">
             <div><label>Nomi</label><input name="name" defaultValue={p.name} /></div>
@@ -107,7 +107,7 @@ export default async function SmmHome({ searchParams }: { searchParams: Promise<
       </details>
 
       <details className="card">
-        <summary>💬 Chatda yozib yangilash</summary>
+        <summary>Chatda yozib yangilash</summary>
         <div className="small" style={{ marginTop: 10, lineHeight: 1.7 }}>
           Claude bilan chatda shunday yozsangiz, shu yerga o&apos;zi yozib qo&apos;yadi:
           <br />• «SMM: Instagram obunachilar hozir 3 720»
@@ -118,7 +118,7 @@ export default async function SmmHome({ searchParams }: { searchParams: Promise<
           <br />• «SMM 1-hafta: ishladi — Reels, ishlamadi — karusel»
         </div>
         <div className="small" style={{ marginTop: 10 }}>
-          <a href="/smm/export" className="muted">⬇️ Barcha SMM ma&apos;lumotini yuklab olish (JSON)</a>
+          <a href="/smm/export" className="muted">Barcha SMM ma&apos;lumotini yuklab olish (JSON)</a>
         </div>
       </details>
     </Shell>

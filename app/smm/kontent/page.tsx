@@ -45,7 +45,7 @@ export default async function SmmContent({ searchParams }: { searchParams: Promi
 
       <div className="card" id="forma" style={{ marginBottom: 14 }}>
         <div className="spread">
-          <h2>{editing ? `✏️ Tahrirlash: ${editing.format}, ${sana(editing.published_on)}` : "＋ Natija qo'shish"}</h2>
+          <h2>{editing ? `✎ Tahrirlash: ${editing.format}, ${sana(editing.published_on)}` : "＋ Natija qo'shish"}</h2>
           {editing ? <Link href="/smm/kontent" className="small muted">Bekor qilish</Link> : null}
         </div>
         {!editing ? (
@@ -86,7 +86,7 @@ function ContentCard({ c }: { c: Content }) {
         </div>
         <div className="row small">
           {c.result ? <span className={`badge${RES_BADGE[c.result] ?? ""}`}>{c.result}</span> : null}
-          <Link href={`/smm/kontent?tahrir=${c.id}#forma`} className="icon" title="Tahrirlash" aria-label="Tahrirlash">✏️</Link>
+          <Link href={`/smm/kontent?tahrir=${c.id}#forma`} className="icon" title="Tahrirlash" aria-label="Tahrirlash">✎</Link>
           <form action={deleteRowAction}>
             <input type="hidden" name="kind" value="kontent" />
             <input type="hidden" name="id" value={c.id} />

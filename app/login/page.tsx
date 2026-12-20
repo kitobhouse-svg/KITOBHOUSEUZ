@@ -9,12 +9,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="login">
       <div className="card stack">
         <div>
-          <h1 className="brandline">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="" width={18} height={34} className="logo" />
-            Ilhom Sharif
+          <h1 className="brandline" style={{ margin: 0 }}>
+            <span className="brand-name">Ilhom Sharif</span>
+            <span className="brand-sub">Boshqaruv platformasi</span>
           </h1>
-          <p className="sub" style={{ margin: 0 }}>Boshqaruv platformasi</p>
         </div>
         {!configured ? (
           <div className="notice small">

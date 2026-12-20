@@ -95,7 +95,7 @@ export default async function MoliyaPage({ searchParams }: { searchParams: Promi
       <h1 className="ptitle"><Ico e="💰" size={44} /> Moliya</h1>
       <p className="sub">Kirim va chiqimni yozing. Oy holati va xarajatlar pastda.</p>
       <MoliyaTabs active="umumiy" ok={sp.ok} xato={sp.xato} />
-      {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 14 }}>{err}</div> : null}
 
       {/* 1. Kirim va chiqim shakllari */}
       <div className="two qforms">
@@ -129,7 +129,7 @@ export default async function MoliyaPage({ searchParams }: { searchParams: Promi
           <div className="kv">{fmt(total)} so&apos;m</div>
           {accounts.map((a) => (
             <div key={a.id} className="spread lrow small">
-              <span>{a.icon} {a.name}</span>
+              <span>{a.name}</span>
               <span>{money(a.balance, a.currency)}</span>
             </div>
           ))}

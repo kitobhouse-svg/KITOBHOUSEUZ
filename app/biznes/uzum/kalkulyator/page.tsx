@@ -19,8 +19,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       <p className="sub">Kelish narxi, Uzum ushlab qoladigan hamma to&apos;lov va sizga qoladigan sof foyda. Tariflar Uzum faylidan ({TARIFF_DATE}).</p>
       <nav className="ftabs" aria-label="Uzum">
         <Link href="/biznes/uzum"><IcoText text="← Uzum" /></Link>
-        <Link href="/biznes/uzum/kalkulyator?tur=kitob" className={kind === "kitob" ? "on" : ""}><IcoText text="📚 Kitob" /></Link>
-        <Link href="/biznes/uzum/kalkulyator?tur=bloknot" className={kind === "bloknot" ? "on" : ""}><IcoText text="📒 Bloknot" /></Link>
+        <Link href="/biznes/uzum/kalkulyator?tur=kitob" className={kind === "kitob" ? "on" : ""}><IcoText text="Kitob" /></Link>
+        <Link href="/biznes/uzum/kalkulyator?tur=bloknot" className={kind === "bloknot" ? "on" : ""}><IcoText text="Bloknot" /></Link>
       </nav>
       <CopyCode label={kind === "kitob" ? "Kitob uchun MXIK kodi" : "Bloknot uchun MXIK kodi"} code={MXIK[kind]} />
       <div style={{ height: 14 }} />

@@ -41,7 +41,7 @@ export default async function JamgarmalarPage({ searchParams }: { searchParams: 
       <h1 className="ptitle"><Ico e="🏦" size={44} /> Jamg&apos;armalar</h1>
       <p className="sub">Kelajakda nima uchun pul yig&apos;ayotganingiz.</p>
       <MoliyaTabs active="jamgarmalar" ok={sp.ok} xato={sp.xato} />
-      {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 14 }}>{err}</div> : null}
 
       {/* 1. Umumiy holat */}
       <div className="kpis">

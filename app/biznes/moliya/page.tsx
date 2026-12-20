@@ -80,14 +80,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
           <h2>Yo&apos;nalishlar: tushum, xarajat, foyda</h2>
           <BarChart labels={rows.map((r) => r.label)} height={200}
             series={[
-              { name: "Tushum", color: C.blue, values: rows.map((r) => r.income ?? 0) },
-              { name: "Xarajat", color: C.amber, values: rows.map((r) => r.expense ?? 0) },
-              { name: "Sof foyda", color: C.green, values: rows.map((r) => Math.max(0, r.profit ?? 0)) },
+              { name: "Tushum", color: C.violet, values: rows.map((r) => r.income ?? 0) },
+              { name: "Xarajat", color: C.orange, values: rows.map((r) => r.expense ?? 0) },
+              { name: "Sof foyda", color: C.cyan, values: rows.map((r) => Math.max(0, r.profit ?? 0)) },
             ]} />
         </div>
         <div className="card chart-card mt0">
           <h2>Tushum ulushi</h2>
-          <Donut parts={rows.map((r, i) => ({ label: r.label, value: r.income ?? 0, color: [C.orange, C.violet, C.teal][i] }))} sub="jami tushum" size={140} />
+          <Donut parts={rows.map((r, i) => ({ label: r.label, value: r.income ?? 0, color: [C.red, C.orange, C.violet][i] }))} sub="jami tushum" size={140} />
         </div>
       </div>
 
@@ -98,7 +98,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
           <tbody>
             {rows.map((r) => (
               <tr key={r.key}>
-                <td><Link href={r.href} className="kpi-row" style={{ gap: 8 }}><Ico e={r.icon} size={28} /><b>{r.label}</b></Link><div className="small muted">{r.note}</div></td>
+                <td><Link href={r.href} className="kpi-row" style={{ gap: 8 }}><Ico e=size={28} /><b>{r.label}</b></Link><div className="small muted">{r.note}</div></td>
                 <td>{r.income === null ? "—" : som(r.income)}</td>
                 <td>{r.expense === null ? "—" : som(r.expense)}</td>
                 <td style={{ color: r.profit === null ? undefined : color(r.profit) }}><b>{r.profit === null ? "—" : som(r.profit)}</b></td>
@@ -119,8 +119,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
           </tbody>
         </table>
       </div>
-      {kh.errors.length ? <div className="notice small" style={{ marginTop: 10 }}>⚠️ {kh.errors.join(" · ")}</div> : null}
-      {entries === null && hasDb() ? <div className="notice small" style={{ marginTop: 10 }}>⚠️ Uzum va ulgurji yozuvlarini o&apos;qib bo&apos;lmadi.</div> : null}
+      {kh.errors.length ? <div className="notice small" style={{ marginTop: 10 }}>{kh.errors.join(" · ")}</div> : null}
+      {entries === null && hasDb() ? <div className="notice small" style={{ marginTop: 10 }}>Uzum va ulgurji yozuvlarini o&apos;qib bo&apos;lmadi.</div> : null}
 
       <div className="card small muted" style={{ marginTop: 16 }}>
         <b>Qanday hisoblanadi.</b> Kitob House: Billz&apos;dagi Store Kitobhouse do&apos;konining yalpi foydasi (sotilgan kitob tannarxi ayrilgan) minus do&apos;kon xarajatlari; «Tovar xaridi» ikki marta ayrilmaydi. Uzum va ulgurji: shu davrda yozilgan kirim minus chiqim, ya&apos;ni pul oqimi; tovar xaridi ham chiqim bo&apos;lib kiradi, shuning uchun ko&apos;p tovar olingan oyda foyda kamroq ko&apos;rinadi.

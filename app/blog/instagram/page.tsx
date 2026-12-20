@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Pla
       sp={sp}
       path="/blog/instagram"
       active="blog-instagram"
-      title="📸 Instagram (blog)"
+      title="Instagram (blog)"
       sub="Shaxsiy brend blogi. Kitob House sahifasi SMM'dan alohida yuritiladi."
       showTabs={false}
     />

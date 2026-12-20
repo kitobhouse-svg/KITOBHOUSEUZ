@@ -65,7 +65,7 @@ export default function QollanmaPage() {
         <h2>Har oy oxirida</h2>
         <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
           <li><b>Oylik hisobot</b>ni oching: kirim, chiqim, jamg&apos;arma ulushi, 50/30/20 tahlili va o&apos;tgan oy bilan farq.</li>
-          <li>«✨ Xulosa» tugmasini bosing yoki chatda «moliya xulosasi» deb yozing.</li>
+          <li>«Xulosa» tugmasini bosing yoki chatda «moliya xulosasi» deb yozing.</li>
           <li>Keyingi oy byudjetini «Oldingi oydan nusxa» yoki «O&apos;rtacha xarajatdan taklif» bilan tayyorlang.</li>
         </ul>
       </div>

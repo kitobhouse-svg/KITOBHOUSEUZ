@@ -1,11 +1,11 @@
-// Rangli, yumaloq iconkalar (emoji o'rniga). Server va client komponentlarda ishlaydi.
+// Ingichka chiziqli iconkalar (emoji o'rniga). Server va client komponentlarda ishlaydi.
 // Ma'lumotlarda (bo'limlar jadvali, menyu) icon emoji bo'lib saqlanadi; bu yerda emoji → chiziqli SVG + rang.
 
 type Name =
   | "home" | "calendar" | "user" | "wallet" | "book" | "briefcase" | "chart" | "store" | "receipt" | "cart"
   | "trend" | "box" | "video" | "play" | "camera" | "gear" | "compass" | "folder" | "star" | "logout"
   | "cash" | "bank" | "truck" | "card" | "phone" | "target" | "users" | "calc" | "sparkles" | "list"
-  | "note" | "menu" | "plus" | "repeat" | "help" | "chat" | "check" | "clapper" | "pin" | "image" | "brain" | "send" | "alert";
+  | "note" | "menu" | "plus" | "dot" | "moon" | "sun" | "repeat" | "help" | "chat" | "check" | "clapper" | "pin" | "image" | "brain" | "send" | "alert";
 
 const P: Record<Name, string> = {
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
@@ -50,6 +50,9 @@ const P: Record<Name, string> = {
   image: "M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 20",
   brain: "M9.5 2A2.5 2.5 0 0 0 7 4.5v.5a3 3 0 0 0-3 3v1a3 3 0 0 0 0 6v1a3 3 0 0 0 3 3h.5A2.5 2.5 0 0 0 12 20V4.5A2.5 2.5 0 0 0 9.5 2zM14.5 2A2.5 2.5 0 0 1 17 4.5v.5a3 3 0 0 1 3 3v1a3 3 0 0 1 0 6v1a3 3 0 0 1-3 3h-.5A2.5 2.5 0 0 1 12 20",
   send: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
+  dot: "M4 6h16M4 12h16M4 18h10",
+  moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+  sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
   alert: "M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01",
 };
 
@@ -70,23 +73,14 @@ const EMOJI: Record<string, [Name, Tone]> = {
   "🖼": ["image", "pink"], "🧠": ["brain", "violet"], "📤": ["send", "blue"], "⚠️": ["alert", "amber"], "👋": ["sparkles", "amber"],
 };
 
-/** Emoji yoki nomdan iconka. size: chip o'lchami (px). plain: faqat chiziq, fonsiz. */
-export default function Ico({ e, name, tone, size = 32, plain, className }: { e?: string | null; name?: Name; tone?: Tone; size?: number; plain?: boolean; className?: string }) {
-  const hit = name ? ([name, tone ?? "blue"] as [Name, Tone]) : e ? EMOJI[e.trim()] : undefined;
-  const t = tone ?? hit?.[1] ?? "blue";
-  const inner = Math.round(size * 0.56);
-  const cls = `ico t-${t}${plain ? " plain" : ""}${className ? ` ${className}` : ""}`;
-  if (!hit) {
-    return (
-      <span className={cls} style={{ width: size, height: size, fontSize: Math.round(size * 0.55) }} aria-hidden>
-        {e?.trim() || "•"}
-      </span>
-    );
-  }
+/** Emoji yoki nomdan ingichka chiziqli iconka (rangli fon va emojisiz). size: egallaydigan joy (px). */
+export default function Ico({ e, name, size = 32, className }: { e?: string | null; name?: Name; tone?: Tone; size?: number; plain?: boolean; className?: string }) {
+  const key: Name = name ?? (e ? EMOJI[e.trim()]?.[0] : undefined) ?? "dot";
+  const inner = Math.max(14, Math.round(size * 0.6));
   return (
-    <span className={cls} style={{ width: size, height: size }} aria-hidden>
-      <svg width={inner} height={inner} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-        <path d={P[hit[0]]} />
+    <span className={`ico${className ? ` ${className}` : ""}`} style={{ width: inner + 2, height: inner + 2 }} aria-hidden>
+      <svg width={inner} height={inner} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+        <path d={P[key]} />
       </svg>
     </span>
   );
@@ -98,14 +92,7 @@ export function splitIcon(s: string): [string | null, string] {
   return m ? [m[1], m[2]] : [null, s];
 }
 
-/** "🏠 Asosiy" kabi yozuvni iconka + matn qilib chiqaradi. */
-export function IcoText({ text, size = 22 }: { text: string; size?: number }) {
-  const [e, t] = splitIcon(text);
-  return e ? (
-    <>
-      <Ico e={e} size={size} /> {t}
-    </>
-  ) : (
-    <>{text}</>
-  );
+/** "🏠 Asosiy" kabi yozuvdan faqat matnni chiqaradi (tablarda iconka ishlatilmaydi). */
+export function IcoText({ text }: { text: string; size?: number }) {
+  return <>{splitIcon(text)[1]}</>;
 }

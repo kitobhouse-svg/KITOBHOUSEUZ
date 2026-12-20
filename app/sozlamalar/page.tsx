@@ -41,12 +41,12 @@ export default async function SettingsPage({
       <p className="sub">Telegram bot, xodimlar va bo&apos;limlar.</p>
 
       <Link href="/sozlamalar/xodimlar" className="card spread" style={{ display: "flex", marginBottom: 16 }}>
-        <span><b>👥 Xodimlar</b><span className="small muted" style={{ display: "block" }}>Xodimga login berish va qaysi bo&apos;limlarni ko&apos;rishini tanlash</span></span>
+        <span><b>Xodimlar</b><span className="small muted" style={{ display: "block" }}>Xodimga login berish va qaysi bo&apos;limlarni ko&apos;rishini tanlash</span></span>
         <span className="muted">›</span>
       </Link>
 
       <div className="card stack">
-        <h2>📲 Telegram bot</h2>
+        <h2>Telegram bot</h2>
         <ol className="small" style={{ margin: 0, paddingLeft: 18 }}>
           <li>
             Bot tokeni:{" "}
@@ -126,7 +126,7 @@ export default async function SettingsPage({
         <h2>Bo&apos;limlar</h2>
         {sections.map((s) => (
           <div key={s.id} className="spread">
-            <span>{s.icon} {s.title} <span className="small muted">· {KINDS[s.kind]?.label ?? s.kind}</span></span>
+            <span>{s.title} <span className="small muted">· {KINDS[s.kind]?.label ?? s.kind}</span></span>
             <form action={moveSection} className="row" style={{ gap: 6 }}>
               <input type="hidden" name="id" value={s.id} />
               <select name="area" defaultValue={s.area ?? ""} aria-label="Yo'nalish" style={{ width: "auto" }}>

@@ -26,15 +26,15 @@ import { BarChart, C, Ring } from "@/components/charts";
 import { MonthCalendar, WeekCalendar, type CalEvent, type EvTone } from "@/components/Calendar";
 
 // Rejalar: sodda ko'rinish. Tepada tez qo'shish, keyin qisqa holat, keyin shu davr ro'yxati.
-// Ro'yxatda faqat ikki amal: ✓ bajarildi (yana bosilsa qaytadi) va 🗑 o'chirish.
+// Ro'yxatda faqat ikki amal: ✓ bajarildi (yana bosilsa qaytadi) va ✕ o'chirish.
 // Jadvaldagi boshqa ustunlar (raqamli maqsad, muhimlik, izoh, ota reja) saqlanib qoladi, faqat ekranda yashirilgan.
 
 export type PlansSearch = { d?: string; s?: string; soha?: string; tahrir?: string; ok?: string; xato?: string; yangi?: string };
 
 const OK: Record<string, string> = {
-  qoshildi: "Reja qo'shildi ✅",
-  saqlandi: "Saqlandi ✅",
-  holat: "Yangilandi ✅",
+  qoshildi: "Reja qo'shildi ",
+  saqlandi: "Saqlandi ",
+  holat: "Yangilandi ",
   ochirildi: "Reja o'chirildi",
 };
 const XATO: Record<string, string> = {
@@ -66,7 +66,7 @@ export function DirCard({ s, href }: { s: DirSummary; href?: string }) {
   const inner = (
     <>
       <div className="spread" style={{ alignItems: "center" }}>
-        <span className="kpi-row"><Ico e={d.icon} size={40} /><b style={{ fontSize: 16 }}>{d.label}</b></span>
+        <span className="kpi-row"><Ico e=size={40} /><b style={{ fontSize: 16 }}>{d.label}</b></span>
         {s.state !== "yoq" ? <span className={`badge ${st.cls}`}>{st.label}</span> : null}
       </div>
       <div className="dirrings">
@@ -188,7 +188,7 @@ export async function PlansView({ dir, area, sp, path, active, title, sub, extra
       {extra}
       {sp.ok && OK[sp.ok] ? <div className="flash ok">{OK[sp.ok]}</div> : null}
       {sp.xato ? <div className="flash err">{XATO[sp.xato] ?? "Saqlab bo'lmadi, qayta urinib ko'ring."}</div> : null}
-      {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 14 }}>{err}</div> : null}
 
       {/* 1. Tez qo'shish */}
       <form action={savePlanAction} className="card">
@@ -203,12 +203,12 @@ export async function PlansView({ dir, area, sp, path, active, title, sub, extra
           <input name="title" required maxLength={300} placeholder="Masalan: 2 ta kitob o'qish" autoComplete="off" style={{ flex: "3 1 240px" }} aria-label="Reja nomi" />
           {!dir ? (
             <select name="direction" defaultValue="shaxsiy" aria-label="Yo'nalish">
-              {DIRS.map((x) => <option key={x.key} value={x.key}>{x.icon} {x.label}</option>)}
+              {DIRS.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
             </select>
           ) : null}
           {areas.length > 1 ? (
             <select name="area" defaultValue={soha ?? "umumiy"} aria-label="Soha">
-              {areas.map((a) => <option key={a.key} value={a.key}>{a.icon} {a.label}</option>)}
+              {areas.map((a) => <option key={a.key} value={a.key}>{a.label}</option>)}
             </select>
           ) : null}
           <input type="date" name="due_date" aria-label="Sana (ixtiyoriy)" title="Sana (ixtiyoriy): kalendarda shu kunda ko'rinadi" style={{ flex: "0 1 160px" }} />
@@ -226,7 +226,7 @@ export async function PlansView({ dir, area, sp, path, active, title, sub, extra
             const mine = plans.filter((p) => p.direction === d.key);
             return (
               <Link key={d.key} href={d.plansHref} className="card" style={{ display: "block" }}>
-                <span className="kpi-row"><Ico e={d.icon} size={40} /><b style={{ fontSize: 16 }}>{d.label}</b></span>
+                <span className="kpi-row"><Ico e=size={40} /><b style={{ fontSize: 16 }}>{d.label}</b></span>
                 <div className="dirrings">
                   {LV.map((l) => {
                     const c = countOf(mine, l, today);
@@ -269,14 +269,14 @@ export async function PlansView({ dir, area, sp, path, active, title, sub, extra
             <h2>{start.slice(0, 4)}-yil: oylik rejalar</h2>
             <p className="small muted" style={{ marginTop: 0 }}>Har oy nechta reja qo&apos;yildi va nechtasi bajarildi.</p>
             <BarChart labels={OYQ} unit="ta" highlight={start.slice(0, 4) === today.slice(0, 4) ? Number(today.slice(5, 7)) - 1 : undefined}
-              series={[{ name: "Jami", color: "#a5b4fc", values: mo.map((x) => x.length) }, { name: "Bajarildi", color: C.green, values: mo.map((x) => x.filter((p) => p.status === "bajarildi").length) }]} />
+              series={[{ name: "Jami", color: C.cyan, values: mo.map((x) => x.length) }, { name: "Bajarildi", color: C.violet, values: mo.map((x) => x.filter((p) => p.status === "bajarildi").length) }]} />
           </>
         ) : (
           <>
             <h2>Oxirgi 8 hafta: haftalik rejalar</h2>
             <p className="small muted" style={{ marginTop: 0 }}>Har hafta nechta reja qo&apos;yildi va nechtasi bajarildi.</p>
             <BarChart labels={weeks.map(wLabel)} unit="ta" highlight={7}
-              series={[{ name: "Jami", color: "#a5b4fc", values: wk.map((x) => x.length) }, { name: "Bajarildi", color: C.green, values: wk.map((x) => x.filter((p) => p.status === "bajarildi").length) }]} />
+              series={[{ name: "Jami", color: C.cyan, values: wk.map((x) => x.length) }, { name: "Bajarildi", color: C.violet, values: wk.map((x) => x.filter((p) => p.status === "bajarildi").length) }]} />
           </>
         )}
       </div>
@@ -338,10 +338,10 @@ function PlanRow({ p, back, showDir, showPeriod }: { p: Plan; back: string; show
   const done = p.status === "bajarildi";
   const d = dirOf(p.direction);
   const meta = [
-    showDir && d ? `${d.icon} ${d.label}` : null,
+    showDir && d ? `$${d.label}` : null,
     p.area !== "umumiy" ? areaOf(p.direction, p.area).label : null,
     showPeriod ? periodLabel(p.level, p.period_start) : null,
-    p.due_date ? `📅 ${Number(p.due_date.slice(8))}.${p.due_date.slice(5, 7)}` : null,
+    p.due_date ? `${Number(p.due_date.slice(8))}.${p.due_date.slice(5, 7)}` : null,
     p.target ? `${fmtNum(p.current ?? 0)}/${fmtNum(p.target)}${p.unit ? ` ${p.unit}` : ""}` : null,
   ].filter(Boolean);
   return (
@@ -361,7 +361,7 @@ function PlanRow({ p, back, showDir, showPeriod }: { p: Plan; back: string; show
       <form action={deletePlanAction}>
         <input type="hidden" name="id" value={p.id} />
         <input type="hidden" name="back" value={back} />
-        <button className="icon" aria-label="O'chirish" title="O'chirish">🗑</button>
+        <button className="icon" aria-label="O'chirish" title="O'chirish">✕</button>
       </form>
     </div>
   );

@@ -32,9 +32,9 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Pr
   return (
     <Shell active="offline">
       {head}
-      {sp.ok ? <div className="flash ok">✅ {sp.ok}</div> : null}
-      {sp.xato ? <div className="flash err">⚠️ {sp.xato}</div> : null}
-      {err ? <div className="flash err">⚠️ {err}</div> : null}
+      {sp.ok ? <div className="flash ok">{sp.ok}</div> : null}
+      {sp.xato ? <div className="flash err">{sp.xato}</div> : null}
+      {err ? <div className="flash err">{err}</div> : null}
 
       <div className="kpis">
         <div className="card"><div className="small muted">Jami qarzimiz</div><div className="kv">{som(T.debt)}</div><div className="small muted">{active.filter((s) => s.debt > 0.005).length} ta yetkazib beruvchiga</div></div>

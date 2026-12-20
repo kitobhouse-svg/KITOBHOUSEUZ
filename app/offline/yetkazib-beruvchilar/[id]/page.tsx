@@ -33,13 +33,13 @@ export default async function SupplierPage({ params, searchParams }: { params: P
       <OfflineHeader o={o} active="yetkazib" path={BASE} withPeriod={false} sub={`Yetkazib beruvchi · ${o.shopName}`} />
       <div className="small" style={{ marginBottom: 8 }}><Link href={o.link(BASE)}>‹ Barcha yetkazib beruvchilar</Link></div>
       <h2 style={{ marginTop: 0 }}>
-        🚚 {s.name} {s.is_active ? null : <span className="badge">faol emas</span>}
+        {s.name} {s.is_active ? null : <span className="badge">faol emas</span>}
       </h2>
       <div className="small muted" style={{ marginBottom: 12 }}>
         {[s.phone, s.pay_terms_days != null ? `odatiy muddat ${s.pay_terms_days} kun` : "", s.note].filter(Boolean).join(" · ") || "Telefon va izoh yo'q"}
       </div>
-      {sp.ok ? <div className="flash ok">✅ {sp.ok}</div> : null}
-      {sp.xato ? <div className="flash err">⚠️ {sp.xato}</div> : null}
+      {sp.ok ? <div className="flash ok">{sp.ok}</div> : null}
+      {sp.xato ? <div className="flash err">{sp.xato}</div> : null}
 
       <div className="kpis">
         <div className="card"><div className="small muted">{S.debt >= 0 ? "Qarzimiz" : "Oldindan to'langan"}</div><div className="kv">{som(Math.abs(S.debt))}</div></div>
@@ -50,7 +50,7 @@ export default async function SupplierPage({ params, searchParams }: { params: P
 
       <div className="two">
         <form action={addTxn} className="card stack" style={{ marginTop: 14 }}>
-          <b>📥 Tovar oldik</b>
+          <b>Tovar oldik</b>
           <input type="hidden" name="back" value={back} />
           <input type="hidden" name="supplier_id" value={id} />
           <input type="hidden" name="kind" value="xarid" />
@@ -63,7 +63,7 @@ export default async function SupplierPage({ params, searchParams }: { params: P
           <SubmitButton pending="Saqlanmoqda…">Xaridni yozish</SubmitButton>
         </form>
         <form action={addTxn} className="card stack" style={{ marginTop: 14 }}>
-          <b>📤 Pul to&apos;ladik</b>
+          <b>Pul to&apos;ladik</b>
           <input type="hidden" name="back" value={back} />
           <input type="hidden" name="supplier_id" value={id} />
           <input type="hidden" name="kind" value="tolov" />
@@ -150,7 +150,7 @@ export default async function SupplierPage({ params, searchParams }: { params: P
       </div>
 
       {isOwner ? <details className="card" style={{ marginTop: 14 }}>
-        <summary>✏️ Ma&apos;lumotlarini o&apos;zgartirish</summary>
+        <summary>✎ Ma&apos;lumotlarini o&apos;zgartirish</summary>
         <form action={editSupplier} className="stack" style={{ marginTop: 12 }}>
           <input type="hidden" name="back" value={back} />
           <input type="hidden" name="id" value={id} />
@@ -167,7 +167,7 @@ export default async function SupplierPage({ params, searchParams }: { params: P
           <form action={removeSupplier} style={{ marginTop: 12 }}>
             <input type="hidden" name="id" value={id} />
             <input type="hidden" name="back" value={back} />
-            <button className="ghost" type="submit">🗑 Yetkazib beruvchini o&apos;chirish</button>
+            <button className="ghost" type="submit">✕ Yetkazib beruvchini o&apos;chirish</button>
           </form>
         ) : null}
       </details> : null}

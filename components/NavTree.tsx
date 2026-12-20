@@ -30,7 +30,7 @@ export default function NavTree({ groups, active, current, variant }: { groups: 
   const cls = (depth: number, key: string) => `${variant === "side" ? "d" : "md"}${depth}${active === key ? ` ${on}` : ""}`;
   const link = (l: NavLink, depth: number) => (
     <Link key={`${l.key}-${l.href}`} href={l.href} className={cls(depth, l.key)} aria-current={active === l.key ? "page" : undefined}>
-      <Ico e={l.icon} size={28} /> <span>{l.label}</span>
+      <Ico e=size={28} /> <span>{l.label}</span>
     </Link>
   );
 
@@ -47,7 +47,7 @@ export default function NavTree({ groups, active, current, variant }: { groups: 
         return (
           <div key={g.key} className={`ngrp tree${isOpen ? " open" : ""}${isCur ? " cur" : ""}`}>
             <button type="button" className={`nhead${isCur && !isOpen ? ` ${on}` : ""}`} aria-expanded={isOpen} onClick={() => setOpenGrp(isOpen ? null : g.key)}>
-              <Ico e={head?.icon ?? "📁"} size={30} />
+              <Ico e={head?.icon ?? ""} size={30} />
               <span className="nlabel">{g.title}</span>
               <span className="chev" aria-hidden>›</span>
             </button>

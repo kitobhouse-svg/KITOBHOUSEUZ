@@ -18,7 +18,7 @@ export default function ShopSelect({ shops, current }: { shops: { id: string; na
     >
       {shops.map((s) => (
         <option key={s.id} value={s.id}>
-          🏪 {s.name}
+          {s.name}
         </option>
       ))}
     </select>

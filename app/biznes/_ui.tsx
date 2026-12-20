@@ -46,7 +46,7 @@ export function flowSeries(list: { entry_date: string; type: string; amount: num
 
 export type BizSearch = { davr?: string; dan?: string; gacha?: string; ok?: string; xato?: string };
 
-const OK: Record<string, string> = { qoshildi: "Yozildi ✅", ochirildi: "O'chirildi" };
+const OK: Record<string, string> = { qoshildi: "Yozildi ", ochirildi: "O'chirildi" };
 const XATO: Record<string, string> = {
   summa: "Summani to'g'ri yozing, masalan 1 500 000 yoki 1,5 mln.",
   tur: "Kirim yoki chiqimni tanlang.",
@@ -113,7 +113,7 @@ export async function ChannelFinance({ channel, p, path }: { channel: EntryChann
 
   return (
     <>
-      {err ? <div className="notice small" style={{ marginBottom: 12 }}>⚠️ {err}</div> : null}
+      {err ? <div className="notice small" style={{ marginBottom: 12 }}>{err}</div> : null}
       <div className="kpis">
         <div className="card"><div className="small muted">Kirim</div><div className="kv">{som(S.income)}</div></div>
         <div className="card"><div className="small muted">Chiqim</div><div className="kv">{som(S.expense)}</div><div className="small muted">{S.goods ? `shundan tovar xaridi ${som(S.goods)}` : ""}</div></div>
@@ -140,8 +140,8 @@ export async function ChannelFinance({ channel, p, path }: { channel: EntryChann
           <div>
             <label>Turi</label>
             <select name="type" defaultValue="kirim">
-              <option value="kirim">➕ Kirim</option>
-              <option value="chiqim">➖ Chiqim</option>
+              <option value="kirim">Kirim</option>
+              <option value="chiqim">Chiqim</option>
             </select>
           </div>
           <div>
@@ -198,13 +198,13 @@ export async function ChannelFinance({ channel, p, path }: { channel: EntryChann
                   <td>{bizDay(e.entry_date)}</td>
                   <td><span className={`badge ${e.type === "kirim" ? "ok" : "err"}`}>{e.type}</span></td>
                   <td><b>{som(e.amount)}</b></td>
-                  <td>{e.category}{e.category === GOODS ? " 📦" : ""}</td>
+                  <td>{e.category}{e.category === GOODS ? " " : ""}</td>
                   <td className="small">{[e.counterparty, e.note].filter(Boolean).join(" · ")}{e.source === "chat" ? <span className="muted"> · chat</span> : null}</td>
                   <td>
                     <form action={deleteBizEntryAction}>
                       <input type="hidden" name="id" value={e.id} />
                       <input type="hidden" name="back" value={back} />
-                      <button className="icon" aria-label="O'chirish">🗑</button>
+                      <button className="icon" aria-label="O'chirish">✕</button>
                     </form>
                   </td>
                 </tr>

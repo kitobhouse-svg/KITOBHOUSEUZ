@@ -10,7 +10,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Pla
       sp={sp}
       path="/rejalar"
       active="rejalar"
-      title="🗓 Rejalar"
+      title="Rejalar"
       sub="Uch yo'nalish rejalari bir joyda. Reja qo'shing, bajarilganini ✓ bilan belgilang."
     />
   );

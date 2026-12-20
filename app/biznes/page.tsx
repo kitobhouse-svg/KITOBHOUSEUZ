@@ -26,7 +26,7 @@ export default async function Page() {
   const sum = dirSummaries(plans, today).find((s) => s.dir === "biznes")!;
   const card = (href: string, icon: string, t: string, v: number | null, c: string) => (
     <Link href={href} className="card" style={{ display: "block" }}>
-      <div className="spread"><b>{icon} {t}</b><span className="small muted">›</span></div>
+      <div className="spread"><b>{t}</b><span className="small muted">›</span></div>
       <div className="kv" style={{ color: v === null ? undefined : color(v) }}>{v === null ? "—" : som(v)}</div>
       <div className="small muted">{c}</div>
     </Link>
@@ -45,7 +45,7 @@ export default async function Page() {
       </div>
 
       <div className="spread" style={{ marginTop: 26 }}>
-        <h2>🗓 Biznes rejalari</h2>
+        <h2>Biznes rejalari</h2>
         <Link href="/biznes/rejalar" className="small">Rejalarni ochish ›</Link>
       </div>
       <div className="kpis kpis3"><DirCard s={sum} href="/biznes/rejalar" /></div>

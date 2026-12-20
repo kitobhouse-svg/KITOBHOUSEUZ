@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { logout } from "@/app/login/actions";
 import { groupOf, navTree, type NavSec } from "@/lib/directions";
 import NavTree from "@/components/NavTree";
+import ThemeToggle from "@/components/ThemeToggle";
 import Ico from "@/components/Ico";
 
 /** Telefon uchun: tepada nom, pastda katta tugmali menyu va «Ko'proq» ro'yxati. */
@@ -51,7 +52,7 @@ export default function MobileNav({ active, sections, staff }: { active?: string
           </Link>
         </header>
         <nav className="mbar mbar3" aria-label="Asosiy menyu">
-          {tab("offline", staff.home, "🏪", "Do'konlar")}
+          {tab("offline", staff.home, "", "Do'konlar")}
           {staff.canExp ? (
             <Link href="/offline/xarajatlar?davr=bugun" className="mtab madd" aria-label="Xarajat yozish">
               <span className="mplus">＋</span>
@@ -86,11 +87,12 @@ export default function MobileNav({ active, sections, staff }: { active?: string
           <form action={logout}>
             <button className="mlogout"><Ico e="↩" size={30} /> Chiqish</button>
           </form>
+          <ThemeToggle />
         </nav>
       </div>
 
       <nav className="mbar" aria-label="Asosiy menyu">
-        {tab("home", "/", "🏠", "Bosh")}
+        {tab("home", "/", "", "Bosh")}
         <Link href="/rejalar" className={`mtab${planOn ? " on" : ""}`} aria-current={active === "rejalar" ? "page" : undefined}>
           <span className="mi"><Ico e="🗓" size={30} /></span>
           <span className="ml">Rejalar</span>

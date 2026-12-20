@@ -25,7 +25,7 @@ export default function CopyCode({ label, code }: { label: string; code: string 
         <div className="small muted">{label}</div>
         <div style={{ fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 18, fontWeight: 700, letterSpacing: 0.5 }}>{code}</div>
       </div>
-      <button type="button" onClick={copy}>{done ? "✓ Nusxalandi" : "📋 Nusxalash"}</button>
+      <button type="button" onClick={copy}>{done ? "✓ Nusxalandi" : "Nusxalash"}</button>
     </div>
   );
 }

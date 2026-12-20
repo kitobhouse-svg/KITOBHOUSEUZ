@@ -4,9 +4,9 @@ import { IcoText } from "@/components/Ico";
 // Soddalashtirilgan menyu. Qolgan sahifalar (yozuvlar, hisoblar, byudjet, doimiy to'lovlar, hisobot, sozlash, qo'llanma)
 // o'chirilmagan, faqat menyudan yashirilgan.
 const TABS = [
-  { key: "umumiy", href: "/moliya", label: "🏠 Asosiy" },
-  { key: "jamgarmalar", href: "/moliya/jamgarmalar", label: "🏦 Jamg'armalar" },
-  { key: "qarzlar", href: "/moliya/qarzlar", label: "🤝 Qarzlar" },
+  { key: "umumiy", href: "/moliya", label: "Asosiy" },
+  { key: "jamgarmalar", href: "/moliya/jamgarmalar", label: "Jamg'armalar" },
+  { key: "qarzlar", href: "/moliya/qarzlar", label: "Qarzlar" },
 ];
 
 export default function MoliyaTabs({ active, ok, xato }: { active: string; ok?: string; xato?: string }) {
@@ -19,8 +19,8 @@ export default function MoliyaTabs({ active, ok, xato }: { active: string; ok?: 
           </Link>
         ))}
       </nav>
-      {ok ? <div className="flash ok">✅ {ok}</div> : null}
-      {xato ? <div className="flash err">⚠️ {xato}</div> : null}
+      {ok ? <div className="flash ok">{ok}</div> : null}
+      {xato ? <div className="flash err">{xato}</div> : null}
     </>
   );
 }
