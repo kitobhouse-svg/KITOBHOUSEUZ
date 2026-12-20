@@ -21,6 +21,8 @@ import { getSupplierFlows } from "@/lib/shop-suppliers";
 import SubmitButton from "@/components/SubmitButton";
 import { addExpense, removeExpense } from "../actions";
 import { authorLabel, canDelete, currentUser } from "@/lib/staff";
+import Ico from "@/components/Ico";
+import { AreaChart, BarChart, C, Donut } from "@/components/charts";
 
 
 export const OY = ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"];
@@ -61,7 +63,7 @@ export function Change({ now, prev }: { now: number; prev: number }) {
   const d = ((now - prev) / Math.abs(prev)) * 100;
   const up = d >= 0;
   return (
-    <span className="small" style={{ color: up ? "var(--ok)" : "var(--err)", fontWeight: 600 }}>
+    <span className={`trend ${up ? "up" : "down"}`}>
       {up ? "▲" : "▼"} {pct(Math.abs(d))}
     </span>
   );
@@ -416,7 +418,7 @@ export async function ExpenseBlock({ c, shopName, ok, err, back, showAll }: ExpC
         <div className="two">
           <div>
             <h2 style={{ marginTop: 22 }}>Xarajat toifalari</h2>
-            <div className="card"><HList data={catData} /></div>
+            <div className="card"><Donut parts={catData.map((d) => ({ label: d.label, value: d.value }))} sub="jami xarajat" size={130} /></div>
           </div>
           <div>
             <h2 style={{ marginTop: 22 }}>Xarajatlar ro&apos;yxati</h2>
@@ -477,11 +479,15 @@ export async function TrendBlock({ c }: { c: Ctx }) {
   return (
     <>
       <h2 style={{ marginTop: 26 }}>{title}</h2>
-      <div className="card">{chart.length ? <Bars data={chart} /> : <Empty />}</div>
+      <div className="card chart-card">
+        {chart.length ? (
+          <AreaChart labels={chart.map((x) => x.label)} series={[{ name: "Sof tushum", color: C.blue, values: series.map((x) => x.net) }, { name: "Yalpi foyda", color: C.teal, values: series.map((x) => x.profit) }]} />
+        ) : <Empty />}
+      </div>
       {c.detal === "day" && c.days >= 7 ? (
         <>
           <h2 style={{ marginTop: 26 }}>Hafta kunlari (o&apos;rtacha kunlik tushum)</h2>
-          <div className="card"><Bars data={weekdayData} height={140} /></div>
+          <div className="card"><BarChart labels={weekdayData.map((w) => w.label)} height={150} series={[{ name: "O'rtacha tushum", color: C.violet, values: weekdayData.map((w) => w.value) }]} highlight={weekdayData.reduce((bi, w, i, a) => (w.value > a[bi].value ? i : bi), 0)} /></div>
         </>
       ) : null}
     </>
@@ -495,6 +501,13 @@ export async function MonthsBlock({ c }: { c: Ctx }) {
     <>
       <h2 style={{ marginTop: 26 }}>Oylar bo&apos;yicha (12 oy)</h2>
       {!r.ok ? <ErrorBox e={r.e} /> : (
+        <>
+        {r.v.length ? (
+          <div className="card chart-card" style={{ marginBottom: 14 }}>
+            <BarChart labels={r.v.map((m) => `${OY[Number(m.date.slice(5, 7)) - 1] ?? m.date}`.slice(0, 3))} height={190} highlight={r.v.length - 1}
+              series={[{ name: "Sof tushum", color: C.blue, values: r.v.map((m) => m.net) }, { name: "Foyda", color: C.teal, values: r.v.map((m) => m.profit) }]} />
+          </div>
+        ) : null}
         <div className="card" style={{ padding: 0, overflowX: "auto" }}>
           {r.v.length === 0 ? <Empty /> : (
             <table className="tbl">
@@ -515,6 +528,7 @@ export async function MonthsBlock({ c }: { c: Ctx }) {
             </table>
           )}
         </div>
+        </>
       )}
     </>
   );
@@ -578,7 +592,7 @@ export async function TxnBlock({ c }: { c: Ctx }) {
       <div className="two">
         <div>
           <h2 style={{ marginTop: 26 }}>To&apos;lov turlari</h2>
-          <div className="card">{payData.length ? <HList data={payData} /> : <Empty />}</div>
+          <div className="card">{payData.length ? <Donut parts={payData.map((d) => ({ label: d.label, value: d.value }))} sub="jami" size={130} /> : <Empty />}</div>
         </div>
         <div>
           <h2 style={{ marginTop: 26 }}>Chek hajmi</h2>
@@ -669,7 +683,12 @@ export async function ProductsBlock({ c }: { c: Ctx }) {
   return (
     <>
       <h2 style={{ marginTop: 26 }}>Kategoriyalar</h2>
-      <div className="card">{catData.length ? <HList data={catData} /> : <Empty />}</div>
+      <div className="card">{catData.length ? (
+        <div className="chart-grid" style={{ marginTop: 0, gridTemplateColumns: "minmax(0, 2fr) minmax(0, 3fr)" }}>
+          <Donut parts={catData.map((d) => ({ label: d.label, value: d.value }))} sub="sof savdo" size={150} max={5} />
+          <HList data={catData} />
+        </div>
+      ) : <Empty />}</div>
 
       <h2 style={{ marginTop: 26 }}>Eng ko&apos;p sotilgan kitoblar</h2>
       <div className="card" style={{ padding: 0, overflowX: "auto" }}>
@@ -835,7 +854,7 @@ export async function StockBlock({ c }: { c: Ctx }) {
 export function NotConnected() {
   return (
     <Shell active="offline">
-      <h1>🏪 Do&apos;konlar</h1>
+      <h1 className="ptitle"><Ico e="🏪" size={44} /> Do&apos;konlar</h1>
       <p className="sub">Billz kassasidagi sotuvlar, cheklar, kitoblar, qoldiq va sotuvchilar bo&apos;yicha batafsil analitika.</p>
       <div className="card stack">
         <b>Billz hali ulanmagan</b>

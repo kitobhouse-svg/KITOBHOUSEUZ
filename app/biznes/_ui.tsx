@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Ico from "@/components/Ico";
 import SubmitButton from "@/components/SubmitButton";
 import { hasDb } from "@/lib/db";
 import { tashkentToday } from "@/lib/billz";
@@ -17,6 +18,31 @@ import {
   type EntryChannel,
 } from "@/lib/biz";
 import { addBizEntryAction, deleteBizEntryAction } from "./actions";
+import { AreaChart, C, Donut } from "@/components/charts";
+
+const dayAdd = (d: string, n: number) => {
+  const x = new Date(`${d}T00:00:00Z`);
+  x.setUTCDate(x.getUTCDate() + n);
+  return x.toISOString().slice(0, 10);
+};
+
+/** Davr bo'yicha kirim/chiqim qatori: 62 kungacha kunlik, undan uzun bo'lsa oylik. */
+export function flowSeries(list: { entry_date: string; type: string; amount: number }[], start: string, end: string) {
+  const days: string[] = [];
+  for (let d = start; d <= end && days.length < 400; d = dayAdd(d, 1)) days.push(d);
+  const monthly = days.length > 62;
+  const keys = monthly ? [...new Set(days.map((d) => d.slice(0, 7)))] : days;
+  const k = (d: string) => (monthly ? d.slice(0, 7) : d);
+  const inc = new Map<string, number>();
+  const out = new Map<string, number>();
+  for (const e of list) {
+    const m = e.type === "kirim" ? inc : out;
+    m.set(k(e.entry_date), (m.get(k(e.entry_date)) ?? 0) + Number(e.amount));
+  }
+  const OYQ = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
+  const labels = keys.map((x) => (monthly ? `${OYQ[Number(x.slice(5, 7)) - 1]}` : `${Number(x.slice(8))}.${x.slice(5, 7)}`));
+  return { labels, inc: keys.map((x) => inc.get(x) ?? 0), out: keys.map((x) => out.get(x) ?? 0), monthly };
+}
 
 export type BizSearch = { davr?: string; dan?: string; gacha?: string; ok?: string; xato?: string };
 
@@ -84,7 +110,6 @@ export async function ChannelFinance({ channel, p, path }: { channel: EntryChann
       .filter(([k]) => k.startsWith(type + ":"))
       .map(([k, v]) => [k.slice(type.length + 1), v] as [string, number])
       .sort((a, b) => b[1] - a[1]);
-  const max = Math.max(1, ...Object.values(S.byCat));
 
   return (
     <>
@@ -95,6 +120,17 @@ export async function ChannelFinance({ channel, p, path }: { channel: EntryChann
         <div className="card"><div className="small muted">Foyda (kirim − chiqim)</div><div className="kv" style={{ color: color(S.net) }}>{som(S.net)}</div></div>
         <div className="card"><div className="small muted">Yozuvlar</div><div className="kv">{list.length}</div></div>
       </div>
+
+      {(() => {
+        const f = flowSeries(list, p.start, p.end);
+        return (
+          <div className="card chart-card" style={{ marginTop: 14 }}>
+            <h2>Kirim va chiqim · {p.label}</h2>
+            <p className="small muted" style={{ marginTop: 0 }}>{f.monthly ? "Oylar bo'yicha" : "Kunlar bo'yicha"}, so&apos;mda.</p>
+            <AreaChart labels={f.labels} series={[{ name: "Kirim", color: C.green, values: f.inc }, { name: "Chiqim", color: C.red, values: f.out }]} />
+          </div>
+        );
+      })()}
 
       <h2 style={{ marginTop: 24 }}>Yangi yozuv</h2>
       <form action={addBizEntryAction} className="card stack">
@@ -145,14 +181,7 @@ export async function ChannelFinance({ channel, p, path }: { channel: EntryChann
           {(["kirim", "chiqim"] as const).map((t) => (
             <div key={t} className="card">
               <h2>{t === "kirim" ? "Kirim toifalari" : "Chiqim toifalari"}</h2>
-              <div className="hlist">
-                {rows(t).length ? rows(t).map(([k, v]) => (
-                  <div key={k} className="hrow">
-                    <div className="spread small"><span>{k}</span><b>{som(v)}</b></div>
-                    <div className="htrack"><div className="hfill" style={{ width: `${(v / max) * 100}%`, background: t === "kirim" ? "var(--ok)" : undefined }} /></div>
-                  </div>
-                )) : <div className="small muted">Yo&apos;q</div>}
-              </div>
+              <Donut parts={rows(t).map(([label, value]) => ({ label, value }))} sub={t === "kirim" ? "jami kirim" : "jami chiqim"} size={130} />
             </div>
           ))}
         </div>
@@ -211,7 +240,7 @@ export async function AreaPlans({ dir, area, href }: { dir: DirKey; area?: strin
   return (
     <>
       <div className="spread" style={{ marginTop: 26 }}>
-        <h2>🗓 Rejalar</h2>
+        <h2 className="kpi-row"><Ico e="🗓" size={30} /> Rejalar</h2>
         <Link href={href} className="small">Hammasi va yangi reja ›</Link>
       </div>
       <div className="card" style={{ padding: mine.length ? 0 : undefined }}>

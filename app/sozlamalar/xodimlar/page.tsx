@@ -5,6 +5,7 @@ import { hasDb } from "@/lib/db";
 import { STAFF_AREAS } from "@/lib/access";
 import { listStaff, requireOwner, type Staff } from "@/lib/staff";
 import { addStaff, removeStaff, resetStaffPassword, saveStaffSections, toggleStaff } from "./actions";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   return (
     <Shell active="settings">
       <div className="small" style={{ marginBottom: 8 }}><Link href="/sozlamalar">‹ Sozlamalar</Link></div>
-      <h1>👥 Xodimlar</h1>
+      <h1 className="ptitle"><Ico e="👥" size={44} /> Xodimlar</h1>
       <p className="sub">
         Har bir xodim o&apos;z logini va paroli bilan kiradi va faqat siz belgilagan bo&apos;limlarni ko&apos;radi. Shaxsiy moliya,
         kitoblar, SMM, analitika va sozlamalar xodimlarga yopiq.

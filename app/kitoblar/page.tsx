@@ -4,6 +4,7 @@ import SubmitButton from "@/components/SubmitButton";
 import { getBooks, getSummaries, humanDate, todayTashkent, type AiSummary, type BookNote } from "@/lib/personal";
 import { deleteBookNote, updateBookNote } from "@/app/personal-actions";
 import { quickAddBook } from "./actions";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,7 @@ export default async function KitoblarPage({ searchParams }: { searchParams: Pro
 
   return (
     <Shell active="kitoblar">
-      <h1>📖 Kitoblar</h1>
+      <h1 className="ptitle"><Ico e="📖" size={44} /> Kitoblar</h1>
       <p className="sub">O&apos;qigan kitobingiz va u haqidagi fikringizni yozing.</p>
       {sp.ok ? <div className="flash ok">Kitob qo&apos;shildi ✅</div> : null}
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}

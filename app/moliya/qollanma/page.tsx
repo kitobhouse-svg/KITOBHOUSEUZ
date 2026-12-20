@@ -1,5 +1,6 @@
 import Shell from "@/components/Shell";
 import MoliyaTabs from "@/components/fin/MoliyaTabs";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-static";
 
@@ -22,7 +23,7 @@ const CHAT: [string, string][] = [
 export default function QollanmaPage() {
   return (
     <Shell active="moliya">
-      <h1>❓ Qo&apos;llanma</h1>
+      <h1 className="ptitle"><Ico e="❓" size={44} /> Qo&apos;llanma</h1>
       <p className="sub">Moliya bo&apos;limi qanday ishlaydi va chatda qanday yozish kerak.</p>
       <MoliyaTabs active="qollanma" />
 

@@ -4,6 +4,8 @@ import MoliyaTabs from "@/components/fin/MoliyaTabs";
 import QuickEntry from "@/components/fin/QuickEntry";
 import { addDays, getFinance, monthLabel, todayTashkent, type FinanceEntry } from "@/lib/personal";
 import { accCurrencyMap, entryUzs, fmt, getAccounts, getCategories, getUsdRate, money, monthStart, toUzs, type Account, type Category } from "@/lib/finance";
+import Ico from "@/components/Ico";
+import { BarChart, C, Donut, Spark } from "@/components/charts";
 
 export const dynamic = "force-dynamic";
 
@@ -71,12 +73,26 @@ export default async function MoliyaPage({ searchParams }: { searchParams: Promi
       });
   const top = Math.max(0, ...bars.map((b) => b.v));
   const avg = bars.reduce((s, b) => s + b.v, 0) / bars.length;
+  // Shu oy xarajatlari toifalar bo'yicha (donut) va oy ichidagi kunlik yig'indi (sparkline)
+  const byCat = new Map<string, number>();
+  for (const e of month) if (e.type === "chiqim") byCat.set(e.category || "Boshqa", (byCat.get(e.category || "Boshqa") ?? 0) + uzs(e));
+  const catParts = [...byCat.entries()].map(([label, value]) => ({ label, value }));
+  const mDays = Array.from({ length: Number(today.slice(8)) }, (_, i) => addDays(mStart, i));
+  const cumIn: number[] = [];
+  const cumOut: number[] = [];
+  mDays.reduce((acc, d) => {
+    const i = acc[0] + sum(month.filter((e) => e.entry_date === d), "kirim");
+    const o = acc[1] + sum(month.filter((e) => e.entry_date === d), "chiqim");
+    cumIn.push(i);
+    cumOut.push(o);
+    return [i, o];
+  }, [0, 0]);
   const hasUsdNoRate = accounts.some((a) => a.currency === "USD") && !rate;
   const mName = monthLabel(today.slice(0, 7));
 
   return (
     <Shell active="moliya">
-      <h1>💰 Moliya</h1>
+      <h1 className="ptitle"><Ico e="💰" size={44} /> Moliya</h1>
       <p className="sub">Kirim va chiqimni yozing. Oy holati va xarajatlar pastda.</p>
       <MoliyaTabs active="umumiy" ok={sp.ok} xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
@@ -93,6 +109,7 @@ export default async function MoliyaPage({ searchParams }: { searchParams: Promi
           <div className="small">{mName} kirimi</div>
           <div className="kv">{fmt(mIn)} so&apos;m</div>
           <div className="small muted">1–{Number(today.slice(8))}-sana</div>
+          <Spark values={cumIn} color={C.green} />
         </div>
         <div className="card kout">
           <div className="small">{mName} chiqimi</div>
@@ -101,6 +118,7 @@ export default async function MoliyaPage({ searchParams }: { searchParams: Promi
             farq: {mIn - mOut >= 0 ? "+" : "−"}
             {fmt(Math.abs(mIn - mOut))} so&apos;m
           </div>
+          <Spark values={cumOut} color={C.red} />
         </div>
       </div>
 
@@ -139,26 +157,25 @@ export default async function MoliyaPage({ searchParams }: { searchParams: Promi
         </div>
       </div>
 
-      {/* 4. Grafik */}
-      <div className="card" style={{ marginTop: 14 }}>
-        <div className="spread" style={{ alignItems: "center", marginBottom: 10 }}>
-          <h2 style={{ margin: 0 }}>Xarajatlar grafigi</h2>
-          <nav className="seg links">
-            <Link href="/moliya" className={weekly ? "" : "on"} scroll={false}>Kunlik</Link>
-            <Link href="/moliya?grafik=hafta" className={weekly ? "on" : ""} scroll={false}>Haftalik</Link>
-          </nav>
+      {/* 4. Grafiklar */}
+      <div className="chart-grid">
+        <div className="card chart-card">
+          <div className="spread" style={{ alignItems: "center", marginBottom: 10 }}>
+            <h2 style={{ margin: 0 }}>Xarajatlar grafigi</h2>
+            <nav className="seg links">
+              <Link href="/moliya" className={weekly ? "" : "on"} scroll={false}>Kunlik</Link>
+              <Link href="/moliya?grafik=hafta" className={weekly ? "on" : ""} scroll={false}>Haftalik</Link>
+            </nav>
+          </div>
+          <BarChart labels={bars.map((b) => b.lbl)} series={[{ name: "Chiqim", color: C.red, values: bars.map((b) => b.v) }]} highlight={bars.findIndex((b) => b.now)} />
+          <p className="small muted" style={{ marginBottom: 0 }}>
+            {weekly ? "Oxirgi 12 hafta" : "Oxirgi 30 kun"} · o&apos;rtacha {weekly ? "haftasiga" : "kuniga"} {fmt(avg)} so&apos;m · eng ko&apos;pi {fmt(top)} so&apos;m
+          </p>
         </div>
-        <div className={`bars${weekly ? "" : " dense"}`}>
-          {bars.map((b) => (
-            <div className="bar" key={b.key} title={`${b.tip}: ${fmt(b.v)} so'm`}>
-              <div className="fill" style={{ height: `${top ? (b.v / top) * 100 : 0}%`, background: "var(--err)", opacity: b.now ? 1 : 0.7 }} />
-              <div className="lbl" style={b.now ? { fontWeight: 700, color: "var(--text)" } : undefined}>{b.lbl}</div>
-            </div>
-          ))}
+        <div className="card chart-card mt0">
+          <h2>{mName}: nimaga ketdi</h2>
+          <Donut parts={catParts} sub="jami chiqim" />
         </div>
-        <p className="small muted" style={{ marginBottom: 0 }}>
-          {weekly ? "Oxirgi 12 hafta" : "Oxirgi 30 kun"} · o&apos;rtacha {weekly ? "haftasiga" : "kuniga"} {fmt(avg)} so&apos;m · eng ko&apos;pi {fmt(top)} so&apos;m
-        </p>
       </div>
     </Shell>
   );

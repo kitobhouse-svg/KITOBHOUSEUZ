@@ -17,6 +17,7 @@ import {
   type Transfer,
 } from "@/lib/finance";
 import { addAccount, addTransfer, checkBalance, removeTransfer, updateAccount } from "@/app/moliya/actions";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +46,7 @@ export default async function HisoblarPage({ searchParams }: { searchParams: Pro
 
   return (
     <Shell active="moliya">
-      <h1>💳 Hisoblar</h1>
+      <h1 className="ptitle"><Ico e="💳" size={44} /> Hisoblar</h1>
       <p className="sub">Naqd pul, kartalar va valyuta. Qoldiq = boshlang&apos;ich qoldiq + kirim − chiqim ± o&apos;tkazmalar ± qarzlar.</p>
       <MoliyaTabs active="hisoblar" ok={sp.ok} xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}

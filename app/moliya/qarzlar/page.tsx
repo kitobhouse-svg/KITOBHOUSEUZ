@@ -4,6 +4,7 @@ import SubmitButton from "@/components/SubmitButton";
 import { humanDate, todayTashkent } from "@/lib/personal";
 import { daysBetween, getDebts, money, type Currency, type Debt } from "@/lib/finance";
 import { addDebt, payDebt, removeDebt, setDebtClosed } from "@/app/moliya/actions";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,7 @@ export default async function QarzlarPage({ searchParams }: { searchParams: Prom
 
   return (
     <Shell active="moliya">
-      <h1>🤝 Qarzlar</h1>
+      <h1 className="ptitle"><Ico e="🤝" size={44} /> Qarzlar</h1>
       <p className="sub">Kimdan qancha qarzingiz bor, to&apos;lov sanalari bilan.</p>
       <MoliyaTabs active="qarzlar" ok={sp.ok} xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}

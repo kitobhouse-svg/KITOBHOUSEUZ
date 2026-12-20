@@ -4,6 +4,8 @@ import SubmitButton from "@/components/SubmitButton";
 import { humanDate, todayTashkent } from "@/lib/personal";
 import { daysBetween, getGoals, money, type Currency, type Goal } from "@/lib/finance";
 import { addGoal, contributeGoal, removeGoal, setGoalStatus } from "@/app/moliya/actions";
+import Ico from "@/components/Ico";
+import { C, Ring } from "@/components/charts";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +38,7 @@ export default async function JamgarmalarPage({ searchParams }: { searchParams: 
 
   return (
     <Shell active="moliya">
-      <h1>🏦 Jamg&apos;armalar</h1>
+      <h1 className="ptitle"><Ico e="🏦" size={44} /> Jamg&apos;armalar</h1>
       <p className="sub">Kelajakda nima uchun pul yig&apos;ayotganingiz.</p>
       <MoliyaTabs active="jamgarmalar" ok={sp.ok} xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
@@ -75,7 +77,7 @@ export default async function JamgarmalarPage({ searchParams }: { searchParams: 
               const days = g.target_date ? daysBetween(today, g.target_date) : null;
               return (
                 <tr key={g.id}>
-                  <td><b>{g.name}</b></td>
+                  <td><span className="kpi-row"><Ring value={pct / 100} size={46} color={pct >= 100 ? C.green : C.violet} /><b>{g.name}</b></span></td>
                   <td style={{ minWidth: 170 }}>
                     <b>{money(g.target_amount, g.currency)}</b>
                     <div className="htrack"><div className="hfill" style={{ width: `${pct}%`, background: pct >= 100 ? "var(--ok)" : undefined }} /></div>

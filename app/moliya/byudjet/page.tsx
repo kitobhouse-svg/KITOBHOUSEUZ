@@ -27,6 +27,7 @@ import {
   type Recurring,
 } from "@/lib/finance";
 import { copyBudgets, saveBudgets, suggestBudgets } from "@/app/moliya/actions";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 
@@ -99,7 +100,7 @@ export default async function ByudjetPage({ searchParams }: { searchParams: Prom
 
   return (
     <Shell active="moliya">
-      <h1>📊 Oylik byudjet</h1>
+      <h1 className="ptitle"><Ico e="📊" size={44} /> Oylik byudjet</h1>
       <p className="sub">Har bir xarajat guruhiga oylik chegara. Oy davomida qancha ishlatilgani avtomatik hisoblanadi.</p>
       <MoliyaTabs active="byudjet" ok={sp.ok} xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}

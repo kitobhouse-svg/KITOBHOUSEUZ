@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Ico, { IcoText } from "@/components/Ico";
 
 export const SMM_TABS = [
   { key: "umumiy", path: "/smm", label: "🏠 Umumiy" },
@@ -31,12 +32,12 @@ const XATO: Record<string, string> = {
 export function SmmHeader({ active, sub, sp }: { active: SmmTab; sub?: React.ReactNode; sp?: SmmSearch }) {
   return (
     <>
-      <h1>📱 SMM</h1>
+      <h1 className="ptitle"><Ico e="📱" size={44} /> SMM</h1>
       <p className="sub">{sub ?? "KitobHouse SMM rejasi: Instagram va Telegram"}</p>
       <nav className="ftabs" aria-label="SMM bo'limlari">
         {SMM_TABS.map((t) => (
           <Link key={t.key} href={t.path} className={t.key === active ? "on" : ""}>
-            {t.label}
+            <IcoText text={t.label} />
           </Link>
         ))}
       </nav>

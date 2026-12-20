@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { logout } from "@/app/login/actions";
 import { groupOf, navTree, type NavSec } from "@/lib/directions";
 import NavTree from "@/components/NavTree";
+import Ico from "@/components/Ico";
 
 /** Telefon uchun: tepada nom, pastda katta tugmali menyu va «Ko'proq» ro'yxati. */
 type StaffNav = { name: string; home: string; canExp: boolean };
@@ -27,7 +28,7 @@ export default function MobileNav({ active, sections, staff }: { active?: string
 
   const tab = (key: string, href: string, icon: string, label: string) => (
     <Link href={href} className={`mtab${active === key ? " on" : ""}`} aria-current={active === key ? "page" : undefined}>
-      <span className="mi">{icon}</span>
+      <span className="mi"><Ico e={icon} size={30} /></span>
       <span className="ml">{label}</span>
     </Link>
   );
@@ -58,7 +59,7 @@ export default function MobileNav({ active, sections, staff }: { active?: string
           ) : null}
           <form action={logout} style={{ display: "contents" }}>
             <button type="submit" className="mtab">
-              <span className="mi">↩︎</span>
+              <span className="mi"><Ico e="↩" size={30} /></span>
               <span className="ml">Chiqish</span>
             </button>
           </form>
@@ -83,7 +84,7 @@ export default function MobileNav({ active, sections, staff }: { active?: string
         <nav className="mlist">
           <NavTree groups={groups} active={active} current={g} variant="sheet" />
           <form action={logout}>
-            <button className="mlogout">↩︎ Chiqish</button>
+            <button className="mlogout"><Ico e="↩" size={30} /> Chiqish</button>
           </form>
         </nav>
       </div>
@@ -91,18 +92,18 @@ export default function MobileNav({ active, sections, staff }: { active?: string
       <nav className="mbar" aria-label="Asosiy menyu">
         {tab("home", "/", "🏠", "Bosh")}
         <Link href="/rejalar" className={`mtab${planOn ? " on" : ""}`} aria-current={active === "rejalar" ? "page" : undefined}>
-          <span className="mi">🗓</span>
+          <span className="mi"><Ico e="🗓" size={30} /></span>
           <span className="ml">Rejalar</span>
         </Link>
         <Link href="/moliya#yangi" className="mtab madd" aria-label="Shaxsiy xarajat qo'shish">
           <span className="mplus">＋</span>
         </Link>
         <Link href="/biznes" className={`mtab${bizOn ? " on" : ""}`} aria-current={active === "biznes" ? "page" : undefined}>
-          <span className="mi">💼</span>
+          <span className="mi"><Ico e="💼" size={30} /></span>
           <span className="ml">Biznes</span>
         </Link>
         <button type="button" className={`mtab${moreActive || open ? " on" : ""}`} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-          <span className="mi">☰</span>
+          <span className="mi"><Ico e="☰" size={30} /></span>
           <span className="ml">Menyu</span>
         </button>
       </nav>

@@ -9,6 +9,7 @@ import { dirSummaries, getAllPlans, type Plan } from "@/lib/plans";
 import { DirCard } from "@/app/rejalar/_ui";
 import { hasBot } from "@/lib/telegram";
 import { sendShopReportNow } from "@/app/actions";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 
@@ -54,13 +55,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
       </div>
 
       <div className="grid" style={{ marginTop: 18 }}>
-        <Link href="/rejalar" className="card sec-card"><div className="ic">🗓</div><div className="t">Rejalar</div><div className="c">Uch yo&apos;nalish bir joyda</div></Link>
-        <Link href="/moliya" className="card sec-card"><div className="ic">💰</div><div className="t">Shaxsiy moliya</div><div className="c">Shaxsiy hayot</div></Link>
-        <Link href="/biznes/moliya" className="card sec-card"><div className="ic">📊</div><div className="t">Biznes moliyasi</div><div className="c">Kitob House, Uzum, ulgurji</div></Link>
-        <Link href="/offline" className="card sec-card"><div className="ic">🏪</div><div className="t">Do&apos;konlar</div><div className="c">Billz: bugungi savdo</div></Link>
-        <Link href="/blog" className="card sec-card"><div className="ic">🎥</div><div className="t">Blog</div><div className="c">YouTube va Instagram</div></Link>
+        <Link href="/rejalar" className="card sec-card"><Ico e="🗓" size={48} /><div className="t">Rejalar</div><div className="c">Uch yo&apos;nalish bir joyda</div></Link>
+        <Link href="/moliya" className="card sec-card"><Ico e="💰" size={48} /><div className="t">Shaxsiy moliya</div><div className="c">Shaxsiy hayot</div></Link>
+        <Link href="/biznes/moliya" className="card sec-card"><Ico e="📊" size={48} /><div className="t">Biznes moliyasi</div><div className="c">Kitob House, Uzum, ulgurji</div></Link>
+        <Link href="/offline" className="card sec-card"><Ico e="🏪" size={48} /><div className="t">Do&apos;konlar</div><div className="c">Billz: bugungi savdo</div></Link>
+        <Link href="/blog" className="card sec-card"><Ico e="🎥" size={48} /><div className="t">Blog</div><div className="c">YouTube va Instagram</div></Link>
         <Link href="/sozlamalar#yangi-bolim" className="card sec-card" style={{ borderStyle: "dashed" }}>
-          <div className="ic">＋</div>
+          <Ico e="＋" size={48} />
           <div className="t">Yangi bo&apos;lim</div>
           <div className="c">Istalgan yo&apos;nalishga qo&apos;shish mumkin</div>
         </Link>
@@ -72,7 +73,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
         {recent.map((i) => (
           <Link key={i.id} href={`/s/${i.slug}/${i.id}`} className="item">
             <div className="spread">
-              <span className="title">{i.icon} {i.title}</span>
+              <span className="title kpi-row" style={{ gap: 8 }}><Ico e={i.icon} size={26} /> {i.title}</span>
               <span className="row small muted">
                 <TgBadge s={i.telegram_status} /> {fmtDate(i.updated_at)}
               </span>

@@ -20,6 +20,7 @@ import {
   type Transfer,
 } from "@/lib/finance";
 import { removeEntry } from "@/app/moliya/actions";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 
@@ -117,7 +118,7 @@ export default async function YozuvlarPage({ searchParams }: { searchParams: Pro
 
   return (
     <Shell active="moliya">
-      <h1>📝 Yozuvlar</h1>
+      <h1 className="ptitle"><Ico e="📝" size={44} /> Yozuvlar</h1>
       <p className="sub">Barcha kirim, chiqim va o&apos;tkazmalar. Davr, hisob yoki toifa bo&apos;yicha saralang.</p>
       <MoliyaTabs active="yozuvlar" ok={sp.ok} xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}

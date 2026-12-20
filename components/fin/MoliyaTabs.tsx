@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IcoText } from "@/components/Ico";
 
 // Soddalashtirilgan menyu. Qolgan sahifalar (yozuvlar, hisoblar, byudjet, doimiy to'lovlar, hisobot, sozlash, qo'llanma)
 // o'chirilmagan, faqat menyudan yashirilgan.
@@ -14,7 +15,7 @@ export default function MoliyaTabs({ active, ok, xato }: { active: string; ok?: 
       <nav className="ftabs" aria-label="Moliya bo'limlari">
         {TABS.map((t) => (
           <Link key={t.key} href={t.href} className={t.key === active ? "on" : ""}>
-            {t.label}
+            <IcoText text={t.label} />
           </Link>
         ))}
       </nav>

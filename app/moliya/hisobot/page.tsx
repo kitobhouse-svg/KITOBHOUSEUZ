@@ -24,6 +24,8 @@ import {
   type Category,
 } from "@/lib/finance";
 import { summarizeFinance } from "@/app/personal-actions";
+import Ico from "@/components/Ico";
+import { AreaChart, BarChart, C, Donut, Spark } from "@/components/charts";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -117,7 +119,7 @@ export default async function HisobotPage({ searchParams }: { searchParams: Prom
 
   return (
     <Shell active="moliya">
-      <h1>📈 Oylik hisobot</h1>
+      <h1 className="ptitle"><Ico e="📈" size={44} /> Oylik hisobot</h1>
       <p className="sub">Oy yakuni: qancha topildi, qayerga ketdi, o&apos;tgan oy va o&apos;rtachaga nisbatan qanday.</p>
       <MoliyaTabs active="hisobot" xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
@@ -132,8 +134,8 @@ export default async function HisobotPage({ searchParams }: { searchParams: Prom
       </div>
 
       <div className="kpis">
-        <Kpi label="Kirim" v={t.income} d={delta(t.income, tp.income)} color="var(--ok)" goodUp />
-        <Kpi label="Shaxsiy chiqim" v={t.expense} d={delta(t.expense, tp.expense)} color="var(--err)" />
+        <Kpi label="Kirim" v={t.income} d={delta(t.income, tp.income)} color="var(--ok)" goodUp spark={trend.map((x) => x.income)} sc={C.green} />
+        <Kpi label="Shaxsiy chiqim" v={t.expense} d={delta(t.expense, tp.expense)} color="var(--err)" spark={trend.map((x) => x.expense)} sc={C.red} />
         <div className="card">
           <div className="muted small">Jamg&apos;arildi</div>
           <div className="kv" style={{ color: t.balance < 0 ? "var(--err)" : "var(--ok)" }}>{fmt(t.balance)}</div>
@@ -159,6 +161,18 @@ export default async function HisobotPage({ searchParams }: { searchParams: Prom
           <Rule label="Jamg'arma" v={t.balance} share={(t.balance / base) * 100} target="≥ 20%" ok={t.balance / base >= 0.2} />
         </div>
         {!t.income ? <p className="small muted" style={{ marginBottom: 0 }}>Bu oy kirim yozilmagan, ulushlar xarajatdan hisoblandi.</p> : null}
+      </div>
+
+      <div className="chart-grid">
+        <div className="card chart-card">
+          <h2>So&apos;nggi 12 oy: kirim va chiqim (shaxsiy)</h2>
+          <AreaChart labels={trend.map((b) => monthLabel(b.m.slice(0, 7)).slice(0, 3))} highlight={11}
+            series={[{ name: "Kirim", color: C.green, values: trend.map((b) => b.income) }, { name: "Chiqim", color: C.red, values: trend.map((b) => b.expense) }]} />
+        </div>
+        <div className="card chart-card mt0">
+          <h2>{monthLabel(ym)}: xarajat guruhlari</h2>
+          <Donut parts={groups.map((g) => ({ label: g.name, value: g.now }))} sub="jami chiqim" />
+        </div>
       </div>
 
       <div className="card" style={{ marginTop: 14, padding: 0, overflowX: "auto" }}>
@@ -195,39 +209,12 @@ export default async function HisobotPage({ searchParams }: { searchParams: Prom
         <div className="card">
           <h2>Kirim manbalari</h2>
           {incomes.length === 0 ? <div className="small muted">Kirim yo&apos;q.</div> : null}
-          {incomes.map(([k, v]) => (
-            <div key={k} className="spread lrow small"><span>{k}</span><b>{fmt(v)} <span className="muted">· {Math.round((v / Math.max(1, t.income)) * 100)}%</span></b></div>
-          ))}
+          <Donut parts={incomes.map(([label, value]) => ({ label, value }))} sub="jami kirim" size={130} />
           {incomes.length === 1 ? <p className="small muted" style={{ marginBottom: 0 }}>Bitta daromad manbai xavfli: ikkinchi manba haqida o&apos;ylang.</p> : null}
         </div>
         <div className="card mt0">
           <h2>Hafta kunlari bo&apos;yicha chiqim</h2>
-          <div className="bars" style={{ height: 120 }}>
-            {wd.map((v, i) => (
-              <div className="bar" key={i} title={`${WD[i]}: ${fmt(v)}`}>
-                <div className="fill" style={{ height: `${(v / maxWd) * 100}%` }} />
-                <div className="lbl">{WD[i]}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="card" style={{ marginTop: 14 }}>
-        <div className="spread small muted" style={{ marginBottom: 8 }}>
-          <span>So&apos;nggi 12 oy (shaxsiy)</span>
-          <span><span className="dot ok" /> kirim <span className="dot err" /> chiqim</span>
-        </div>
-        <div className="bars">
-          {trend.map((b) => (
-            <div className="bar" key={b.m} title={`${monthLabel(b.m.slice(0, 7))}: kirim ${fmt(b.income)}, chiqim ${fmt(b.expense)}`}>
-              <div className="pair">
-                <div className="fill" style={{ height: `${(b.income / maxTrend) * 100}%`, background: "var(--ok)" }} />
-                <div className="fill" style={{ height: `${(b.expense / maxTrend) * 100}%`, background: "var(--err)" }} />
-              </div>
-              <div className="lbl">{monthLabel(b.m.slice(0, 7)).slice(0, 3)}</div>
-            </div>
-          ))}
+          <BarChart labels={WD} height={140} series={[{ name: "Chiqim", color: C.violet, values: wd }]} highlight={wd.indexOf(maxWd)} />
         </div>
       </div>
 
@@ -256,7 +243,7 @@ export default async function HisobotPage({ searchParams }: { searchParams: Prom
   );
 }
 
-function Kpi({ label, v, d, color, goodUp = false }: { label: string; v: number; d: number | null; color: string; goodUp?: boolean }) {
+function Kpi({ label, v, d, color, goodUp = false, spark, sc }: { label: string; v: number; d: number | null; color: string; goodUp?: boolean; spark?: number[]; sc?: string }) {
   const good = d === null ? null : goodUp ? d >= 0 : d <= 0;
   return (
     <div className="card">
@@ -265,6 +252,7 @@ function Kpi({ label, v, d, color, goodUp = false }: { label: string; v: number;
       <div className="small" style={{ color: good === null ? "var(--muted)" : good ? "var(--ok)" : "var(--err)" }}>
         {d === null ? "o'tgan oy ma'lumoti yo'q" : `${d > 0 ? "▲" : d < 0 ? "▼" : ""} ${Math.abs(d)}% o'tgan oyga nisbatan`}
       </div>
+      {spark ? <Spark values={spark} color={sc} /> : null}
     </div>
   );
 }

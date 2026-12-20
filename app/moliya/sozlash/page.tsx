@@ -4,6 +4,7 @@ import SubmitButton from "@/components/SubmitButton";
 import { catTree, fmt, getCategories, getCbuRate, NEED_LABEL, type Category } from "@/lib/finance";
 import { getSetting } from "@/lib/db";
 import { addCategory, setUsdRate, updateCategory } from "../actions";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function SozlashPage({ searchParams }: { searchParams: Prom
 
   return (
     <Shell active="moliya">
-      <h1>⚙️ Sozlash</h1>
+      <h1 className="ptitle"><Ico e="⚙️" size={44} /> Sozlash</h1>
       <p className="sub">Dollar kursi va toifalar daraxti. Toifa nomini o&apos;zgartirsangiz, eski yozuvlar ham yangi nomga o&apos;tadi.</p>
       <MoliyaTabs active="sozlash" ok={sp.ok} xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}

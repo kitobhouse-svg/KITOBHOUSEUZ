@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { NavGroup, NavLink } from "@/lib/directions";
+import Ico from "@/components/Ico";
 
 /** Ichma-ich ochiladigan menyu: uch katta yo'nalish yopiq turadi, bosilganda kichik bo'limlari ochiladi. */
 type Item = NavLink & { kids: NavLink[] };
@@ -29,7 +30,7 @@ export default function NavTree({ groups, active, current, variant }: { groups: 
   const cls = (depth: number, key: string) => `${variant === "side" ? "d" : "md"}${depth}${active === key ? ` ${on}` : ""}`;
   const link = (l: NavLink, depth: number) => (
     <Link key={`${l.key}-${l.href}`} href={l.href} className={cls(depth, l.key)} aria-current={active === l.key ? "page" : undefined}>
-      <span>{l.icon}</span> {l.label}
+      <Ico e={l.icon} size={28} /> <span>{l.label}</span>
     </Link>
   );
 
@@ -46,7 +47,7 @@ export default function NavTree({ groups, active, current, variant }: { groups: 
         return (
           <div key={g.key} className={`ngrp tree${isOpen ? " open" : ""}${isCur ? " cur" : ""}`}>
             <button type="button" className={`nhead${isCur && !isOpen ? ` ${on}` : ""}`} aria-expanded={isOpen} onClick={() => setOpenGrp(isOpen ? null : g.key)}>
-              <span>{head?.icon ?? "📁"}</span>
+              <Ico e={head?.icon ?? "📁"} size={30} />
               <span className="nlabel">{g.title}</span>
               <span className="chev" aria-hidden>›</span>
             </button>
@@ -54,7 +55,7 @@ export default function NavTree({ groups, active, current, variant }: { groups: 
               <div className="nkids">
                 {head ? (
                   <Link href={head.href} className={cls(1, head.key)} aria-current={active === head.key ? "page" : undefined}>
-                    <span>🧭</span> Umumiy ko&apos;rinish
+                    <Ico e="🧭" size={28} /> <span>Umumiy ko&apos;rinish</span>
                   </Link>
                 ) : null}
                 {items.map((it) => {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Shell from "@/components/Shell";
+import Ico from "@/components/Ico";
 import {
   UzumError,
   dayKey,
@@ -66,7 +67,7 @@ export default async function AnalitikaPage({
   if (!hasUzum()) {
     return (
       <Shell active="analitika">
-        <h1>📊 Analitika</h1>
+        <h1 className="ptitle"><Ico e="📊" size={44} /> Analitika</h1>
         <p className="sub">Uzum Market do&apos;koningiz sotuvlari, eng ko&apos;p sotilgan kitoblar va qoldiqlar.</p>
         <div className="card stack">
           <b>Uzum hali ulanmagan</b>
@@ -179,7 +180,7 @@ export default async function AnalitikaPage({
     <Shell active="analitika">
       <div className="spread">
         <div>
-          <h1>📊 Analitika</h1>
+          <h1 className="ptitle"><Ico e="📊" size={44} /> Analitika</h1>
           <p className="sub">
             Uzum Market{shop ? `: ${shop.name}` : ""}. Ma&apos;lumot har 10 daqiqada yangilanadi.
           </p>

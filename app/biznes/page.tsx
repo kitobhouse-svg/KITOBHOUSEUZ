@@ -7,6 +7,7 @@ import { kitobHouseFinance } from "@/lib/biz-kh";
 import { dirSummaries, getAllPlans } from "@/lib/plans";
 import { DirCard } from "@/app/rejalar/_ui";
 import { color } from "./_ui";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -32,7 +33,7 @@ export default async function Page() {
   );
   return (
     <Shell active="biznes">
-      <h1>💼 Biznes</h1>
+      <h1 className="ptitle"><Ico e="💼" size={44} /> Biznes</h1>
       <p className="sub">Kitob House, Uzum va ulgurji savdo hozircha alohida yuritiladi. Har birining puli biznes moliyasida jamlanadi.</p>
 
       <h2>{p.label}: sof foyda</h2>
@@ -51,10 +52,10 @@ export default async function Page() {
 
       <h2 style={{ marginTop: 26 }}>Bo&apos;limlar</h2>
       <div className="grid">
-        <Link href="/biznes/kitob-house" className="card sec-card"><div className="ic">🏪</div><div className="t">Kitob House</div><div className="c">Do&apos;kon, SMM, marketing, sotuv</div></Link>
-        <Link href="/biznes/uzum" className="card sec-card"><div className="ic">🛒</div><div className="t">Uzum</div><div className="c">Kirim-chiqim, analitika, e&apos;lonlar</div></Link>
-        <Link href="/biznes/ulgurji" className="card sec-card"><div className="ic">📦</div><div className="t">Ulgurji savdo</div><div className="c">Kirim-chiqim va foyda</div></Link>
-        <Link href="/biznes/moliya" className="card sec-card"><div className="ic">📊</div><div className="t">Biznes moliyasi</div><div className="c">Jamlanma hisobot</div></Link>
+        <Link href="/biznes/kitob-house" className="card sec-card"><Ico e="🏪" size={48} /><div className="t">Kitob House</div><div className="c">Do&apos;kon, SMM, marketing, sotuv</div></Link>
+        <Link href="/biznes/uzum" className="card sec-card"><Ico e="🛒" size={48} /><div className="t">Uzum</div><div className="c">Kirim-chiqim, analitika, e&apos;lonlar</div></Link>
+        <Link href="/biznes/ulgurji" className="card sec-card"><Ico e="📦" size={48} /><div className="t">Ulgurji savdo</div><div className="c">Kirim-chiqim va foyda</div></Link>
+        <Link href="/biznes/moliya" className="card sec-card"><Ico e="📊" size={48} /><div className="t">Biznes moliyasi</div><div className="c">Jamlanma hisobot</div></Link>
       </div>
     </Shell>
   );

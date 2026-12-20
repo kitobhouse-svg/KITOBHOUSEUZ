@@ -7,6 +7,7 @@ import { sectionHref, sectionKey } from "@/lib/kinds";
 import { currentUser } from "@/lib/staff";
 import { firstPath } from "@/lib/access";
 import { groupOf, navTree, type NavSec } from "@/lib/directions";
+import Ico from "@/components/Ico";
 
 export default async function Shell({ active, children }: { active?: string; children: React.ReactNode }) {
   const user = await currentUser();
@@ -40,7 +41,7 @@ export default async function Shell({ active, children }: { active?: string; chi
           <NavTree groups={groups} active={active} current={cur} variant="side" />
           <div className="sep" />
           <form action={logout}>
-            <button className="ghost" style={{ border: 0, padding: "8px 10px", fontWeight: 400 }}>↩︎ Chiqish</button>
+            <button className="ghost" style={{ border: 0, padding: "7px 10px", fontWeight: 500, display: "flex", gap: 10, alignItems: "center", background: "transparent", color: "var(--text)" }}><Ico e="↩" size={28} /> Chiqish</button>
           </form>
         </nav>
       </aside>
@@ -69,11 +70,11 @@ function StaffShell({ active, name, sections, children }: { active?: string; nam
           </div>
         </div>
         <nav className="nav">
-          <Link href={home} className={active === "offline" ? "active" : ""}>🏪 Do&apos;konlar</Link>
-          {canExp ? <Link href="/offline/xarajatlar?davr=bugun">💸 Bugungi xarajatlar</Link> : null}
+          <Link href={home} className={active === "offline" ? "active" : ""}><Ico e="🏪" size={28} /> Do&apos;konlar</Link>
+          {canExp ? <Link href="/offline/xarajatlar?davr=bugun"><Ico e="💸" size={28} /> Bugungi xarajatlar</Link> : null}
           <div className="sep" />
           <form action={logout}>
-            <button className="ghost" style={{ border: 0, padding: "8px 10px", fontWeight: 400 }}>↩︎ Chiqish</button>
+            <button className="ghost" style={{ border: 0, padding: "7px 10px", fontWeight: 500, display: "flex", gap: 10, alignItems: "center", background: "transparent", color: "var(--text)" }}><Ico e="↩" size={28} /> Chiqish</button>
           </form>
         </nav>
       </aside>

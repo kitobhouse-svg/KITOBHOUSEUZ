@@ -1,9 +1,12 @@
 import Shell from "@/components/Shell";
 import SubmitButton from "@/components/SubmitButton";
 import { addDays, tashkentToday } from "@/lib/billz";
-import { STATUS, getContent, getObjections, getProject, getTasks, getWeekNotes, hafta, sana, weeksOf } from "@/lib/smm";
+import { AREAS, STATUS, getContent, getObjections, getProject, getTasks, getWeekNotes, sana, weeksOf } from "@/lib/smm";
 import { saveWeekAction, setTaskStatusAction } from "../actions";
 import { Bar, SmmHeader, type SmmSearch } from "../_ui";
+import { WeekCalendar, type EvTone } from "@/components/Calendar";
+
+const TONES: EvTone[] = ["teal", "violet", "pink", "amber", "blue", "green"];
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +31,7 @@ export default async function SmmWeekly({ searchParams }: { searchParams: Promis
         const days: string[] = [];
         for (let d = w.start; d <= w.end; d = addDays(d, 1)) days.push(d);
         return (
-          <div key={w.start} id={`w${w.start}`} className="card" style={now ? { borderColor: "var(--accent)" } : undefined}>
+          <div key={w.start} id={`w${w.start}`} className="card" style={now ? { borderColor: "var(--accent)", boxShadow: "var(--shadow-lg)" } : undefined}>
             <div className="spread">
               <h2>{w.n}-hafta · {sana(w.start)} – {sana(w.end)} {now ? <span className="badge ok">shu hafta</span> : null}</h2>
               <span className="small muted">Vazifa {wd}/{wt.length} · Kontent {wc} · E&apos;tiroz {wo}</span>
@@ -36,29 +39,31 @@ export default async function SmmWeekly({ searchParams }: { searchParams: Promis
             <Bar value={wt.length ? wd / wt.length : 0} />
             {note?.focus ? <div className="small" style={{ marginTop: 8 }}><b>Fokus:</b> {note.focus}</div> : null}
 
-            <div style={{ marginTop: 10 }}>
-              {days.map((d) => {
-                const dt = wt.filter((t) => t.task_date === d);
-                return (
-                  <div key={d} className="lrow" style={d === today ? { background: "var(--accent-soft)", borderRadius: 8, padding: "8px 8px" } : undefined}>
-                    <div className="small muted" style={{ fontWeight: 600 }}>{hafta(d)} {sana(d)}{d === today ? " · bugun" : ""}</div>
-                    {dt.length === 0 ? <div className="small muted">—</div> : null}
-                    {dt.map((t) => (
-                      <form key={t.id} action={setTaskStatusAction} className="small" style={{ marginTop: 2 }}>
-                        <input type="hidden" name="id" value={t.id} />
-                        <input type="hidden" name="status" value={t.status === "done" ? "todo" : "done"} />
-                        <input type="hidden" name="back" value="/smm/haftalik" />
-                        <button type="submit" className="chk" title={t.status === "done" ? "Qaytarish" : "Bajarildi deb belgilash"}>
-                          <span className={`box${t.status === "done" ? " on" : ""}`}>{t.status === "done" ? "✓" : ""}</span>
-                          <span style={t.status === "done" ? { textDecoration: "line-through", color: "var(--muted)" } : undefined}>
-                            {t.title} <span className="muted">· {t.area}{t.status === "doing" ? ` · ${STATUS.doing}` : ""}</span>
-                          </span>
-                        </button>
-                      </form>
-                    ))}
-                  </div>
-                );
-              })}
+            <div style={{ marginTop: 12 }}>
+              <WeekCalendar
+                start={w.start}
+                today={today}
+                days={days}
+                events={wt.map((t) => ({
+                  key: t.id,
+                  date: t.task_date!,
+                  title: t.title,
+                  tone: TONES[Math.max(0, AREAS.indexOf(t.area)) % TONES.length],
+                  done: t.status === "done",
+                  node: (
+                    <form action={setTaskStatusAction}>
+                      <input type="hidden" name="id" value={t.id} />
+                      <input type="hidden" name="status" value={t.status === "done" ? "todo" : "done"} />
+                      <input type="hidden" name="back" value="/smm/haftalik" />
+                      <button type="submit" className={`ev ev-${TONES[Math.max(0, AREAS.indexOf(t.area)) % TONES.length]}${t.status === "done" ? " done" : ""}`} title={t.status === "done" ? "Qaytarish" : "Bajarildi deb belgilash"}>
+                        {t.status === "done" ? "✓ " : ""}{t.title}
+                        <small>{t.area}{t.status === "doing" ? ` · ${STATUS.doing}` : ""}</small>
+                      </button>
+                    </form>
+                  ),
+                }))}
+              />
+              <p className="small muted" style={{ margin: "8px 0 0" }}>Vazifani bossangiz, bajarildi deb belgilanadi; yana bossangiz qaytadi.</p>
             </div>
 
             <details style={{ marginTop: 12 }} open={Boolean(note && (note.worked || note.not_worked || note.next_week))}>

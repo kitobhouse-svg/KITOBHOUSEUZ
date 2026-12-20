@@ -6,6 +6,7 @@ import { addDays, daysBetween, hasBillz, tashkentToday, type Detalization, type 
 import { DEFAULT_SHOP_ID } from "@/lib/shop-suppliers";
 import { currentUser, hasArea } from "@/lib/staff";
 import { ErrorBox, MAX_TXN_DAYS, PERIODS, attempt, resolvePeriod, sana, type Ctx, type Period } from "./blocks";
+import Ico, { IcoText } from "@/components/Ico";
 
 // Offline do'kon ichki bo'limlari. Har bir bo'lim o'z sahifasida, do'kon va davr tanlovi saqlanib qoladi.
 export const TABS = [
@@ -86,7 +87,7 @@ export async function OfflineHeader({ o, active, path, withPeriod = true, sub }:
     <>
       <div className="spread">
         <div>
-          <h1>🏪 Do&apos;konlar</h1>
+          <h1 className="ptitle"><Ico e="🏪" size={44} /> Do&apos;konlar</h1>
           <p className="sub">
             {sub ?? (
               <>
@@ -106,7 +107,7 @@ export async function OfflineHeader({ o, active, path, withPeriod = true, sub }:
       <nav className="ftabs" aria-label="Do'kon bo'limlari">
         {TABS.filter((t) => hasArea(user, `offline.${t.key}`)).map((t) => (
           <Link key={t.key} href={t.key === "yetkazib" ? o.link(t.path) : o.plink(t.path)} className={t.key === active ? "on" : ""}>
-            {t.label}
+            <IcoText text={t.label} />
           </Link>
         ))}
       </nav>

@@ -5,6 +5,8 @@ import { tashkentToday } from "@/lib/billz";
 import { CHANNELS, getBizEntries, resolveBizPeriod, som, sumBiz, type BizEntry } from "@/lib/biz";
 import { kitobHouseFinance } from "@/lib/biz-kh";
 import { PeriodBar, color, periodHref, type BizSearch } from "../_ui";
+import Ico from "@/components/Ico";
+import { BarChart, C, Donut } from "@/components/charts";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -63,7 +65,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
 
   return (
     <Shell active="biznes-moliya">
-      <h1>📊 Biznes moliyasi</h1>
+      <h1 className="ptitle"><Ico e="📊" size={44} /> Biznes moliyasi</h1>
       <p className="sub">Kitob House, Uzum va ulgurji savdo puli alohida hisoblanib, shu yerda jamlanadi. Shaxsiy pul bu hisobga kirmaydi. · {p.label}</p>
       <PeriodBar path="/biznes/moliya" p={p} />
 
@@ -73,6 +75,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
         <div className="card"><div className="small muted">Biznes sof foydasi</div><div className="kv" style={{ color: color(total) }}>{som(total)}</div><div className="small muted">{missing.length ? `${missing.join(", ")} hisobga kirmadi` : "uch yo'nalish birga"}</div></div>
       </div>
 
+      <div className="chart-grid">
+        <div className="card chart-card">
+          <h2>Yo&apos;nalishlar: tushum, xarajat, foyda</h2>
+          <BarChart labels={rows.map((r) => r.label)} height={200}
+            series={[
+              { name: "Tushum", color: C.blue, values: rows.map((r) => r.income ?? 0) },
+              { name: "Xarajat", color: C.amber, values: rows.map((r) => r.expense ?? 0) },
+              { name: "Sof foyda", color: C.green, values: rows.map((r) => Math.max(0, r.profit ?? 0)) },
+            ]} />
+        </div>
+        <div className="card chart-card mt0">
+          <h2>Tushum ulushi</h2>
+          <Donut parts={rows.map((r, i) => ({ label: r.label, value: r.income ?? 0, color: [C.orange, C.violet, C.teal][i] }))} sub="jami tushum" size={140} />
+        </div>
+      </div>
+
       <h2 style={{ marginTop: 24 }}>Yo&apos;nalishlar bo&apos;yicha</h2>
       <div className="card" style={{ padding: 0, overflowX: "auto" }}>
         <table className="tbl">
@@ -80,7 +98,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
           <tbody>
             {rows.map((r) => (
               <tr key={r.key}>
-                <td><Link href={r.href}><b>{r.icon} {r.label}</b></Link><div className="small muted">{r.note}</div></td>
+                <td><Link href={r.href} className="kpi-row" style={{ gap: 8 }}><Ico e={r.icon} size={28} /><b>{r.label}</b></Link><div className="small muted">{r.note}</div></td>
                 <td>{r.income === null ? "—" : som(r.income)}</td>
                 <td>{r.expense === null ? "—" : som(r.expense)}</td>
                 <td style={{ color: r.profit === null ? undefined : color(r.profit) }}><b>{r.profit === null ? "—" : som(r.profit)}</b></td>
@@ -109,9 +127,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
       </div>
 
       <div className="grid" style={{ marginTop: 18 }}>
-        <Link href="/offline/xarajatlar" className="card sec-card"><div className="ic">💸</div><div className="t">Kitob House xarajati</div><div className="c">Do&apos;kon xarajatlarini yozish</div></Link>
-        <Link href={periodHref("/biznes/uzum", p)} className="card sec-card"><div className="ic">🛒</div><div className="t">Uzum kirim-chiqimi</div><div className="c">Yozish va ro&apos;yxat</div></Link>
-        <Link href={periodHref("/biznes/ulgurji", p)} className="card sec-card"><div className="ic">📦</div><div className="t">Ulgurji kirim-chiqimi</div><div className="c">Yozish va ro&apos;yxat</div></Link>
+        <Link href="/offline/xarajatlar" className="card sec-card"><Ico e="💸" size={48} /><div className="t">Kitob House xarajati</div><div className="c">Do&apos;kon xarajatlarini yozish</div></Link>
+        <Link href={periodHref("/biznes/uzum", p)} className="card sec-card"><Ico e="🛒" size={48} /><div className="t">Uzum kirim-chiqimi</div><div className="c">Yozish va ro&apos;yxat</div></Link>
+        <Link href={periodHref("/biznes/ulgurji", p)} className="card sec-card"><Ico e="📦" size={48} /><div className="t">Ulgurji kirim-chiqimi</div><div className="c">Yozish va ro&apos;yxat</div></Link>
       </div>
     </Shell>
   );

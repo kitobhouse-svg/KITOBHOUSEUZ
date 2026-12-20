@@ -3,6 +3,7 @@ import Shell from "@/components/Shell";
 import { tashkentToday } from "@/lib/billz";
 import { resolveBizPeriod } from "@/lib/biz";
 import { AreaPlans, ChannelFinance, Flash, PeriodBar, type BizSearch } from "../_ui";
+import Ico, { IcoText } from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 const PATH = "/biznes/ulgurji";
@@ -12,10 +13,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
   const p = resolveBizPeriod(sp, tashkentToday());
   return (
     <Shell active="ulgurji">
-      <h1>📦 Ulgurji savdo</h1>
+      <h1 className="ptitle"><Ico e="📦" size={44} /> Ulgurji savdo</h1>
       <p className="sub">Ulgurji savdo: kirim-chiqim va foyda. Kitob House va Uzum'dan alohida hisoblanadi. · {p.label}</p>
       <nav className="ftabs" aria-label="Ulgurji">
-        <Link href="/biznes/moliya">📊 Biznes moliyasi</Link>
+        <Link href="/biznes/moliya"><IcoText text="📊 Biznes moliyasi" /></Link>
       </nav>
       <Flash sp={sp} />
       <PeriodBar path={PATH} p={p} />

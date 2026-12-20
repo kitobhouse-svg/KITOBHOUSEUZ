@@ -6,6 +6,7 @@ import { telegramLinkCode } from "@/lib/auth";
 import { connectWebhook, createSection, deleteSection, moveSection } from "@/app/actions";
 import { KINDS } from "@/lib/kinds";
 import { SECTION_AREAS } from "@/lib/directions";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +37,7 @@ export default async function SettingsPage({
 
   return (
     <Shell active="settings">
-      <h1>⚙️ Sozlamalar</h1>
+      <h1 className="ptitle"><Ico e="⚙️" size={44} /> Sozlamalar</h1>
       <p className="sub">Telegram bot, xodimlar va bo&apos;limlar.</p>
 
       <Link href="/sozlamalar/xodimlar" className="card spread" style={{ display: "flex", marginBottom: 16 }}>

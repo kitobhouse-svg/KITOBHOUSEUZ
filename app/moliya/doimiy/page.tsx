@@ -18,6 +18,7 @@ import {
   type Recurring,
 } from "@/lib/finance";
 import { addRecurring, markRecurring, removeRecurring, toggleRecurring, updateRecurring } from "@/app/moliya/actions";
+import Ico from "@/components/Ico";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,7 @@ export default async function DoimiyPage({ searchParams }: { searchParams: Promi
 
   return (
     <Shell active="moliya">
-      <h1>🔁 Doimiy to&apos;lovlar va daromadlar</h1>
+      <h1 className="ptitle"><Ico e="🔁" size={44} /> Doimiy to&apos;lovlar va daromadlar</h1>
       <p className="sub">Ijara, kommunal, internet, obunalar, oylik daromad. Sanasi kelganda «To&apos;landi» / «Tushdi» bosilsa, yozuv o&apos;zi qo&apos;shiladi.</p>
       <MoliyaTabs active="doimiy" ok={sp.ok} xato={sp.xato} />
       {err ? <div className="notice small" style={{ marginBottom: 14 }}>⚠️ {err}</div> : null}
