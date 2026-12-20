@@ -30,7 +30,7 @@ export default function NavTree({ groups, active, current, variant }: { groups: 
   const cls = (depth: number, key: string) => `${variant === "side" ? "d" : "md"}${depth}${active === key ? ` ${on}` : ""}`;
   const link = (l: NavLink, depth: number) => (
     <Link key={`${l.key}-${l.href}`} href={l.href} className={cls(depth, l.key)} aria-current={active === l.key ? "page" : undefined}>
-      <Ico e=size={28} /> <span>{l.label}</span>
+      <Ico e={l.icon} size={28} /> <span>{l.label}</span>
     </Link>
   );
 

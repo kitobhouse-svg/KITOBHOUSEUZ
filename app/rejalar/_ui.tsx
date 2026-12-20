@@ -66,7 +66,7 @@ export function DirCard({ s, href }: { s: DirSummary; href?: string }) {
   const inner = (
     <>
       <div className="spread" style={{ alignItems: "center" }}>
-        <span className="kpi-row"><Ico e=size={40} /><b style={{ fontSize: 16 }}>{d.label}</b></span>
+        <span className="kpi-row"><Ico e={d.icon} size={40} /><b style={{ fontSize: 16 }}>{d.label}</b></span>
         {s.state !== "yoq" ? <span className={`badge ${st.cls}`}>{st.label}</span> : null}
       </div>
       <div className="dirrings">
@@ -226,7 +226,7 @@ export async function PlansView({ dir, area, sp, path, active, title, sub, extra
             const mine = plans.filter((p) => p.direction === d.key);
             return (
               <Link key={d.key} href={d.plansHref} className="card" style={{ display: "block" }}>
-                <span className="kpi-row"><Ico e=size={40} /><b style={{ fontSize: 16 }}>{d.label}</b></span>
+                <span className="kpi-row"><Ico e={d.icon} size={40} /><b style={{ fontSize: 16 }}>{d.label}</b></span>
                 <div className="dirrings">
                   {LV.map((l) => {
                     const c = countOf(mine, l, today);

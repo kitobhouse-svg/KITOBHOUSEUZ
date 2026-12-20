@@ -98,7 +98,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Biz
           <tbody>
             {rows.map((r) => (
               <tr key={r.key}>
-                <td><Link href={r.href} className="kpi-row" style={{ gap: 8 }}><Ico e=size={28} /><b>{r.label}</b></Link><div className="small muted">{r.note}</div></td>
+                <td><Link href={r.href} className="kpi-row" style={{ gap: 8 }}><Ico e={r.icon} size={28} /><b>{r.label}</b></Link><div className="small muted">{r.note}</div></td>
                 <td>{r.income === null ? "—" : som(r.income)}</td>
                 <td>{r.expense === null ? "—" : som(r.expense)}</td>
                 <td style={{ color: r.profit === null ? undefined : color(r.profit) }}><b>{r.profit === null ? "—" : som(r.profit)}</b></td>

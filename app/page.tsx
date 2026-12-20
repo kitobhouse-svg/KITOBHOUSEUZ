@@ -73,7 +73,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ h
         {recent.map((i) => (
           <Link key={i.id} href={`/s/${i.slug}/${i.id}`} className="item">
             <div className="spread">
-              <span className="title kpi-row" style={{ gap: 8 }}><Ico e=size={26} /> {i.title}</span>
+              <span className="title kpi-row" style={{ gap: 8 }}><Ico e={i.icon} size={26} /> {i.title}</span>
               <span className="row small muted">
                 <TgBadge s={i.telegram_status} /> {fmtDate(i.updated_at)}
               </span>
