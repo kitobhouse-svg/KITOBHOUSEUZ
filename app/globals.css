@@ -569,6 +569,7 @@ button.ev { width: 100%; text-align: left; border: 0; font-weight: 500; display:
   .mlist a.on { background: var(--grad); color: #fff; }
   .mlist a.on .ico { background: rgba(255, 255, 255, 0.22); color: #fff; }
   .main { padding-top: 18px; }
+  .card, .side { -webkit-backdrop-filter: none; backdrop-filter: none; }
   h1 { font-size: 24px; }
   .kv { font-size: 21px; }
   .donut { justify-content: center; }

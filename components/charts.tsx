@@ -118,7 +118,7 @@ export function Donut({ parts, center, sub, unit = "so'm", size = 150, max = 6 }
     <div className="donut">
       <div className="donut-ring" style={{ width: size, height: size }}>
         <svg viewBox="0 0 42 42" width={size} height={size}>
-          <circle cx={21} cy={21} r={R} fill="none" stroke="var(--track)" strokeWidth={5.5} />
+          <circle cx={21} cy={21} r={R} fill="none" style={{ stroke: "var(--track)" }} strokeWidth={5.5} />
           {total > 0
             ? shown.map((p, i) => {
                 const pct = (p.value / total) * 100;
@@ -160,7 +160,7 @@ export function Ring({ value, color = C.blue, size = 64, label, thick = 5 }: { v
   return (
     <div className="ring" style={{ width: size, height: size }}>
       <svg viewBox="0 0 42 42" width={size} height={size}>
-        <circle cx={21} cy={21} r={R} fill="none" stroke="var(--track)" strokeWidth={thick} />
+        <circle cx={21} cy={21} r={R} fill="none" style={{ stroke: "var(--track)" }} strokeWidth={thick} />
         <circle cx={21} cy={21} r={R} fill="none" stroke={color} strokeWidth={thick} strokeLinecap="round"
           strokeDasharray={`${v * 100} ${100 - v * 100}`} strokeDashoffset={25} />
       </svg>
